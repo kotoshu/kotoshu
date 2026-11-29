@@ -381,8 +381,8 @@
       word: interresant
       with: interessant
   examples:
-  - bad: Ein interresanter Vortrag.
-    good: Ein interessanter Vortrag.
+  - bad: Der Vortrag war interresant.
+    good: Der Vortrag war interessant.
 - id: DE_SYMPATISCH
   category: spelling
   language: de

@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The parallel-checker property spec no longer flakes: its `Tempfile`
   objects outlive the example, so GC finalization cannot unlink the
   input files mid-run.
+- The German double-s misspelling rule's examples use its exact
+  listed form; the inflected example no longer matched once the rule
+  moved to exact-form pairs, which failed the rule self-check spec on
+  `main`.
 
 ### Changed
 - `kotoshu setup --list` and `Kotoshu.languages_setup` union every
