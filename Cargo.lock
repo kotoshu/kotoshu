@@ -138,8 +138,8 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "kotoshu"
-version = "0.2.3"
-source = "git+https://github.com/kotoshu/kotoshu-rs?branch=main#ee2079a807690d594bb06a46d96f97724d466663"
+version = "0.4.0"
+source = "git+https://github.com/kotoshu/kotoshu-rs?branch=main#2ae56ef0d6ba89947399e902e41d8d6d6b493e96"
 dependencies = [
  "magnus",
  "rb-sys",
