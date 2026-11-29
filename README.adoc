@@ -2,11 +2,11 @@
 
 image:https://img.shields.io/gem/v/kotoshu.svg[RubyGems Version]
 image:https://img.shields.io/github/license/kotoshu/kotoshu.svg[License]
-image:https://github.com/kotoshu/kotoshu/actions/workflows/main.yml/badge.svg["CI", link="https://github.com/kotoshu/kotoshu/actions/workflows/main.yml"]
+image:https://github.com/kotoshu/kotoshu/actions/workflows/rake.yml/badge.svg["CI", link="https://github.com/kotoshu/kotoshu/actions/workflows/rake.yml"]
 
 == Status
 
-Kotoshu is **v1.0.8**. The wave-2 benchmark program is closed: across
+Kotoshu is **v1.0.9**. The wave-2 benchmark program is closed: across
 16 languages, kotoshu matches or beats the strongest open word-level
 baselines — Hunspell and SymSpell over the same published frequency
 lists — on nonword top-1, and is the only engine with realword signal
