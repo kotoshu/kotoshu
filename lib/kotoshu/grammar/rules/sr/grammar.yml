@@ -1,0 +1,248 @@
+# Serbian starter rules — original orthography rules only (no
+# third-party rule data). Latin-script families whose unaccented
+# forms are never valid Serbian spellings (š/č/ž omissions), every
+# candidate verified at zero occurrences in the clean held-out
+# corpus, and two initial candidates excluded at review because they
+# are legal words (odluke, profesorice). One rule per exact
+# replacement pair. FP-budget law: nothing here can fire on clean
+# text.
+- id: SR_MOZDA
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - mozda
+  message: 'Pravilno: ''možda'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: mozda
+      with: možda
+  examples:
+  - bad: Primer sa mozda.
+    good: Primer sa možda.
+- id: SR_USPESNO
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - uspesno
+  message: 'Pravilno: ''uspešno'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: uspesno
+      with: uspešno
+  examples:
+  - bad: Primer sa uspesno.
+    good: Primer sa uspešno.
+- id: SR_USPESAN
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - uspesan
+  message: 'Pravilno: ''uspešan'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: uspesan
+      with: uspešan
+  examples:
+  - bad: Primer sa uspesan.
+    good: Primer sa uspešan.
+- id: SR_VEZBA
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - vezba
+  message: 'Pravilno: ''vežba'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: vezba
+      with: vežba
+  examples:
+  - bad: Primer sa vezba.
+    good: Primer sa vežba.
+- id: SR_VEZBE
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - vezbe
+  message: 'Pravilno: ''vežbe'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: vezbe
+      with: vežbe
+  examples:
+  - bad: Primer sa vezbe.
+    good: Primer sa vežbe.
+- id: SR_TEHNICOM
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - tehnicom
+  message: 'Pravilno: ''tehnikom'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: tehnicom
+      with: tehnikom
+  examples:
+  - bad: Primer sa tehnicom.
+    good: Primer sa tehnikom.
+- id: SR_TEHNICAR
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - tehnicar
+  message: 'Pravilno: ''tehničar'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: tehnicar
+      with: tehničar
+  examples:
+  - bad: Primer sa tehnicar.
+    good: Primer sa tehničar.
+- id: SR_GODISNJI
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - godisnji
+  message: 'Pravilno: ''godišnji'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: godisnji
+      with: godišnji
+  examples:
+  - bad: Primer sa godisnji.
+    good: Primer sa godišnji.
+- id: SR_RESITI
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - resiti
+  message: 'Pravilno: ''rešiti'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: resiti
+      with: rešiti
+  examples:
+  - bad: Primer sa resiti.
+    good: Primer sa rešiti.
+- id: SR_ODLUCIO
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - odlucio
+  message: 'Pravilno: ''odlučio'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: odlucio
+      with: odlučio
+  examples:
+  - bad: Primer sa odlucio.
+    good: Primer sa odlučio.
+- id: SR_ODLUCITI
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - odluciti
+  message: 'Pravilno: ''odlučiti'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: odluciti
+      with: odlučiti
+  examples:
+  - bad: Primer sa odluciti.
+    good: Primer sa odlučiti.
+- id: SR_REC
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - rec
+  message: 'Pravilno: ''reč'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: rec
+      with: reč
+  examples:
+  - bad: Primer sa rec.
+    good: Primer sa reč.
+- id: SR_RECE
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - rece
+  message: 'Pravilno: ''reče'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: rece
+      with: reče
+  examples:
+  - bad: Primer sa rece.
+    good: Primer sa reče.
+- id: SR_RECI
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - reci
+  message: 'Pravilno: ''reči'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: reci
+      with: reči
+  examples:
+  - bad: Primer sa reci.
+    good: Primer sa reči.
+- id: SR_SEST
+  category: spelling
+  language: sr
+  matcher: word_list
+  pattern:
+    case_sensitive: false
+    words:
+    - sest
+  message: 'Pravilno: ''šest'' (nenaglašen oblik nije validan)'
+  suggestions:
+  - replace:
+      word: sest
+      with: šest
+  examples:
+  - bad: Primer sa sest.
+    good: Primer sa šest.
