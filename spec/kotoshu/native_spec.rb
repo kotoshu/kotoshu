@@ -81,16 +81,16 @@ RSpec.describe Kotoshu::Native do
       # The conformance vector the Ruby engine answers on this fixture
       # (the enhanced score: continuous rank through the SymSpell channel).
       expect(rows).to eq([
-        { "word" => "hello", "distance" => 1, "confidence" => 0.475, "source" => "symspell" },
-        { "word" => "help", "distance" => 2, "confidence" => 0.31666666666666665,
-          "source" => "symspell" },
-        { "word" => "hero", "distance" => 2, "confidence" => 0.31666666666666665,
-          "source" => "symspell" },
-        { "word" => "hell", "distance" => 2, "confidence" => 0.31666666666666665,
-          "source" => "symspell" },
-        { "word" => "heel", "distance" => 2, "confidence" => 0.31666666666666665,
-          "source" => "symspell" }
-      ])
+                           { "word" => "hello", "distance" => 1, "confidence" => 0.475, "source" => "symspell" },
+                           { "word" => "help", "distance" => 2, "confidence" => 0.31666666666666665,
+                             "source" => "symspell" },
+                           { "word" => "hero", "distance" => 2, "confidence" => 0.31666666666666665,
+                             "source" => "symspell" },
+                           { "word" => "hell", "distance" => 2, "confidence" => 0.31666666666666665,
+                             "source" => "symspell" },
+                           { "word" => "heel", "distance" => 2, "confidence" => 0.31666666666666665,
+                             "source" => "symspell" }
+                         ])
       rows.each do |row|
         expect(row.keys.sort).to eq(%w[confidence distance source word])
         expect(row["distance"]).to be_an(Integer)
