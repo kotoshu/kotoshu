@@ -30,7 +30,7 @@ module Kotoshu
           conjunction: "Coordinating and subordinating conjunctions",
           number: "Cardinal and ordinal numbers",
           punctuation: "Punctuation and symbols",
-          residual: "Interjections and residuals"
+          residual: "Interjections, foreign fragments and residuals"
         }.freeze
 
         TAGS = {
@@ -63,10 +63,14 @@ module Kotoshu
           "SCP" => { gloss: "subordinating conjunction, purpose", major: :conjunction },
           "CD" => { gloss: "cardinal number", major: :number },
           "OD" => { gloss: "ordinal number", major: :number },
+          "FR" => { gloss: "fraction (آدھا 'half')", major: :number },
+          "QM" => { gloss: "multiplicative (گنا 'times')", major: :number },
           "PU" => { gloss: "punctuation", major: :punctuation },
           "SYM" => { gloss: "symbol", major: :punctuation },
           "VALA" => { gloss: "والا agentive-morpheme tag", major: :particle },
-          "INJ" => { gloss: "interjection", major: :residual }
+          "INJ" => { gloss: "interjection", major: :residual },
+          "FF" => { gloss: "foreign fragment", major: :residual },
+          "PRE" => { gloss: "preposition (loan-syntax, before the NP)", major: :postposition }
         }.freeze
 
         ALL = TAGS.keys.sort.freeze

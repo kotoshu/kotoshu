@@ -151,9 +151,16 @@ module Kotoshu
       ].freeze
 
       # @param language [String] the language code; "ur" dispatches to
-      #   the CLE-tagset lexicon tagger (reduced-tag view)
-      def initialize(language: "en")
+      #   the CLE-tagset tagger (trained model + closed classes; reduced
+      #   tag view)
+      # @param ur_model_dir [String, nil] the Urdu tagger's model dir;
+      #   nil → KOTOSHU_UR_POS_MODEL when set, closed classes otherwise
+      # @param ur_lexicon [Hash<String, String>] caller lexicon for the
+      #   Urdu tagger (test fixtures)
+      def initialize(language: "en", ur_model_dir: nil, ur_lexicon: {})
         @language = language
+        @ur_model_dir = ur_model_dir
+        @ur_lexicon = ur_lexicon
       end
 
       # Tag a sentence: returns an array of token hashes.
@@ -162,7 +169,10 @@ module Kotoshu
       # @return [Array<Hash>] [{word:, pos:, lemma:, index:}]
       def tag(text)
         if @language == "ur"
-          ur = Grammar::UrPosTagger.new(lexicon: Grammar::UrPosTagger.sample_lexicon)
+          ur = Grammar::UrPosTagger.new(
+            lexicon: @ur_lexicon,
+            model_dir: @ur_model_dir || Grammar::UrPosTagger.default_model_dir
+          )
           return ur.tag(text).map do |tok|
             { word: tok[:word],
               pos: Grammar::UrPosTagger::REDUCED[tok[:pos]] || :UNKNOWN,
