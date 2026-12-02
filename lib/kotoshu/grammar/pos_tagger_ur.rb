@@ -2,13 +2,20 @@
 
 module Kotoshu
   module Grammar
-    # Urdu POS tagger over the CLE tagset (issue #279) — the lexicon
-    # variant of {PosTagger}. The purchased 100k-word human-reviewed
-    # CLE corpus compiles into the lexicon (word → tag); until then the
-    # tagger covers the small closed classes that are stable Urdu
-    # grammar (postpositions, auxiliaries, negation, punctuation) and
-    # answers UNKNOWN for open-class words, so callers can route
-    # unknown tokens however they need.
+    # Urdu POS tagger over the CLE tagset (issue #279).
+    #
+    # Two layers: the TRAINED tagger model (a model directory in the
+    # grammar-tagger layout — int8/fp16 ONNX + labels.json + SPM
+    # assets — served through {Tagger}) answers every word it covers;
+    # the stable closed classes of Urdu grammar (postpositions,
+    # auxiliaries, negation, punctuation) answer the rest. A caller
+    # may pass its own `lexicon` (word → tag) for test fixtures.
+    #
+    # License note (CLE ⇄ Ribose agreement, Schedule C; Addendum no. 1
+    # to the CLE17T015 corpus, Clause 5): the CLE corpus may NEVER be
+    # compiled into a shipped word → tag list — the permitted
+    # derivative is the trained model weights. No CLE-derived lexicon
+    # ships in this gem.
     #
     # The serving contract matches {PosTagger}: `tag` returns
     # [{word:, pos:, index:}] per token.
@@ -32,36 +39,31 @@ module Kotoshu
         "JJ" => :ADJ, "RB" => :ADV,
         "PRT" => :PART, "NEG" => :NEG, "PDM" => :DET, "Q" => :DET,
         "CC" => :CONJ, "SC" => :CONJ, "SCK" => :CONJ, "SCP" => :CONJ,
-        "CD" => :NUM, "OD" => :NUM,
+        "CD" => :NUM, "OD" => :NUM, "FR" => :NUM, "QM" => :NUM,
         "PU" => :PUNCT, "SYM" => :PUNCT,
-        "INJ" => :INTJ, "VALA" => :PART
+        "INJ" => :INTJ, "VALA" => :PART, "FF" => :FOREIGN,
+        "PRE" => :ADP
       }.freeze
 
-      # The sample-scale lexicon compiled from the human-verified CLE
-      # sample (pk-cle-urdu, 2026-11-20: 1,955 tokens / 64 sentences /
-      # 854 unique words). The 100K human-reviewed purchase replaces it.
-      SAMPLE_LEXICON_FILE = File.expand_path("data/ur_pos_sample_lexicon.json", __dir__)
-
-      class << self
-        # Word → CLE tag from the verified sample; memoized.
-        def sample_lexicon
-          @sample_lexicon ||= begin
-            require "json"
-            JSON.parse(File.read(SAMPLE_LEXICON_FILE)).fetch("words", {})
-          end
-        end
+      # The trained tagger's model directory, when the host has one:
+      # KOTOSHU_UR_POS_MODEL (explicit opt-in — no implicit download).
+      # Empty/unset → closed classes only.
+      def self.default_model_dir
+        dir = ENV["KOTOSHU_UR_POS_MODEL"].to_s
+        dir.empty? ? nil : dir
       end
 
       attr_reader :lexicon
 
-      # @param lexicon [Hash<String, String>] word => CLE tag; empty by
-      #   default until the purchased corpus compiles in
-      def initialize(lexicon: {})
+      # @param lexicon [Hash<String, String>] word => CLE tag (test
+      #   fixtures; never CLE-derived data)
+      # @param model_dir [String, nil] the trained tagger's model dir
+      def initialize(lexicon: {}, model_dir: nil)
         @lexicon = lexicon
+        @model = model_dir ? Grammar::Tagger.from_dir(model_dir) : nil
       end
 
-      # Compile the lexicon from parsed CLE pairs (the 100K purchase
-      # drops in here).
+      # Compile a caller-supplied lexicon from [word, tag] pairs.
       #
       # @param pairs [Array<Array<String, String>>] [word, tag] pairs
       # @return [Integer] lexicon size
@@ -75,13 +77,22 @@ module Kotoshu
       end
 
       # Tag a sentence: token hashes matching the English tagger contract.
+      # The model's answer wins; uncovered words fall through to the
+      # lexicon and the closed classes.
       #
       # @param text [String]
       # @return [Array<Hash>] [{word:, pos:, index:}] where pos is the
-      #   CLE tag string (or :UNKNOWN for open-class words pre-lexicon)
+      #   CLE tag string (or :UNKNOWN for open-class words without a
+      #   model)
       def tag(text)
-        tokenize(text).each_with_index.map do |word, i|
-          { word: word, pos: pos_for(word), index: i }
+        words = tokenize(text)
+        found = if @model
+                  @model.detect(words).to_h { |f| [f[:index], f[:label]] }
+                else
+                  {}
+                end
+        words.each_with_index.map do |word, i|
+          { word: word, pos: found[i] || pos_for(word), index: i }
         end
       end
 

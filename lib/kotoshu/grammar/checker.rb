@@ -25,12 +25,14 @@ module Kotoshu
       # @param tagger [Tagger, nil] the neural closed-class detector —
       #   the residual pass behind the rules (the hybrid architecture)
       def initialize(language: "en", rules: nil, include_disabled: false, tagger: nil,
-                    mask_unknown: true)
+                    mask_unknown: true, ur_model_dir: nil, ur_lexicon: {})
         @language = language
         @include_disabled = include_disabled
         @rules = rules || load_rules
         @tagger = tagger
         @mask_unknown = mask_unknown
+        @ur_model_dir = ur_model_dir
+        @ur_lexicon = ur_lexicon
         @dictionary = nil
       end
 
@@ -164,7 +166,9 @@ module Kotoshu
       def tagged_tokens(tokens)
         return tokens if tokens.empty?
 
-        tagged = PosTagger.new(language: @language).tag(tokens.map { |t| t[:word] }.join(" "))
+        tagged = PosTagger.new(language: @language, ur_model_dir: @ur_model_dir,
+                               ur_lexicon: @ur_lexicon)
+          .tag(tokens.map { |t| t[:word] }.join(" "))
         return tokens if tagged.length != tokens.length
 
         tokens.each_with_index do |tok, i|

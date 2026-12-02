@@ -3,8 +3,8 @@
 require "spec_helper"
 
 RSpec.describe Kotoshu::Grammar::PosTagset::Ur do
-  it "carries the full 32-tag CLE set" do
-    expect(described_class.size).to eq(32)
+  it "carries the full 36-tag CLE set (32 documented + 4 attested in CLE17T015)" do
+    expect(described_class.size).to eq(36)
     expect(described_class.major_count).to eq(12)
   end
 
