@@ -1330,3 +1330,12 @@ Contributions are welcome! Please see CONTRIBUTING.adoc for guidelines.
 * FastText: https://fasttext.cc/[Facebook Research]
 * ONNX Runtime: https://onnxruntime.ai/[Microsoft]
 * Hunspell: https://hunspell.github.io/[László Németh]
+* Urdu linguistic resources — the `ur` spelling dictionary package, the
+  CLE Urdu POS tagset and POS-keyed grammar rules, and the Urdu POS
+  tagger — derive from licensed resources of the Center for Language
+  Engineering: CLE Urdu Digest Corpus 1M (International Package),
+  Catalogue No. CLE12T003; CLE Urdu WordNet (International Package),
+  Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus
+  (International Package), Catalogue No. CLE17T015. Center for Language
+  Engineering, Al-Khawarizmi Institute of Computer Science, University of
+  Engineering and Technology, Lahore, Pakistan. See link:NOTICE[NOTICE].

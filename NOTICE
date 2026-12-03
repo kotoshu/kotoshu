@@ -1,0 +1,20 @@
+Kotoshu — NOTICE
+
+Linguistic resources provided by the Center for Language Engineering
+(CLE), Al-Khawarizmi Institute of Computer Science (KICS), University of
+Engineering and Technology (UET), Lahore, Pakistan.
+
+Full resource citation: CLE Urdu Digest Corpus 1M (International
+Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International
+Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus
+(International Package), Catalogue No. CLE17T015. Center for Language
+Engineering, Al-Khawarizmi Institute of Computer Science, University of
+Engineering and Technology, Lahore, Pakistan.
+
+These resources underlie the Urdu spelling dictionary package
+(kotoshu/dictionaries `ur`), the CLE Urdu POS tagset and the Urdu
+POS-keyed grammar rules, and the Urdu POS tagger model. The resources
+themselves are proprietary to CLE-KICS, UET and are not redistributed
+by this software; only the derivative artifacts permitted under
+Schedule C of the CLE ⇄ Ribose Linguistic Resource License Agreement
+(2026-10-29, Addendum no. 1 of 2026-11-24) ship.
