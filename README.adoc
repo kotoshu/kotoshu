@@ -1210,6 +1210,26 @@ kotoshu setup en --want spelling,model
 git clone https://github.com/kotoshu/dictionaries.git ~/src/kotoshu/dictionaries
 ----
 
+=== Urdu POS tagger model
+
+The Urdu POS tagger (CLE tagset, 35 tags) is published as an ONNX
+token-classification package at https://huggingface.co/kotoshu/pos-ur
+(model card, NOTICE and `SHA256SUMS` in the repository). The gem never
+downloads it implicitly: point `KOTOSHU_UR_POS_MODEL` at a local copy of the
+package directory and `PosTagger` / `Checker` use it for `ur` — the model
+answers every covered word and the stable closed classes answer the rest.
+
+[source,ruby]
+----
+require "kotoshu"
+
+# once: git clone https://huggingface.co/kotoshu/pos-ur ~/src/kotoshu/pos-ur
+ENV["KOTOSHU_UR_POS_MODEL"] = File.expand_path("~/src/kotoshu/pos-ur")
+
+checker = Kotoshu::Grammar::Checker.new(language: "ur")
+checker.check(text)  # => [{ rule_id:, start_offset:, end_offset:, ... }, ...]
+----
+
 == Writing a Document Plugin
 
 Kotoshu ships only `Kotoshu::Documents::PlainTextDocument` for the
@@ -1330,12 +1350,15 @@ Contributions are welcome! Please see CONTRIBUTING.adoc for guidelines.
 * FastText: https://fasttext.cc/[Facebook Research]
 * ONNX Runtime: https://onnxruntime.ai/[Microsoft]
 * Hunspell: https://hunspell.github.io/[László Németh]
-* Urdu linguistic resources — the `ur` spelling dictionary package, the
-  CLE Urdu POS tagset and POS-keyed grammar rules, and the Urdu POS
-  tagger — derive from licensed resources of the Center for Language
-  Engineering: CLE Urdu Digest Corpus 1M (International Package),
+* Urdu linguistic resources — the CLE Urdu POS tagset and POS-keyed grammar
+  rules, the Urdu POS tagger (https://huggingface.co/kotoshu/pos-ur) and the
+  Urdu grammar model — derive from licensed resources of the Center for
+  Language Engineering: CLE Urdu Digest Corpus 1M (International Package),
   Catalogue No. CLE12T003; CLE Urdu WordNet (International Package),
   Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus
   (International Package), Catalogue No. CLE17T015. Center for Language
   Engineering, Al-Khawarizmi Institute of Computer Science, University of
   Engineering and Technology, Lahore, Pakistan. See link:NOTICE[NOTICE].
+* The `ur` spelling dictionary package is built from the English Wiktionary's
+  Urdu entries (Wiktionary contributors, CC BY-SA 4.0) and contains no CLE
+  data.
