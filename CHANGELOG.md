@@ -7,45 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- Readers are TTL-free (plan 140): `resolve` and `setup?` treat
-  present, checksummed bytes as set up - a cache whose metadata
-  predates `cached_at` bookkeeping resolves instead of raising
-  `ResourceNotSetupError`, and expiry only drives the setup refresh.
-- `check_file`/`check_directory` raise `InputFileNotFoundError` for a
-  missing input path instead of the misleading
-  `DictionaryNotFoundError` (plan 141).
-- The parallel-checker property spec no longer flakes: its `Tempfile`
-  objects outlive the example, so GC finalization cannot unlink the
-  input files mid-run.
-- The German double-s misspelling rule's examples use its exact
-  listed form; the inflected example no longer matched once the rule
-  moved to exact-form pairs, which failed the rule self-check spec on
-  `main`.
+### Added
+- `scripts/license_16e_pos.py`: the Clause 16(e) extraction and
+  memorization gate for the Urdu POS tagger package (output-alphabet,
+  membership-inference, extraction-surface and WordNet-leakage tests;
+  aggregate metrics only).
 
-### Changed
-- `kotoshu setup --list` and `Kotoshu.languages_setup` union every
-  cache - a model/typo-only setup is no longer invisible (plan 141).
-- The release verify job retries on an EMPTY RubyGems API payload
-  (the API lags brand-new versions; curl exits 0 on the degraded
-  list).
-- The native-suite CI leg arms the typo engine both ways and asserts
-  the path (`:derived`, `:matrix`) on every PR.
-- A prebuilt matrix now states its tier pairing: the registry entry
-  carries `paired_vocab_sha256`, the cache records it, and a matrix
-  that does not pair with the tier being armed is rejected so the
-  engine derives instead of answering wrong slates (plan 142).
-- `Dictionaries::Catalog` fetches from the `v1` branch - every catalog
-  download URL 404'd against `main` (plan 144).
-- `NgramSuggest` no longer crashes when root scores tie across mixed
-  dictionary entry shapes (`comparison of Array with Array` on the
-  spylls fixtures); the top-roots trim sorts by score only.
-- Bounded `timeout-minutes` on the hang-prone CI jobs and
-  `write_timeout` on both Net::HTTP sites (plan 143).
-- `sig/kotoshu.rbs` parses (it never did) and declares the typo layer,
-  the resource predicates, and the input-file error (plan 144).
-
-
+### Documentation
+- README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,
+  published at huggingface.co/kotoshu/pos-ur); the acknowledgments scope
+  the Wiktionary-derived `ur` spelling dictionary out of the CLE-derived
+  list.
 
 ### Engine notes (real-word detection arc — documentation only)
 
@@ -76,6 +48,186 @@ sibling models repo:
 
 Documentation only; no code change here until the gate passes
 upstream.
+
+## [1.0.11] — 2026-12-03
+
+Versions 1.0.9 and 1.0.10 were withdrawn from RubyGems on 2026-12-03:
+each shipped `lib/kotoshu/grammar/data/ur_pos_sample_lexicon.json`, a
+word-to-tag list derived from licensed material that the license does
+not allow us to distribute. The file no longer exists in the
+repository's history, and 1.0.11 replaces both versions. Nothing else
+in those releases changes.
+
+### Added
+- `UrPosTagger` gains a model backend: a model directory in the
+  grammar-tagger layout (ONNX graph, `labels.json`, SPM assets) served
+  through `Grammar::Tagger` answers every covered word, and the stable
+  closed classes answer the rest. The directory resolves only through
+  the explicit `KOTOSHU_UR_POS_MODEL` opt-in - no implicit download.
+  `PosTagger` and `Checker` thread `ur_model_dir` / `ur_lexicon` through.
+- The Urdu tagset grows from 32 to the 36 tags the annotation attests -
+  FR (fraction), QM (multiplicative), FF (foreign fragment), PRE
+  (preposition) - and `REDUCED` maps all of them.
+- `NOTICE` and the README acknowledgments carry the attribution the
+  CLE license requires for the tagset, the rules and the models.
+- `scripts/train_pos_cle.py` trains the tagger on Hugging Face Jobs;
+  `scripts/eval_pos_serving.rb` scores the shipped artifact through the
+  gem's serving path and prints aggregate metrics only.
+
+### Removed
+- `lib/kotoshu/grammar/data/ur_pos_sample_lexicon.json` (854 word-to-tag
+  entries derived from licensed material) and its spec; see the note
+  above.
+
+## [1.0.10] — 2026-12-02
+
+Withdrawn from RubyGems on 2026-12-03; see 1.0.11.
+
+### Added
+- Serbian starter rule set: 15 original rules (Latin-script accent
+  omissions such as možda, uspešno, vežba).
+- The registry carries the deberta-cjk-v13 lane (the diluted-mix rung on
+  the verified v11 mix).
+
+### Changed
+- The native extension pins kotoshu-rs 0.4.0 (the rules engine port and
+  noisy-channel ranking); the native surface follows the enhanced score,
+  asserted against the Ruby engine on the `hlelo` slate, and the
+  embedded-index vector is asserted.
+- The README status points at the current release and the CI badge at
+  `rake.yml`.
+
+### Fixed
+- The German `DE_INTERRESANT` rule's examples use its exact listed form;
+  the rule self-check spec failed once rules moved to exact-form pairs.
+
+## [1.0.9] — 2026-11-29
+
+Withdrawn from RubyGems on 2026-12-03; see 1.0.11.
+
+### Added
+- The grammar engine's loaders and rule DSL: a strict LanguageTool-XML
+  loader (on moxml and leptris), `PatternRule`, and the recursive
+  matcher; POS-keyed rules over a Universal tagset module (UD v2, 17
+  tags); rule sets for fourteen languages in all (en, de, el, es, fr, it,
+  ko, nl, pl, pt, ru, tr, uk, ur - the German lane with its orthography
+  extension) - original rules only.
+- Urdu language support: the language module, the CRULP keyboard layout,
+  the CLE Urdu tagset module (the 32-tag spec) and the `UrPosTagger`
+  skeleton. The sample-derived lexicon it shipped with was withdrawn in
+  1.0.11.
+- Noisy-channel suggestion ranking (channel op-class, band merge,
+  morphological sweep); hunspell-inflected expansion recovers 605 rules
+  (49.7% to 60.6%); repetition fan-out for ranged tokens (#204).
+- Per-model serving calibration through `serving.json`
+  (`Tagger.load_serving_config`; `GectorDecoder` defers to it); the exact
+  `SpmBpe` port for pruned mdeberta artifacts (charsmap + NFC,
+  metaspace, character-level Viterbi) and the pruned-artifact decode
+  path.
+- Training and packaging tooling under `scripts/` for the grammar
+  campaign: the preemption-resilient trainer, the fp16-cast and pruned
+  exports with parity gates, the registry lanes and the teacher
+  dispatch.
+
+### Changed
+- The `rubyzip` constraint relaxes to `>= 2.3, < 4`, so Bundler resolves
+  rubyzip 3 alongside kotoshu; the zip spec uses the OutputStream API
+  present in both majors.
+- The morphology table grows from 18 to 71 irregular verbs (for example
+  seeked suggests sought).
+- The release workflow bumps and tags on a release branch under the
+  kotoshu-ci identity (main is protected).
+
+### Fixed
+- The typo-matrix cache resolve falls back to the primary URL when the
+  registry mirror is null.
+- The decoder applies edits right-to-left with a confidence floor; the
+  scorer and the factory gates are hardened.
+- yard: the malformed RBS signature on `DirectoryCheck#initialize`.
+
+## [1.0.8] — 2026-09-29
+
+### Added
+- Cross-script retrieval through romanization sidecars: an ASCII-only
+  query on a non-Latin language (today Arabic) unions the exact key's
+  bucket and its single-deletion neighborhood into the candidate sweep,
+  ranked by key match then frequency; native-script input is untouched,
+  and languages without a sidecar are inert.
+
+## [1.0.7] — 2026-09-29
+
+### Added
+- SymSpell-first, language-aware suggestion ranking: true-distance
+  Damerau ranking with the double-letter pattern over published
+  frequency lists; SymSpell's frequency ranking leads the composite
+  merge, and an explicitly passed SymSpell dictionary stays
+  authoritative.
+- Diacritic-fold candidate matching in ranking, scoped to its
+  sanctioned languages (fold-equal ranking).
+- Pinyin confusion-set ranking (S4 v1) and plain-text wordlist spelling
+  for the CJK languages (zh-Hans-CN, zh-Hant, zh-Hant-TW, ja).
+- Frequency lists indexed for the fleet waves: es, fr, pt (C8); nl, pl
+  (wave 2); the CJK set; vi, ko and zh-Hant-HK staged.
+- The Checks framework: spelling is check #1 of N (plan 148).
+
+### Changed
+- magnus 0.8 to 0.9 in the native extension.
+- Ranked mode drops tail rows that echo a primary word.
+- The frequency lookup cascade, the ranked-lead gate and the tokenizer
+  offset fix; deterministic composite-ranking specs (the prefix property,
+  no hash-seed flakes).
+
+### Fixed
+- Vocalized input suggests again (vowelless-script marks are
+  normalized).
+- Variant frequency lists resolve by exact code; only the dictionary
+  folds.
+- Vietnamese ranks on raw strings (the dấu fold inverted tone ranking).
+- The ru demo's acc/gen entry was one key twice (#216).
+
+## [1.0.6] — 2026-09-15
+
+### Added
+- The full walkthrough directory under `examples/` runs, and is
+  committed (#214).
+- A prebuilt matrix states its tier pairing: the registry entry carries
+  `paired_vocab_sha256`, the cache records it, and a matrix that does
+  not pair with the tier being armed is rejected so the engine derives
+  instead of answering wrong slates (plan 142).
+
+### Fixed
+- Readers are TTL-free (plan 140): `resolve` and `setup?` treat
+  present, checksummed bytes as set up - a cache whose metadata
+  predates `cached_at` bookkeeping resolves instead of raising
+  `ResourceNotSetupError`, and expiry only drives the setup refresh.
+- `check_file`/`check_directory` raise `InputFileNotFoundError` for a
+  missing input path instead of the misleading
+  `DictionaryNotFoundError` (plan 141).
+- The parallel-checker property spec no longer flakes: its `Tempfile`
+  objects outlive the example, so GC finalization cannot unlink the
+  input files mid-run.
+- `NgramSuggest` no longer crashes when root scores tie across mixed
+  dictionary entry shapes (`comparison of Array with Array` on the
+  spylls fixtures); the top-roots trim sorts by score only (#215).
+- No dead URL leaves the library (plan 145): `model_url`'s defensive
+  else built a URL that 404'd twice over and now raises honestly; the
+  deprecated `dictionaries_url` default and the plain-text docstring
+  example point at `v1`.
+
+### Changed
+- `kotoshu setup --list` and `Kotoshu.languages_setup` union every
+  cache - a model/typo-only setup is no longer invisible (plan 141).
+- The release verify job retries on an EMPTY RubyGems API payload
+  (the API lags brand-new versions; curl exits 0 on the degraded
+  list) (#206).
+- The native-suite CI leg arms the typo engine both ways and asserts
+  the path (`:derived`, `:matrix`) on every PR.
+- `Dictionaries::Catalog` fetches from the `v1` branch - every catalog
+  download URL 404'd against `main` (plan 144).
+- Bounded `timeout-minutes` on the hang-prone CI jobs and
+  `write_timeout` on both Net::HTTP sites (plan 143).
+- `sig/kotoshu.rbs` parses (it never did) and declares the typo layer,
+  the resource predicates, and the input-file error (plan 144).
 
 
 ## [1.0.5] — 2026-09-14
