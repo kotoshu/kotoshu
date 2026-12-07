@@ -45,9 +45,23 @@ and real distributions differ — the field needs both.
       the kotoshu-rs noisy-channel port) — but that branch already
       scored 86.2 < 87.5 main on synthetic (two strikes); parked unless
       a real-split-first design shows ≥3pt.
-- [ ] dist-2 handling — ROOT CONSTRAINT FOUND 2026-11-18: it is a
+- [x] dist-2 handling — ROOT CONSTRAINT FOUND 2026-11-18: it is a
       CANDIDATE-GENERATION ceiling, not ranking: gold is in the top-5
       for only 28.0% of the dist-2 class (17.5 top-1). Re-ranking
-      cannot recover what retrieval never surfaced. Next lever: enable
-      the typo-biencoder layer (native ext, opt-in — the bench measured
-      the traditional path only) and re-baseline the real split.
+      cannot recover what retrieval never surfaced. → **BIENCODER
+      RE-BASELINE DONE 2026-11-19 (task #254), layer armed via derived
+      (eval/nonword_bench_typo.rb): real split top-1 48.35 / top-3
+      56.75 / top-5 59.50 = +3.65 / +6.90 / +8.35 over this branch's
+      traditional (44.70/49.85/51.15), reconciling with the recorded
+      50.30/57.20/59.05 baseline (top-5 EXCEEDS it — the recorded
+      baseline run evidently had the layer armed; its "traditional
+      path only" note was inaccurate). THE DIST-2 CEILING BREAKS
+      EXACTLY AS HYPOTHESIZED: the "other" class jumps top-5
+      25.75 -> 39.25 (+13.5) — retrieval surfaces what the sweep
+      missed; deletion +8.25 t1, insertion +4.5 t1. THE LAYER IS THE
+      REAL-SPLIT LEVER. OPS: matrix-arming is dead until the
+      models-fasttext-onnx registry fixes the slash-terminated
+      typo-matrix mirror URL (empty basename -> the cache load
+      digested the directory -> EISDIR escaped Engine.for and
+      silently disabled the layer entirely; fixed gem-side in
+      model_cache.rb) — derived arming (~25 s) carries the numbers.
