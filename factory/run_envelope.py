@@ -16,6 +16,9 @@ from datetime import datetime, timezone
 
 ENVELOPE_REPO = "kotoshu/gec-run-records"
 
+# Lines whose artifacts carry contract restrictions (CLE Urdu license).
+CLE_LINES = {"ur"}
+
 
 def _sha256(path: str) -> str:
     h = hashlib.sha256()
@@ -83,6 +86,15 @@ def emit(*, purpose: str, line: str, inputs: list[dict], out_dir: str, out_repo:
     from huggingface_hub import HfApi
 
     api = HfApi()
+    # CLE-line privacy backstop: an envelope for a contract-restricted line must
+    # never reference a public repository. Fail the job if it would.
+    if line in CLE_LINES:
+        info = api.repo_info(out_repo, repo_type=repo_type)
+        if not info.private:
+            raise SystemExit(
+                f"PRIVACY GATE: line {line!r} is contract-restricted but its output "
+                f"repository {out_repo} is public. Move the output to a private "
+                f"repository before recording; nothing is emitted.")
     api.create_repo(ENVELOPE_REPO, repo_type="dataset", private=True, exist_ok=True)
     info = api.repo_info(ENVELOPE_REPO, repo_type="dataset")
     assert info.private, f"{ENVELOPE_REPO} must be private; run envelopes never go to a public repo"
