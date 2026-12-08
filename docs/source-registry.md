@@ -99,6 +99,14 @@ Hand-authored. Every change through a reviewed PR. Fields:
 
 (* = conditionally required as noted.)
 
+**Synced packages.** Where a source repository publishes an authoritative manifest
+of its contents, those entries join the declared layer by transcription rather than
+by hand: a sync script reads the manifest, emits one record per entry (identifier,
+license, upstream source, content hash), and matches every declared hash against the
+harvested repository pin. The sync MUST fail on a count or hash mismatch. An entry
+with no declared license is recorded as undeclared and surfaced to the owner; it
+MUST NOT be dropped or given an inferred license.
+
 ### 5.2 Pin records (`pins/<asset_id>.json`) — identity layer
 
 **MUST be machine-harvested** from the source system; hand-edited pins MUST fail CI
@@ -229,8 +237,23 @@ record_run(run_id=…, input_manifest=…, outputs=…, metrics=…, gates=…, 
 ```
 
 It MUST refuse to write when: any input hash mismatches the manifest; a required field is
-missing; or a content field appears to carry corpus text (section 11). It MUST verify the
+missing; or a content field appears to carry corpus text (section 10). It MUST verify the
 output files exist and hash-match before writing the output manifest.
+
+### 7.4 Run envelopes (jobs without registry write access)
+
+A job that holds credentials for the artifact store but not for the registry MUST
+still capture at run time. Such a job emits a **run envelope**: an aggregate-only
+record of what it consumed and produced (locators, revisions, per-file hashes of its
+output directory, gate results, scalar parameters, job identity). The envelope is
+written to a private location in the artifact store, never to a public one.
+
+The registry imports envelopes: each is validated against the envelope schema,
+its raw locators are mapped to declared asset ids, its input manifest is derived
+from harvested pins, and the run record is filed through the same fail-closed path
+as section 7.3. An envelope whose inputs cannot all be mapped and pinned MUST be
+skipped and reported, never filed with guessed inputs. A package produced without
+its envelope is an incomplete package.
 
 ## 8. Projections (generated)
 
@@ -283,6 +306,23 @@ adopted there.
 7. **Reproducibility drill** (quarterly) — for each active line, re-execute the latest
    run's pipeline in a clean environment from its input manifest and compare metrics
    within tolerance. A failed drill is a registry defect, not a training defect.
+8. **Attribution surfaces** — every public or private surface that ships or describes a
+   model (NOTICE, README acknowledgments, site pages, model cards) is fetched and checked
+   to carry the attribution text declared for its assets, verbatim up to whitespace, and
+   to contain no statement an owner ruling has made incorrect.
+9. **Package integrity** — every synced package's declared hash is matched against the
+   harvested repository pin and the manifest's declared count; a mismatch fails regardless
+   of the gate's mode. A package with no declared license is surfaced to the owner.
+10. **Public projection leak test** — the public export is scanned for every private
+    location string (repositories, paths, URLs, clone directories); any occurrence fails.
+
+### 9.1 Historical records (back-fill)
+
+Runs that predate this specification are back-filled from verifiable evidence only:
+the line configuration in force when the artifact was published, the encoder it
+names, the training corpus where the registry holds one, and the published revision.
+Fields that cannot be verified are null. A model with no surviving configuration
+evidence is reported as unbacked rather than given an inferred record.
 
 ## 10. Privacy and license constraints (normative)
 
