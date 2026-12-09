@@ -115,6 +115,7 @@ def main():
                         repo_id="kotoshu/gec-artifacts",
                         commit_message=f"{OUT_PATH} {f}")
         print("uploaded", f, flush=True)
+    from record_hook import emit_from_job_locals; emit_from_job_locals(dict(locals()))
     print("FUSE PACKAGE COMPLETE", flush=True)
 
 
