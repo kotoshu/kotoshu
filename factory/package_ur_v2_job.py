@@ -80,6 +80,7 @@ def main():
     for need in ("gec-tagger.int8.onnx", "labels.json", "pieces.json",
                  "charsmap.json", "parity.json"):
         assert f"ur-v2-r3/{need}" in fs, f"VERIFY FAIL: {need}"
+    from record_hook import emit_from_job_locals; emit_from_job_locals(dict(locals()), target="ur-v2-r3")
     print("SECOND-JOB VERIFY OK — PACKAGE COMPLETE", flush=True)
 
 

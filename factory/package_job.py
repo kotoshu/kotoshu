@@ -110,6 +110,7 @@ def main():
     need += ["charsmap.json"]
     for f in need:
         assert f"{target}/{f}" in fs, f"VERIFY FAIL: {f}"
+    from record_hook import emit_from_job_locals; emit_from_job_locals(dict(locals()))
     print("SECOND-JOB VERIFY OK — PACKAGE COMPLETE", flush=True)
 
 

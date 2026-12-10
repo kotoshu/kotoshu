@@ -11,9 +11,9 @@ Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus
 Engineering, Al-Khawarizmi Institute of Computer Science, University of
 Engineering and Technology, Lahore, Pakistan.
 
-These resources underlie the Urdu spelling dictionary package
-(kotoshu/dictionaries `ur`), the CLE Urdu POS tagset and the Urdu
-POS-keyed grammar rules, and the Urdu POS tagger model. The resources
+These resources underlie the Urdu POS-keyed grammar rules and the Urdu
+models (kotoshu/pos-ur and kotoshu/grammar-ur). The `ur` spelling
+dictionary package is built from Wiktionary and is not a CLE derivative. The resources
 themselves are proprietary to CLE-KICS, UET and are not redistributed
 by this software; only the derivative artifacts permitted under
 Schedule C of the CLE ⇄ Ribose Linguistic Resource License Agreement
