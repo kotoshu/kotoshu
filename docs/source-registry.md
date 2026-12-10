@@ -1,8 +1,8 @@
 # Kotoshu Source Registry and ML BOM Specification
 
-**Version:** 0.1.0-draft
-**Status:** Draft — awaiting owner ratification
-**Date:** 2026-12-07
+**Version:** 1.0.0
+**Status:** Ratified — adopted and in force (implementation: kotoshu/sources)
+**Date:** 2026-12-07 (ratified 2026-12-10)
 **Supersedes:** ad-hoc attribution and provenance practice (hand-written NOTICE edits,
 `factory/registry/*.yaml` stage notes, per-repo SHA256SUMS conventions remain valid data,
 but their *governance* moves under this spec).
