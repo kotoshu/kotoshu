@@ -1,0 +1,18 @@
+lang: deberta-es
+segmentation: whitespace
+prompt_lang: es
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: a10g-large
+base:
+  prune_corpus: base_es.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-es-deberta
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  slices:
+    - es_heldout_eval_sources.txt
