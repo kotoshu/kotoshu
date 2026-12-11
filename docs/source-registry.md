@@ -380,11 +380,13 @@ scripts/             # harvest, verify, record_run, generate, lint
 - License compliance framework and clause texts — the vault's COMPLIANCE documents (private).
 - Schedule D attribution contract — NOTICE-TEMPLATE in the vault (private).
 
-## Appendix A. Open decisions
+## Appendix A. Decisions
+
+The decisions this specification left open at ratification are resolved.
 
 | # | Decision | Status |
 |---|---|---|
-| 1 | Registry repository name (`kotoshu/sources` proposed) | Owner |
-| 2 | Availability monitor venue (Actions scheduled vs job runner) | Owner |
-| 3 | Reproducibility drill venue (job runner proposed — drill needs GPU) | Owner |
-| 4 | Historical factory registry back-filled as `purpose: "historical"` run records (recommended: yes) | Owner |
+| 1 | Registry repository name (`kotoshu/sources` proposed) | Resolved: the private `kotoshu/sources` repository |
+| 2 | Availability monitor venue (Actions scheduled vs job runner) | Resolved: GitHub Actions on a schedule (`.github/workflows/monitor.yml`) |
+| 3 | Reproducibility drill venue (job runner proposed — drill needs GPU) | Resolved: a jobs runner (`.github/workflows/drill.yml`); executed for the 16(e) gate on 2026-12-09 |
+| 4 | Historical factory registry back-filled as `purpose: "historical"` run records (recommended: yes) | Resolved: yes (historical records in `runs/`; corrections filed by `scripts/backfill_evidence.py`) |
