@@ -12957,6 +12957,12 @@
     },
     {
       "file": "docs/source-registry.md",
+      "line": 392,
+      "word": "backfill",
+      "count": 1
+    },
+    {
+      "file": "docs/source-registry.md",
       "line": 86,
       "word": "catalogue",
       "count": 1
@@ -13019,7 +13025,7 @@
       "file": "docs/source-registry.md",
       "line": 93,
       "word": "github",
-      "count": 3
+      "count": 5
     },
     {
       "file": "docs/source-registry.md",
@@ -13037,7 +13043,7 @@
       "file": "docs/source-registry.md",
       "line": 4,
       "word": "kotoshu",
-      "count": 4
+      "count": 5
     },
     {
       "file": "docs/source-registry.md",
@@ -13098,6 +13104,12 @@
       "line": 152,
       "word": "pos",
       "count": 2
+    },
+    {
+      "file": "docs/source-registry.md",
+      "line": 392,
+      "word": "py",
+      "count": 1
     },
     {
       "file": "docs/source-registry.md",
@@ -13200,6 +13212,12 @@
       "line": 7,
       "word": "yaml",
       "count": 6
+    },
+    {
+      "file": "docs/source-registry.md",
+      "line": 390,
+      "word": "yml",
+      "count": 2
     },
     {
       "file": "docs/source-registry.md",
