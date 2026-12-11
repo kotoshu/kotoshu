@@ -33,7 +33,8 @@ CORP = os.environ.get("KLF_CORP", os.path.expanduser("~/.cache/kotoshu-gec/corpo
 CKVOL = "hf://buckets/rhtse/jobs-artifacts"
 BUCKET = f"{CKVOL}/gec"
 JOB_BASE = ["hf", "jobs", "run", "--timeout", "24h", "-s", "HF_TOKEN",
-            "-e", "GEC_DATA_ROOT=/"]  # 24h ALWAYS; absolute data paths resolve
+            "-e", "GEC_DATA_ROOT=/",
+            "-e", "KOTOSHU_RECORD=1"]  # 24h ALWAYS; absolute data paths resolve
 
 
 def sh(cmd):
