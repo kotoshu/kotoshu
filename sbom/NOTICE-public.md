@@ -36,7 +36,7 @@ License: Cambridge licence agreement (research use)
 
 CLC FCE Dataset, Cambridge University Press & Assessment.
 
-## kotoshu/grammar-ur
+## grammar-ur (Urdu grammar correction)
 
 License: CC-BY-NC-SA-4.0
 

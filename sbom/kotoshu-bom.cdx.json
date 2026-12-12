@@ -42,41 +42,6 @@
       "version": "1"
     },
     {
-      "bom-ref": "kotoshu:cle-urdu-gec-corpus",
-      "data": {
-        "type": "dataset"
-      },
-      "licenses": [
-        {
-          "license": {
-            "licensee": {
-              "organization": {
-                "name": "Ribose"
-              }
-            },
-            "licensor": {
-              "organization": {
-                "name": "Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan"
-              }
-            },
-            "name": "CLE Urdu license (derived working data)"
-          }
-        }
-      ],
-      "name": "cle-urdu-gec-corpus",
-      "properties": [
-        {
-          "name": "kotoshu:tier",
-          "value": "T1"
-        },
-        {
-          "name": "kotoshu:visibility",
-          "value": "private"
-        }
-      ],
-      "type": "data"
-    },
-    {
       "bom-ref": "kotoshu:cle-urdu-pos-split",
       "data": {
         "type": "dataset"
@@ -16991,59 +16956,6 @@
       "version": "1"
     },
     {
-      "bom-ref": "kotoshu:grammar-ur",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://huggingface.co/kotoshu/grammar-ur"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "52dba4c12824c59accbcadcd85c087629f4fbe140c29688bf0c7a0f6e3f77ec6"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "CC-BY-NC-SA-4.0"
-          }
-        }
-      ],
-      "modelCard": {
-        "datasets": [
-          {
-            "ref": "kotoshu:cle-urdu-gec-corpus"
-          }
-        ],
-        "modelParameters": {
-          "task": "grammar-error-correction"
-        }
-      },
-      "name": "grammar-ur",
-      "properties": [
-        {
-          "name": "kotoshu:id",
-          "value": "grammar-ur"
-        },
-        {
-          "name": "kotoshu:tier",
-          "value": "T0"
-        },
-        {
-          "name": "kotoshu:visibility",
-          "value": "public"
-        },
-        {
-          "name": "kotoshu:line",
-          "value": "ur"
-        }
-      ],
-      "type": "machine-learning-model",
-      "version": "1"
-    },
-    {
       "bom-ref": "kotoshu:hf-gec-artifacts",
       "externalReferences": [
         {
@@ -17470,13 +17382,6 @@
     },
     {
       "dependsOn": [
-        "kotoshu:cle-urdu-gec-corpus",
-        "kotoshu:mdeberta-base"
-      ],
-      "ref": "kotoshu:grammar-ur"
-    },
-    {
-      "dependsOn": [
         "kotoshu:cle-urdu-pos-split",
         "kotoshu:mdeberta-base"
       ],
@@ -17497,7 +17402,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-12T05:35:55Z",
+    "timestamp": "2026-12-12T13:17:17Z",
     "tools": {
       "components": [
         {
@@ -17508,7 +17413,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:775b351b-36f4-58fd-8965-e736c904f57b",
+  "serialNumber": "urn:uuid:e0c2b320-0531-5fac-a165-c809eb0800f1",
   "specVersion": "1.6",
   "version": 1
 }
