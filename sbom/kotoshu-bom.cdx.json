@@ -16418,7 +16418,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3ab913beda4dca147ee11e870276d134fbfa2bdc15fc115e25f4d4809d1d0309"
+          "content": "85d48e4ec4d151122bdf0a798a72d97f614e20d645ea6e8b358b5bb776c69946"
         }
       ],
       "licenses": [
@@ -16471,7 +16471,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ed223704ce8b1a755268b00c0edfe6a03830046b56026a7b29286ea4009fb2c3"
+          "content": "799a42172800b9b70c738965cbc0169a6cc92516ee9a02d9b3bcd96fd8ac28d5"
         }
       ],
       "licenses": [
@@ -16789,7 +16789,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0441cd68c49ebb14c731fc3ba0949ad7b0a47f2764562b0f438f6631de853d3f"
+          "content": "722c4bb1be5ea8f1227ca5ca11a121a5a802614c318d066d5190fe3a410d53fe"
         }
       ],
       "licenses": [
@@ -17497,7 +17497,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-11T14:02:16Z",
+    "timestamp": "2026-12-12T05:35:55Z",
     "tools": {
       "components": [
         {
@@ -17508,7 +17508,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:5586109f-37a4-5097-addd-380f82abd695",
+  "serialNumber": "urn:uuid:775b351b-36f4-58fd-8965-e736c904f57b",
   "specVersion": "1.6",
   "version": 1
 }
