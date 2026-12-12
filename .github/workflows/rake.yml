@@ -15,5 +15,12 @@ on:
 jobs:
   rake:
     uses: metanorma/ci/.github/workflows/generic-rake.yml@main
+    with:
+      # No workflow in this repository consumes the tests-passed
+      # repository_dispatch, and the fallback GITHUB_TOKEN dispatch is
+      # rejected ("Resource not accessible by integration"), so the
+      # cascade only ever reds the run. Turn it off until a consumer
+      # or a pat_token exists.
+      cascade: false
     secrets:
       pat_token: ${{ secrets.LUTAML_CI_PAT_TOKEN }}
