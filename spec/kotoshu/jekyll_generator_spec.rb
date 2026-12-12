@@ -9,14 +9,16 @@ require "kotoshu/jekyll"
 # site with posts and drafts, the real engine. Skips when jekyll is
 # not installed.
 RSpec.describe Kotoshu::Jekyll::Generator do
-  unless Kotoshu::Jekyll::JEKYLL_LOADED
-    skip "jekyll not installed"
-  end
-
   EN_AFF = File.expand_path("../integrational/fixtures/en_US.aff", __dir__)
   EN_DIC = File.expand_path("../integrational/fixtures/en_US.dic", __dir__)
 
+  # The jekyll guard has to live in a hook. A bare `skip` in the group body
+  # only records one pending entry at the call site and leaves every example
+  # to run, so with jekyll absent seven of them failed on the constant
+  # instead of skipping. A skip raised from before(:all) marks each example
+  # in the group pending.
   before(:all) do
+    skip "jekyll not installed" unless Kotoshu::Jekyll::JEKYLL_LOADED
     skip "en_US fixtures missing" unless File.exist?(EN_AFF) && File.exist?(EN_DIC)
     @dir = Dir.mktmpdir
     @cache = File.join(@dir, "cache")
