@@ -25,8 +25,15 @@ group :development, :test do
   # Soft test-only deps for the framework integrations (plan 89):
   # NOT in kotoshu.gemspec. Specs guard on load and skip when the
   # gem is absent.
+  #
+  # jekyll is NOT here any more. Every jekyll release pins liquid ~> 4.0
+  # and lutaml 0.12 pins liquid ~> 5.14, and Bundler resolves every
+  # Gemfile group even when it is installed without one — so jekyll in
+  # any group, :doc included, fails resolution for the whole bundle.
+  # Kotoshu::Jekyll therefore cannot be exercised in a bundle that also
+  # carries kotoshu: spec/kotoshu/jekyll_generator_spec.rb skips, and the
+  # integration needs a jekyll release on liquid 5 before it runs again.
   gem "activemodel"
-  gem "jekyll", "~> 4.0"
   gem "asciidoctor", "~> 2.0"
   gem "benchmark", "~> 0.4"
   gem "benchmark-ips", "~> 2.12"
