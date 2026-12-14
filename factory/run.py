@@ -55,6 +55,16 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def stage_hold(src, hold):
+    """Copy one input into a private mount dir, so a job uploads only
+    what it reads (the shared corpora cache is tens of GB)."""
+    if not os.path.exists(src):
+        sys.exit(f"{src} missing")
+    os.makedirs(hold, exist_ok=True)
+    sh(["cp", src, hold + "/"])
+    return hold
+
+
 # ---------- segmentation (registry-dispatched) ----------
 
 def seg_lang(lang, reg):
@@ -231,9 +241,7 @@ def train(lang):
     data = f"{CORP}/{lang}_gector.jsonl"
     if not os.path.exists(data):
         sys.exit(f"{data} missing — run gector_prep on the verified pairs first")
-    hold = os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}data")
-    os.makedirs(hold, exist_ok=True)
-    sh(["cp", data, hold + "/"])
+    hold = stage_hold(data, os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}data"))
     enc, head = reg.get("enc_lr", "1e-5"), reg.get("head_lr", "1e-4")
     s1w = f"--keep-weight-s1 {reg['keep_s1']}" if reg.get("keep_s1") else ""
     tl = f"--top-labels {reg['top_labels']}" if reg.get("top_labels") else ""
@@ -256,7 +264,11 @@ def train(lang):
 def package(lang):
     """HUB-FLOW packaging (durability law): hub ckpt -> prune -> int8 ->
     parity gate -> upload to kotoshu/gec-artifacts (dataset repo)."""
-    mounts = [f"{os.path.expanduser('~/.cache/kotoshu-gec/corpora')}:/corpora:ro",
+    prune_corpus = registry(lang).get("base", {}).get(
+        "prune_corpus", f"base_{lang}.txt")
+    hold = stage_hold(os.path.join(CORP, prune_corpus),
+                      os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}pkg"))
+    mounts = [f"{hold}:/corpora:ro",
               "hf://datasets/kotoshu/kotoshu-code:/code:ro",
               f"{REPO}/scripts:/app/scripts:ro",
               f"{HERE}:/app/factory:ro"]
