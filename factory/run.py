@@ -311,8 +311,22 @@ def eval_stage(lang):
     model_mount = f"hf://datasets/kotoshu/gec-artifacts/{lang}:/model:ro"
     slices = (reg.get("eval", {}).get("slices")
               or [f"{lang}_heldout_sources.txt"])
+    if os.environ.get("EVAL_SLICES"):
+        slices = [s for s in os.environ["EVAL_SLICES"].split(",") if s]
+    seg = reg.get("segmentation", "whitespace")
+    # The slices are raw continuous text; the tagger was trained on
+    # word-segmented tokens. A Chinese slice must be segmented 1:1
+    # before decoding, or each sentence enters the tagger as one
+    # uneditable token (the published cjk card's 0.003/0.022 were
+    # measured through exactly that mistake).
+    zh_seg = seg == "zh_dag"
     mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
               model_mount, "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
+    if zh_seg:
+        hold = stage_hold(os.path.expanduser(
+            "~/.cache/kotoshu-gec/cjk/zh_dict.txt"),
+            os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}segdict"))
+        mounts.append(f"{hold}:/seg:ro")
     if reg.get("eval", {}).get("official") or lang == "en":
         bash = ("gem install -q onnxruntime thor --no-document && ROUNDS=4 ruby -I/app/lib "
                 "-rkotoshu /app/scripts/grammar_gector_decode.rb "
@@ -325,9 +339,16 @@ def eval_stage(lang):
     else:
         steps = []
         for slc in slices:
+            src = f"/code/data/{slc}"
+            if zh_seg and slc.startswith("zh_"):
+                # gem install precedes: the segmenter needs the gem's lib
+                steps.append(
+                    "ruby -I/app/lib -rkotoshu /app/scripts/zh_segment_eval.rb "
+                    f"/seg/zh_dict.txt {src} /tmp/{slc}.seg")
+                src = f"/tmp/{slc}.seg"
             steps.append(
                 "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb "
-                f"{model_dir} /code/data/{slc} /tmp/{slc}.out")
+                f"{model_dir} {src} /tmp/{slc}.out")
             steps.append(
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
                 "python3-pip >/dev/null 2>&1; python3 -m pip install -q "
