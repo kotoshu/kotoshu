@@ -319,7 +319,7 @@ def eval_stage(lang):
     # before decoding, or each sentence enters the tagger as one
     # uneditable token (the published cjk card's 0.003/0.022 were
     # measured through exactly that mistake).
-    zh_seg = seg == "zh_dag"
+    zh_seg = seg in ("zh_dag", "pre_segmented")
     mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
               model_mount, "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
     if zh_seg:
