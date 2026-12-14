@@ -25,7 +25,7 @@ def main() -> None:
 
     leak = set()
     if args.leak:
-        leak = {line.rstrip("\n") for line in open(args.leak)}
+        leak = {" ".join(line.split()) for line in open(args.leak)}
 
     kept = dropped = 0
     with open(args.tsv) as fh, open(args.out, "w") as out:
@@ -35,7 +35,7 @@ def main() -> None:
                 dropped += 1
                 continue
             source, target = parts
-            if source in leak:
+            if " ".join(source.split()) in leak:
                 dropped += 1
                 continue
             s, t = source.split(), target.split()
