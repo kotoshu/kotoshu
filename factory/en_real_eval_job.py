@@ -44,6 +44,8 @@ def main():
     import glob as _glob
     snap = hf_hub_download(CKPT_REPO, "r1s2/final/model.safetensors")
     ckpt_dir = os.path.dirname(snap)
+    cfg_path = hf_hub_download(CKPT_REPO, "r1s2/final/config.json")
+    assert os.path.dirname(cfg_path) == ckpt_dir, "config landed outside the snapshot dir" 
     labels = json.load(open(hf_hub_download(CKPT_REPO, "labels.json")))
     keep_id = next(int(i) for i, l in labels.items() if l == "$KEEP")
     tok = AutoTokenizer.from_pretrained("microsoft/deberta-v3-base")
