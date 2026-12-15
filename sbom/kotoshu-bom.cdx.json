@@ -17267,6 +17267,45 @@
         }
       ],
       "type": "data"
+    },
+    {
+      "bom-ref": "kotoshu:zh-segment-dict",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/fxsjy/jieba/blob/master/jieba/dict.txt"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "35e402a3d7989df57e99ecfa0423f3de19ae8afde7553bfd6145bb119e474bf2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "zh-segment-dict",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "zh-segment-dict"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        }
+      ],
+      "type": "file",
+      "version": "1"
     }
   ],
   "dependencies": [
@@ -17402,7 +17441,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-14T05:44:44Z",
+    "timestamp": "2026-12-15T07:55:06Z",
     "tools": {
       "components": [
         {
@@ -17413,7 +17452,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:bcd3eb68-51f6-5093-a7db-e542fc301442",
+  "serialNumber": "urn:uuid:0a6611c0-3478-59ac-8236-43e23c3bea27",
   "specVersion": "1.6",
   "version": 1
 }
