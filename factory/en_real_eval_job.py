@@ -112,7 +112,7 @@ def main():
 
     r = subprocess.run([sys.executable, "/code/data/m2scorer/scripts/m2scorer.py",
                         "--max_unchanged_words", "2", out_path,
-                        "/code/data/m2scorer/official-2014.combined.m2"],
+                        "/code/data/official-2014.combined.m2"],
                        capture_output=True, text=True)
     print(r.stdout[-600:], r.stderr[-300:])
     record = {
