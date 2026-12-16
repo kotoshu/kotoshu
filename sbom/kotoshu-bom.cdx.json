@@ -117,6 +117,31 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:corpus-en-real-clang8",
+      "data": {
+        "type": "dataset"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Derived from Lang-8 research-only data; same terms (research or educational use only)"
+          }
+        }
+      ],
+      "name": "corpus-en-real-clang8",
+      "properties": [
+        {
+          "name": "kotoshu:tier",
+          "value": "T1"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "private"
+        }
+      ],
+      "type": "data"
+    },
+    {
       "bom-ref": "kotoshu:deberta-v3-base",
       "externalReferences": [
         {
@@ -15808,31 +15833,6 @@
       "type": "data"
     },
     {
-      "bom-ref": "kotoshu:gector-corpus-en-mega-slice",
-      "data": {
-        "type": "dataset"
-      },
-      "licenses": [
-        {
-          "license": {
-            "name": "Project work product (teacher outputs on own corruption packs, exact-restore verified); upstream-derived components declared per dataset in the repository README (e.g. CoEdIT rows, Apache-2.0, in ccv3)"
-          }
-        }
-      ],
-      "name": "gector-corpus-en-mega-slice",
-      "properties": [
-        {
-          "name": "kotoshu:tier",
-          "value": "T1"
-        },
-        {
-          "name": "kotoshu:visibility",
-          "value": "private"
-        }
-      ],
-      "type": "data"
-    },
-    {
       "bom-ref": "kotoshu:gector-corpus-es",
       "data": {
         "type": "dataset"
@@ -16277,7 +16277,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "77104c2f47fa519bb1538e65317a687e7a4f2dd2e208df1361cbc35c96fa1c76"
+          "content": "096780c359f4a4f07cc8323e578fd9539476ec4e752ab4971b053f3ae5ff1492"
         }
       ],
       "licenses": [
@@ -16290,7 +16290,7 @@
       "modelCard": {
         "datasets": [
           {
-            "ref": "kotoshu:gector-corpus-en-mega-slice"
+            "ref": "kotoshu:corpus-en-real-clang8"
           }
         ],
         "modelParameters": {
@@ -17332,7 +17332,7 @@
     },
     {
       "dependsOn": [
-        "kotoshu:gector-corpus-en-mega-slice",
+        "kotoshu:corpus-en-real-clang8",
         "kotoshu:deberta-v3-base"
       ],
       "ref": "kotoshu:grammar-en"
@@ -17441,7 +17441,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-16T17:57:41Z",
+    "timestamp": "2026-12-16T22:44:48Z",
     "tools": {
       "components": [
         {
@@ -17452,7 +17452,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:dcb74ad7-2673-549c-8483-aba05b582db9",
+  "serialNumber": "urn:uuid:79eb3342-3ace-594b-9b28-82f740514c8e",
   "specVersion": "1.6",
   "version": 1
 }
