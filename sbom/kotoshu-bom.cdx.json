@@ -16118,7 +16118,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d832a28907a5349667840a8a818139b52b707c097df71253c307e42ecadbc2c4"
+          "content": "c0bf74f7fa9fb6aff257bdce95d6a025185e88c283b502064532eeebc0619f07"
         }
       ],
       "licenses": [
@@ -16966,7 +16966,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f98939df93428b852b7434de01d4fa8eb89af5e74cfd711ef6e78ca65edc2098"
+          "content": "c5876baa87fa05eaf5407dc6c1b4bd617fe489665e417626388589bb06800e02"
         }
       ],
       "licenses": [
@@ -17312,7 +17312,7 @@
     {
       "dependsOn": [
         "kotoshu:gector-corpus-cjk-v11",
-        "kotoshu:deberta-v3-base"
+        "kotoshu:mdeberta-base"
       ],
       "ref": "kotoshu:grammar-cjk"
     },
@@ -17441,7 +17441,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-15T10:26:55Z",
+    "timestamp": "2026-12-16T05:16:50Z",
     "tools": {
       "components": [
         {
@@ -17452,7 +17452,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:1be0712e-2817-5fe2-88fe-c74e1397bde1",
+  "serialNumber": "urn:uuid:d3aa97e2-43e3-5a02-a05d-606b3f78177c",
   "specVersion": "1.6",
   "version": 1
 }
