@@ -90,24 +90,34 @@ def seg_lang(lang, reg):
 
 # ---------- stages ----------
 
+CLANG8_SPACY = {
+    "en": "en_core_web_sm-3.8.0/en_core_web_sm-3.8.0.tar.gz",
+    "de": "de_core_news_sm-3.8.0/de_core_news_sm-3.8.0.tar.gz",
+    "ru": "ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0.tar.gz",
+}
+
+
 def clang8_corpus(lang, reg):
     """Real-learner corpus (route: clang8): the official cLang-8 pairing
     and the gem's labeling run on HF Jobs (factory/clang8_prep_job.py).
-    Inputs and the leak file come from the registry's `clang8:` block;
-    outputs land in the private kotoshu/kotoshu-code dataset under
-    clang8prep/ — fetch <lang>_gector.jsonl into the corpora cache
-    before `train`."""
+    Inputs and the leak file come from the registry's `clang8:` block
+    (leak_file is English-only); outputs land in the private
+    kotoshu/kotoshu-code dataset under clang8prep/ — fetch
+    <lang>_gector.jsonl into the corpora cache before `train`."""
     src = reg["clang8"]
+    language = reg.get("prompt_lang", "en")
     inputs_dir = os.path.expanduser(src["inputs_dir"])
-    leak = stage_hold(os.path.join(REPO, src["leak_file"]),
-                      os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}leak"))
-    mounts = [f"{inputs_dir}:/in:ro", f"{leak}:/leak:ro",
+    mounts = [f"{inputs_dir}:/in:ro",
               f"{REPO}/scripts:/app/scripts:ro", f"{HERE}:/app/factory:ro"]
+    if src.get("leak_file"):
+        leak = stage_hold(os.path.join(REPO, src["leak_file"]),
+                          os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}leak"))
+        mounts.append(f"{leak}:/leak:ro")
     bash = ("apt-get update -qq && apt-get install -y -qq git >/dev/null 2>&1 && "
             "pip install -q absl-py 'spacy==3.8.5' tqdm huggingface_hub && "
             "pip install -q https://github.com/explosion/spacy-models/"
-            "releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0.tar.gz"
-            " && python /app/factory/clang8_prep_job.py " + lang)
+            f"releases/download/{CLANG8_SPACY[language]}"
+            f" && python /app/factory/clang8_prep_job.py {lang} {language}")
     _hf_job(f"clang8-{lang}", bash, mounts=mounts)
 
 
