@@ -18,4 +18,4 @@ charsmap: charsmap_deberta.json
 
 eval:
   slices:
-    - ru_heldout_eval_sources.txt
+    - ru_heldout_sources.txt
