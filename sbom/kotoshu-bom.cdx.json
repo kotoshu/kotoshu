@@ -16966,7 +16966,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7989ab384aec92287b13c5eae8e77d5d0518bcd1850ad3ecb0053220d50207d7"
+          "content": "6990072d5f4f9460a0ba06640672d828356e5dc6e96c1935f6766f0dff13c1cf"
         }
       ],
       "licenses": [
@@ -17441,7 +17441,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-16T22:44:48Z",
+    "timestamp": "2026-12-17T06:10:12Z",
     "tools": {
       "components": [
         {
@@ -17452,7 +17452,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:79eb3342-3ace-594b-9b28-82f740514c8e",
+  "serialNumber": "urn:uuid:66ae65f0-0448-560d-a74c-9feed8842e2f",
   "specVersion": "1.6",
   "version": 1
 }
