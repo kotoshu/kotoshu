@@ -27,8 +27,10 @@ module Kotoshu
       # Kelly Project languages available
       # Exact codes: the CJK entries are variant-specific lists (the zh
       # separation rule - never script-mixed), so supports_resource? matches
-      # them exactly, not by base language.
-      KELLY_LANGUAGES = %w[ar zh en de el es fr it nl no pl pt ru sv
+      # them exactly, not by base language. The legacy script-mixed `zh`
+      # list is no longer shipped (data repo legacy/zh.json); lookups resolve
+      # to the zh-* variant lists.
+      KELLY_LANGUAGES = %w[ar en de el es fr it nl no pl pt ru sv
                            zh-Hans-CN zh-Hant zh-Hant-TW ja
                            vi ko zh-Hant-HK].freeze
 
