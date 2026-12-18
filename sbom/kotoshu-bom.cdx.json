@@ -15833,6 +15833,31 @@
       "type": "data"
     },
     {
+      "bom-ref": "kotoshu:gector-corpus-en-mega-slice",
+      "data": {
+        "type": "dataset"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Project work product (teacher outputs on own corruption packs, exact-restore verified); upstream-derived components declared per dataset in the repository README (e.g. CoEdIT rows, Apache-2.0, in ccv3)"
+          }
+        }
+      ],
+      "name": "gector-corpus-en-mega-slice",
+      "properties": [
+        {
+          "name": "kotoshu:tier",
+          "value": "T1"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "private"
+        }
+      ],
+      "type": "data"
+    },
+    {
       "bom-ref": "kotoshu:gector-corpus-es",
       "data": {
         "type": "dataset"
@@ -16277,7 +16302,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "096780c359f4a4f07cc8323e578fd9539476ec4e752ab4971b053f3ae5ff1492"
+          "content": "6d5a26bc34190f6c2cba83b1a6f3505deb6a9395793bd2543dbe82937936ba6c"
         }
       ],
       "licenses": [
@@ -16291,6 +16316,9 @@
         "datasets": [
           {
             "ref": "kotoshu:corpus-en-real-clang8"
+          },
+          {
+            "ref": "kotoshu:gector-corpus-en-mega-slice"
           }
         ],
         "modelParameters": {
@@ -16966,7 +16994,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "923bc58a230023895ef38222e813e5947e99dab2875107822a99455301552e2b"
+          "content": "03c4ec910aacef999f238c4279f6a0a102de98fa0cd204c7428066032067bad3"
         }
       ],
       "licenses": [
@@ -17333,6 +17361,7 @@
     {
       "dependsOn": [
         "kotoshu:corpus-en-real-clang8",
+        "kotoshu:gector-corpus-en-mega-slice",
         "kotoshu:deberta-v3-base"
       ],
       "ref": "kotoshu:grammar-en"
@@ -17441,7 +17470,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-18T08:34:12Z",
+    "timestamp": "2026-12-18T19:59:08Z",
     "tools": {
       "components": [
         {
@@ -17452,7 +17481,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:9eae4a0b-f85e-57a2-82af-a8066df0d9a3",
+  "serialNumber": "urn:uuid:24b2e204-800e-5a99-9dba-2cda2b972ddf",
   "specVersion": "1.6",
   "version": 1
 }
