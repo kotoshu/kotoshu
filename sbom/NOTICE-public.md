@@ -6,11 +6,83 @@ License: University of Cambridge research licence (non-commercial research use; 
 
 W&I+LOCNESS: the BEA-2019 Shared Task on Grammatical Error Correction (Bryant, Felice & Briscoe, 2019), University of Cambridge.
 
+## de DeBERTa real-learner training state (candidate)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## de DeBERTa real-mix training state (candidate)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## en DeBERTa real-learner training state (superseded)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## en DeBERTa real-mix training state (current-best)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## ru DeBERTa real-learner training state (candidate)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## ru DeBERTa real-mix training state (candidate)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
+## cLang-8 German target sentences (gT5)
+
+License: cLang-8 inherits the Lang-8 terms (research or educational use only; commercial use needs a Lang-8 license)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
+
+## cLang-8 English target sentences (gT5)
+
+License: cLang-8 inherits the Lang-8 terms (research or educational use only; commercial use needs a Lang-8 license)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
+
+## cLang-8 Russian target sentences (gT5)
+
+License: cLang-8 inherits the Lang-8 terms (research or educational use only; commercial use needs a Lang-8 license)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
+
 ## CoNLL-2014 shared task data
 
 License: NUS licence agreement (research use)
 
 CoNLL-2014 Shared Task on Grammatical Error Correction (Ng et al., 2014), National University of Singapore.
+
+## cLang-8 German real-learner corpus (official pairing output and GECToR-labeled rows)
+
+License: Derived from Lang-8 research-only data; same terms (research or educational use only)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
+
+## cLang-8 English real-learner corpus (official pairing output and GECToR-labeled rows)
+
+License: Derived from Lang-8 research-only data; same terms (research or educational use only)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
+
+## cLang-8 Russian real-learner corpus (official pairing output and GECToR-labeled rows)
+
+License: Derived from Lang-8 research-only data; same terms (research or educational use only)
+
+cLang-8 (Rothe, Narang, und Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
 
 ## LCSTS-IME 2M (CSCD-NS)
 
@@ -41,6 +113,12 @@ CLC FCE Dataset, Cambridge University Press & Assessment.
 License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
+
+## Kor-Lang8 Korean GEC benchmark (official Standard_Korean_GEC recipe)
+
+License: Derived from Lang-8 research-only data; same terms (research or educational use only)
+
+Kor-Lang8 (Yoon et al., ACL 2023), over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
 
 ## Kotoshu language packages (kotoshu/dictionaries)
 
@@ -77,3 +155,9 @@ mDEBERTa v3 base, Microsoft, via Hugging Face.
 License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
+
+## Chinese word-segmentation dictionary (jieba dict.txt, POS column dropped)
+
+License: MIT
+
+jieba (Sun Junyi), MIT License, https://github.com/fxsjy/jieba.
