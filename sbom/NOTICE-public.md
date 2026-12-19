@@ -132,6 +132,12 @@ License: Derived from Lang-8 research-only data; same terms (research or educati
 
 Kor-Lang8 (Yoon et al., ACL 2023), over the NAIST Lang-8 Learner Corpora (Komachi, Nagata and Matsumoto).
 
+## Kor-Native / Kor-Learner — Korean GEC datasets (Yoon et al., ACL 2023)
+
+License: Non-commercial (NIKL-derived; Kor-Native Gong-Gong-Nuri-4, Kor-Learner NIKL learner corpus terms)
+
+Kor-Native and Kor-Learner (Yoon et al., ACL 2023), over the NIKL learner corpus and the Center for Teaching and Learning for Korean; access granted by the author 2026-10-28.
+
 ## Kotoshu language packages (kotoshu/dictionaries)
 
 License: Mixed — per-package licenses declared in the repository manifest and synced into packages.yaml
