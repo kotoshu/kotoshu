@@ -150,11 +150,23 @@ License: Upstream license as declared on the model card
 
 mDEBERTa v3 base, Microsoft, via Hugging Face.
 
+## NaCGEC — NLPCC 2023 Shared Task 1 Chinese GEC test set
+
+License: Not declared in the shared-task repository (NLPCC 2023 Shared Task 1 data)
+
+NaCGEC: NLPCC 2023 Shared Task 1 — Chinese Grammatical Error Correction (native-speaker texts); test set released 2023-08-22.
+
 ## kotoshu/pos-ur (Urdu POS tagging)
 
 License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
+
+## UA-GEC — Ukrainian Grammatical Error Correction and Fluency Corpus (gec-only test split)
+
+License: CC-BY-4.0
+
+UA-GEC: Grammatical Error Correction and Fluency Corpus for the Ukrainian Language (Syvokon, Nahorna, Kuchmiichuk, Osidach; UNLP 2023), Grammarly.
 
 ## Chinese word-segmentation dictionary (jieba dict.txt, POS column dropped)
 

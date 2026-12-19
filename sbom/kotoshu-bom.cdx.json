@@ -17185,6 +17185,46 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:nacgec",
+      "data": {
+        "type": "dataset"
+      },
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/masr2000/NaCGEC"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Not declared in the shared-task repository (NLPCC 2023 Shared Task 1 data)"
+          }
+        }
+      ],
+      "name": "nacgec",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "nacgec"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        },
+        {
+          "name": "kotoshu:line",
+          "value": "zh-Hans"
+        }
+      ],
+      "type": "data",
+      "version": "1"
+    },
+    {
       "bom-ref": "kotoshu:nuct-english",
       "data": {
         "type": "dataset"
@@ -17295,6 +17335,46 @@
         }
       ],
       "type": "data"
+    },
+    {
+      "bom-ref": "kotoshu:ua-gec",
+      "data": {
+        "type": "dataset"
+      },
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/grammarly/ua-gec"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "name": "ua-gec",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "ua-gec"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        },
+        {
+          "name": "kotoshu:line",
+          "value": "uk"
+        }
+      ],
+      "type": "data",
+      "version": "1"
     },
     {
       "bom-ref": "kotoshu:zh-segment-dict",
@@ -17481,7 +17561,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:24b2e204-800e-5a99-9dba-2cda2b972ddf",
+  "serialNumber": "urn:uuid:295bca7f-021e-523d-bfc8-a53dc3019db6",
   "specVersion": "1.6",
   "version": 1
 }
