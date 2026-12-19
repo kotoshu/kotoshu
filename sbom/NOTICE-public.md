@@ -114,6 +114,12 @@ License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
 
+## K-NCT — Korean Neural Grammatical Correction Test Set (v1.4)
+
+License: Not declared in the repository (K-NCT release, 2022)
+
+K-NCT: Korean Neural Grammatical Correction Test set (Koo et al., IEEE Access 2023); github.com/seonminkoo/K-NCT.
+
 ## KoLLA — Korean learner corpus, multi-reference GEC annotations (v2)
 
 License: GPL-3.0-or-later

@@ -17023,6 +17023,46 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:k-nct",
+      "data": {
+        "type": "dataset"
+      },
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/seonminkoo/K-NCT"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Not declared in the repository (K-NCT release, 2022)"
+          }
+        }
+      ],
+      "name": "k-nct",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "k-nct"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        },
+        {
+          "name": "kotoshu:line",
+          "value": "ko"
+        }
+      ],
+      "type": "data",
+      "version": "1"
+    },
+    {
       "bom-ref": "kotoshu:kolla",
       "data": {
         "type": "dataset"
@@ -17601,7 +17641,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:36af1d4c-1f47-5bc3-906e-9fe7779ad12f",
+  "serialNumber": "urn:uuid:af98bfb4-c7e1-5863-adf4-b637f425bb72",
   "specVersion": "1.6",
   "version": 1
 }
