@@ -17023,6 +17023,46 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:kolla",
+      "data": {
+        "type": "dataset"
+      },
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://zenodo.org/records/16908784"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        }
+      ],
+      "name": "kolla",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "kolla"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        },
+        {
+          "name": "kotoshu:line",
+          "value": "ko"
+        }
+      ],
+      "type": "data",
+      "version": "1"
+    },
+    {
       "bom-ref": "kotoshu:kotoshu-dictionaries",
       "data": {
         "type": "dataset"
@@ -17561,7 +17601,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:295bca7f-021e-523d-bfc8-a53dc3019db6",
+  "serialNumber": "urn:uuid:36af1d4c-1f47-5bc3-906e-9fe7779ad12f",
   "specVersion": "1.6",
   "version": 1
 }
