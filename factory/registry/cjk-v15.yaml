@@ -1,0 +1,25 @@
+# cjk v15 — the diluted NaCGEC-archive rung: the v11 mix plus a 25%
+# sample (185,048 of 738,750 rows; seed 20261220) of the NaCGEC
+# shared-task archive real GEC rows. v14 (all rows added) over-edited
+# (held-out precision fell); v15 tests a quarter of that perturbation.
+lang: cjk-v15
+script: han-hangul-multi
+segmentation: pre_segmented
+prompt_lang: zh
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+base:
+  prune_corpus: base_cjk_union.txt
+rate: 0.8
+top_labels: 8000
+ckpt_repo: kotoshu/gec-ckpt-cjk-v15
+eval:
+  slices:
+    - zh_hans_heldout_eval_sources.txt
+    - zh_hant_heldout_eval_sources.txt
+    - ko_heldout_eval_sources.txt
+    - zh_nlpcc_heldout_eval_sources.txt
+    - zh_cscd_heldout_eval_sources.txt
+    - ja_jwtd_heldout_eval_sources.txt
