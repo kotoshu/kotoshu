@@ -108,6 +108,12 @@ License: Cambridge licence agreement (research use)
 
 CLC FCE Dataset, Cambridge University Press & Assessment.
 
+## GECToR-labeled training corpus: CJK v14 mix (v11 + NaCGEC-archive real rows)
+
+License: Project work product plus NaCGEC shared-task training data (HSK, Lang8, CTC2021, MuCGEC, YACLC; each follows its original publisher's rules)
+
+NaCGEC shared-task training archive (NLPCC 2023 Shared Task 1); HSK, Lang8, CTC2021, MuCGEC, YACLC data per their publishers.
+
 ## grammar-ur (Urdu grammar correction)
 
 License: CC-BY-NC-SA-4.0
