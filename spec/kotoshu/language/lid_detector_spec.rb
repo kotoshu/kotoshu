@@ -180,6 +180,22 @@ RSpec.describe Kotoshu::Language::LidDetector do
         expect(labeled).to eq(52)
       end
     end
+
+    it "returns the typed Detection from the native model call (#397)" do
+      Dir.mktmpdir do |dir|
+        config = Kotoshu::Configuration.new(cache_path: dir)
+        pair = described_class.setup(config: config)
+        model = Kotoshu::Native::LidModel.load(pair[:onnx_path], pair[:vocab_path])
+
+        detection = model.detect(
+          "Maschinelle Lernmodelle benötigen große Mengen annotierter Daten."
+        )
+
+        expect(detection).to be_a(Kotoshu::Language::Detection)
+        expect(detection.code).to eq("de")
+        expect(detection.score).to be > 0.5
+      end
+    end
   end
 
   describe "the Kotoshu facade" do

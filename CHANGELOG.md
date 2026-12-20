@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   membership-inference, extraction-surface and WordNet-leakage tests;
   aggregate metrics only).
 
+### Changed
+- `Kotoshu::Native::LidModel#detect` returns the typed
+  `Kotoshu::Language::Detection` (`code`, `score`) instead of a
+  String-keyed Hash; `Kotoshu::Language::LidDetector.detect` returns the
+  native result directly (#397).
+
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,
   published at huggingface.co/kotoshu/pos-ur); the acknowledgments scope
