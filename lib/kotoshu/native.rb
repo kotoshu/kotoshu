@@ -74,7 +74,15 @@ module Kotoshu
   end
 
   begin
-    require Native::EXTENSION
+    # Cross-compiled platform gems carry one binary per Ruby ABI under a
+    # RUBY_VERSION directory (lib/kotoshu/3.4/kotoshu_native.<dlext>);
+    # natively compiled installs put the binary at the flat EXTENSION
+    # path. Try the versioned path first, then the flat one.
+    begin
+      require "kotoshu/#{RUBY_VERSION.split('.').take(2).join('.')}/kotoshu_native"
+    rescue LoadError
+      require Native::EXTENSION
+    end
   rescue LoadError
     # Extension not built (no Rust toolchain, or `rake compile` not run).
     # Nothing else in the gem requires it: the pure-Ruby backend is the

@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "ext/kotoshu_native/**"
+      - "lib/kotoshu/native.rb"
       - "scripts/build_native_gem.rb"
       - "build_mingw32_stub.rb"
       - ".github/scripts/test_installed_gem.rb"
