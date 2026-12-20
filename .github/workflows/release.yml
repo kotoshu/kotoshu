@@ -117,41 +117,40 @@ jobs:
       - name: Push gem (trusted publishing)
         run: gem push kotoshu-*.gem
 
-  # Precompiled native platform gems (plan 133): every leg builds
-  # natively on its own runner, assembles the platform gem with
-  # scripts/build_native_gem.rb, and pushes it through the SAME
-  # workflow's trusted publishing (per-leg pushes are individually
-  # re-runnable). `gem install kotoshu` then resolves the Rust engine
-  # on platforms that have a gem; the pure-Ruby gem serves everywhere
-  # else and is always published alongside.
-  native:
+  # Precompiled native platform gems (plan 133; parsanol cross-gem port):
+  # oxidize-rb/actions/fetch-ci-data enumerates the RubyGems platform
+  # matrix; cross-gem builds each platform gem through rb-sys-dock; each
+  # leg pushes through the same workflow's trusted publishing. `gem
+  # install kotoshu` then resolves the Rust engine on every platform.
+  ci-data:
     needs: release
-    runs-on: ${{ matrix.runs-on }}
+    runs-on: ubuntu-22.04
+    outputs:
+      result: ${{ steps.fetch.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.skip_bump == 'true' && github.ref_name || format('v{0}', needs.release.outputs.version) }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Assert the ext lock is consistent with the manifests
+        run: cargo metadata --locked --format-version 1 > /dev/null
+      - id: fetch
+        uses: oxidize-rb/actions/fetch-ci-data@v1
+        with:
+          supported-ruby-platforms: |
+            exclude: [x64-mingw32]
+          stable-ruby-versions: |
+            only: [3.1, 3.2, 3.3, 3.4, 4.0]
+
+  native:
+    name: Build native gem (${{ matrix.ruby-platform }})
+    needs: [release, ci-data]
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: x86_64-linux
-            runs-on: ubuntu-latest
-            toolchain: stable
-          - platform: aarch64-linux
-            runs-on: ubuntu-24.04-arm
-            toolchain: stable
-          - platform: arm64-darwin
-            runs-on: macos-15
-            toolchain: stable
-          - platform: x86_64-darwin
-            # macos-13 is retired (jobs queue forever); macos-15-intel
-            # is the last hosted x86_64 macOS image (until 2027-08).
-            runs-on: macos-15-intel
-            toolchain: stable
-          # RubyInstaller Ruby is MinGW-ABI; the rustup Windows default
-          # (msvc) cannot bind to its headers. Use the GNU-host toolchain
-          # so cargo compiles for the ABI the local Ruby was built with.
-          - platform: x64-mingw-ucrt
-            runs-on: windows-latest
-            toolchain: stable-x86_64-pc-windows-gnu
+        ruby-platform: ${{ fromJSON(needs.ci-data.outputs.result).supported-ruby-platforms }}
     permissions:
       contents: read
       id-token: write
@@ -161,53 +160,188 @@ jobs:
           # The tag the release job pushed carries the bumped version;
           # skip-mode (no bump) falls back to the dispatched ref.
           ref: ${{ needs.release.outputs.skip_bump == 'true' && github.ref_name || format('v{0}', needs.release.outputs.version) }}
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: ${{ matrix.toolchain }}
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
-          bundler-cache: true
-
+      - uses: oxidize-rb/actions/cross-gem@v1.5.0
+        id: cross-gem
+        with:
+          platform: ${{ matrix.ruby-platform }}
+          ruby-versions: "3.1,3.2,3.3,3.4,4.0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-gem-${{ matrix.ruby-platform }}
+          path: ${{ steps.cross-gem.outputs.gem-path }}
+          if-no-files-found: error
       - name: Configure RubyGems credentials (trusted publishing via OIDC)
         uses: rubygems/configure-rubygems-credentials@v1.0.0
+      - name: Push the platform gem
+        shell: bash
+        run: gem push "${{ steps.cross-gem.outputs.gem-path }}"
 
-      - name: Point bindgen at the MinGW headers (Windows)
-        if: runner.os == 'Windows'
+  # Ruby >= 3.1 never shipped a legacy-MinGW build (the newest
+  # x64-mingw32 Ruby is 3.0): a native x64-mingw32 gem is unbuildable.
+  # Publish a lib-only platform stub so the RubyGems platform matrix is
+  # complete for resolvers; it installs the pure-Ruby engine.
+  stub-x64-mingw32:
+    name: Build stub gem (x64-mingw32)
+    needs: release
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.skip_bump == 'true' && github.ref_name || format('v{0}', needs.release.outputs.version) }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: Build lib-only platform stub
+        run: |
+          ruby build_mingw32_stub.rb
+          mkdir -p pkg
+          mv kotoshu-*-x64-mingw32.gem pkg/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-gem-x64-mingw32
+          path: pkg/*-x64-mingw32.gem
+          if-no-files-found: error
+      - name: Configure RubyGems credentials (trusted publishing via OIDC)
+        uses: rubygems/configure-rubygems-credentials@v1.0.0
+      - name: Push the stub gem
+        shell: bash
+        run: gem push pkg/kotoshu-*-x64-mingw32.gem
+
+  # Smoke tests: download each built platform gem on its own host, install
+  # it toolchain-free, and prove the Rust engine loads.
+  smoke-linux:
+    name: Smoke test Linux x86_64
+    needs: native
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x86_64-linux
+          path: pkg/
+      - name: Install and test gem
         shell: bash
         run: |
-          # RubyInstaller ships its own MSYS2 devkit (RI_DEVKIT) holding
-          # the exact ucrt64 MinGW headers the Ruby was built against;
-          # the runner's C:\msys64 tree is not reliable. bindgen's clang
-          # must parse in GNU mode or the struct layouts come out wrong
-          # (long is 32-bit under MSVC), and -isystem makes the include
-          # dir explicit regardless of sysroot search-path semantics.
-          devkit="${RI_DEVKIT//\\//}${MSYSTEM_PREFIX}"
-          test -f "$devkit/include/stdio.h" || { echo "missing $devkit/include/stdio.h"; exit 1; }
-          echo "BINDGEN_EXTRA_CLANG_ARGS=--target=x86_64-pc-windows-gnu --sysroot=$devkit -isystem $devkit/include -D__AVX512VLFP16INTRIN_H -D__AVX512FP16INTRIN_H" >> "$GITHUB_ENV"
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
 
-      - name: Compile the extension (release)
-        run: bundle exec rake compile:release
-
-      - name: Assemble and push the platform gem
+  smoke-linux-arm:
+    name: Smoke test Linux ARM64
+    needs: native
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-aarch64-linux
+          path: pkg/
+      - name: Install and test gem
         shell: bash
         run: |
-          ruby scripts/build_native_gem.rb
-          gem push kotoshu-*-${{ matrix.platform }}.gem
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
+
+  smoke-macos-arm:
+    name: Smoke test macOS ARM64
+    needs: native
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-arm64-darwin
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
+
+  smoke-macos-intel:
+    name: Smoke test macOS x86_64
+    needs: native
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x86_64-darwin
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
+
+  smoke-windows:
+    name: Smoke test Windows x64
+    needs: native
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
+
+  smoke-windows-arm:
+    name: Smoke test Windows ARM64
+    needs: native
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-aarch64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb
 
   # Plan 134: the release asserts its own completeness. A silently
   # failed platform-gem push would otherwise ship a partial release
   # green. This job queries the RubyGems API for the exact version x
   # platform coverage and fails on anything missing.
   verify:
-    needs: [release, native]
+    needs: [release, native, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: The release is complete on RubyGems
         run: |
           VERSION="${{ needs.release.outputs.version }}"
-          EXPECTED="ruby x86_64-linux aarch64-linux arm64-darwin x86_64-darwin x64-mingw-ucrt"
+          EXPECTED="ruby x86_64-linux aarch64-linux arm64-darwin x86_64-darwin x64-mingw-ucrt x64-mingw32 aarch64-linux-musl x86_64-linux-musl arm-linux arm-linux-musl aarch64-mingw-ucrt"
           echo "verifying kotoshu ${VERSION} carries: ${EXPECTED}"
           # The RubyGems API lags brand-new versions (1.0.5's verify saw
           # an empty list seconds after publish): curl exits 0 on the
@@ -230,7 +364,7 @@ jobs:
               *) echo "MISSING platform ${want} for ${VERSION}" >&2; exit 1 ;;
             esac
           done
-          echo "guard: all six artifacts live for ${VERSION}"
+          echo "guard: all twelve artifacts live for ${VERSION}"
 
           # Surface guard (plan 138's lesson, learned the hard way on
           # 1.0.4): the platform gems compile the ext from the COMMITTED
