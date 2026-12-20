@@ -22,8 +22,8 @@ use magnus::typed_data::Obj;
 use magnus::typed_data::TypedData;
 use magnus::value::Lazy;
 use magnus::{
-    Class, DataType, DataTypeFunctions, Error, ExceptionClass, Module, Object, RClass, RHash,
-    RModule, Ruby, data_type_builder, method,
+    Class, DataType, DataTypeFunctions, Error, ExceptionClass, Module, Object, RClass, RModule,
+    Ruby, Value, data_type_builder, method,
 };
 
 /// The `Kotoshu` module, defined (idempotently) on first access — the
@@ -119,17 +119,32 @@ fn lid_model_load(
     Ok(ruby.obj_wrap(RubyLidModel { inner: model }))
 }
 
+/// The gem's `Kotoshu::Language::Detection` value class (`code`,
+/// `score`, `#to_s`) — the typed result the public facade returns.
+/// Defined in lib/kotoshu/language/lid_detector.rb; the constant
+/// lookup runs per call (and triggers the autoloads), so the extension
+/// never depends on Ruby load order at `require` time.
+fn detection_class(ruby: &Ruby) -> Result<RClass, Error> {
+    let language: RModule = kotoshu_module(ruby).const_get("Language")?;
+    language.const_get("Detection")
+}
+
 /// `Kotoshu::Native::LidModel#detect(text)` — the top label and its
-/// probability as `{ "code" => String, "score" => Float }`, the gem's
-/// `LanguageIdentifier` detection pair (labels equal and scores within
-/// 5e-4 of the fastText bindings; frozen by the kotoshu-rs parity
-/// suite over the shared corpus fixture).
-fn lid_model_detect(ruby: &Ruby, rb_self: &RubyLidModel, text: String) -> Result<RHash, Error> {
+/// probability as a typed `Kotoshu::Language::Detection` (labels equal
+/// and scores within 5e-4 of the fastText bindings; frozen by the
+/// kotoshu-rs parity suite over the shared corpus fixture). Returns
+/// the same value class `Kotoshu.detect_language` returns, so the
+/// Ruby wrapper hands the result through without reading a Hash by
+/// key.
+fn lid_model_detect(ruby: &Ruby, rb_self: &RubyLidModel, text: String) -> Result<Value, Error> {
     let detection = rb_self.inner.detect(&text);
-    let hash = ruby.hash_new();
-    hash.aset("code", detection.code.as_str())?;
-    hash.aset("score", detection.score)?;
-    Ok(hash)
+    let class = detection_class(ruby)?;
+    let kwargs = magnus::kwargs!(
+        ruby,
+        "code" => detection.code.as_str(),
+        "score" => detection.score
+    );
+    class.new_instance((kwargs,))
 }
 
 #[magnus::init]

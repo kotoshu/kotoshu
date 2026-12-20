@@ -64,8 +64,7 @@ module Kotoshu
           model = native_model(config: config)
           return heuristic_detection(text) unless model
 
-          row = model.detect(text)
-          Detection.new(code: row.fetch("code"), score: row.fetch("score"))
+          model.detect(text)
         end
 
         # Whether {detect} would run the native engine for this
