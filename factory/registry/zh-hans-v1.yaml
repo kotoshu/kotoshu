@@ -1,0 +1,25 @@
+# zh-hans-v1 — the dedicated Simplified Chinese rung: the v11 mix's
+# zh-Hans rows (452,913) plus the NaCGEC-archive zh rows (the cjk-v15
+# 25% sample, 185,048; seed 20261220) = 637,961 rows. Split from the
+# cjk union by scripts/split_cjk_by_language.py under the owner ruling
+# (2026-12-21): a string-bound GECToR tagger cannot represent grammar
+# relations, so zh / ko / ja in one model is language interference.
+lang: zh-hans-v1
+script: han-simplified
+segmentation: pre_segmented
+prompt_lang: zh
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 3
+base:
+  prune_corpus: base_zh_hans.txt
+rate: 0.8
+top_labels: 8000
+ckpt_repo: kotoshu/gec-ckpt-zh-hans-v1
+eval:
+  slices:
+    - zh_hans_heldout_eval_sources.txt
+    - zh_nlpcc_heldout_eval_sources.txt
+    - zh_cscd_heldout_eval_sources.txt

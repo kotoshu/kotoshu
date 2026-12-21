@@ -1,7 +1,9 @@
 # cjk v14 — the v11 mdeberta rung plus the NaCGEC shared-task training
 # archive (real learner/native GEC pairs: HSK, Lang8, CTC2021, MuCGEC,
-# YACLC; 2026-12-19). Same encoder and schedule as v11; the only change
-# is the corpus: cjk_gector_v11_mix + zh_nacgec_gector rows.
+# YACLC; 2026-12-19). Same encoder as v11; the corpus is
+# cjk_gector_v11_mix + zh_nacgec_gector rows. NOTE: trained at run.py's
+# default rounds=1 while v11's card records a 3-round schedule — the
+# comparison is not schedule-matched (found 2026-12-21).
 lang: cjk-v14
 script: han-hangul-multi
 segmentation: pre_segmented

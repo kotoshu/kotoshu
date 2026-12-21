@@ -285,11 +285,12 @@ def train(lang):
         if reg.get("epochs_s1") else ""
     base = reg.get("encoder", "roberta-base")
     bf16 = "--bf16" if reg.get("bf16", base.startswith(("mdeberta", "xlm"))) else ""
+    rounds = reg.get("rounds", 1)
     mounts = [f"{hold}:/{'d2'}:ro", f"{REPO}/scripts:/app:ro"]
     bash = (f"pip install -q torch --index-url https://download.pytorch.org/whl/cu124 && "
             f"pip install -q 'transformers==4.50.3' accelerate onnx onnxruntime onnxscript "
             f"sentencepiece protobuf && python /app/train_gector_hf.py "
-            f"--data /d2/{os.path.basename(data)} --base-model {base} --rounds 1 "
+            f"--data /d2/{os.path.basename(data)} --base-model {base} --rounds {rounds} "
             f"--keep {reg.get('keep', 0.8)} --enc-lr {enc} --head-lr {head} "
             f"--grad-clip 1.0 {bf16} {s1w} {tl} {ep} "
             f"--ckpt-repo {reg.get('ckpt_repo', f'kotoshu/gec-ckpt-{lang}')} "
