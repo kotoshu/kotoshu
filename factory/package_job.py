@@ -37,13 +37,18 @@ def main():
         labels = os.environ["LABELS"]
         marker = None
     else:
+        # a multi-round run's final state is the last round's stage 2
+        # (r{rounds}s2); that round's stage 1 is the fallback anchor
+        rounds = int(reg.get("rounds", 1))
+        stage2, stage1 = f"r{rounds}s2", f"r{rounds}s1"
         snap = snapshot_download(repo, allow_patterns=[
-            "r1s2/final/*", "r1s2/latest/*", "r1s1/final/*", "labels.json"])
+            f"{stage2}/final/*", f"{stage2}/latest/*",
+            f"{stage1}/final/*", "labels.json"])
         # stage 2 is the final model; stage 1 anchors are only fallback;
         # stage dirs carry {final (banked true-final), latest (periodic),
         # checkpoint-N (legacy numbered)} — final wins, then latest
-        cks = (sorted(glob(snap, stage="r1s2"), key=rank) or
-               sorted(glob(snap, stage="r1s1"), key=rank))
+        cks = (sorted(glob(snap, stage=stage2), key=rank) or
+               sorted(glob(snap, stage=stage1), key=rank))
         assert cks, f"no checkpoints in {repo}"
         ckpt = cks[-1]
         labels = hf_hub_download(repo, "labels.json")
