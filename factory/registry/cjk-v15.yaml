@@ -2,6 +2,9 @@
 # sample (185,048 of 738,750 rows; seed 20261220) of the NaCGEC
 # shared-task archive real GEC rows. v14 (all rows added) over-edited
 # (held-out precision fell); v15 tests a quarter of that perturbation.
+# NOTE: trained at run.py's default rounds=1; v11's card records a
+# 3-round schedule (the confound recorded 2026-12-21; the dedicated
+# zh-hans/zh-hant/ja-v1 lanes replace the union design).
 lang: cjk-v15
 script: han-hangul-multi
 segmentation: pre_segmented

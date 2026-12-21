@@ -1,0 +1,23 @@
+# zh-hant-v1 — the dedicated Traditional Chinese rung: the v11 mix's
+# zh-Hant rows (176,448), split from the cjk union by
+# scripts/split_cjk_by_language.py (owner ruling 2026-12-21: a
+# string-bound GECToR tagger cannot represent grammar relations, so
+# zh / ko / ja in one model is language interference; and the CJK
+# variant rule keeps zh-Hans and zh-Hant as separate models).
+lang: zh-hant-v1
+script: han-traditional
+segmentation: pre_segmented
+prompt_lang: zh
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 3
+base:
+  prune_corpus: base_zh_hant.txt
+rate: 0.8
+top_labels: 8000
+ckpt_repo: kotoshu/gec-ckpt-zh-hant-v1
+eval:
+  slices:
+    - zh_hant_heldout_eval_sources.txt
