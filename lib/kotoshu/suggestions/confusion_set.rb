@@ -14,8 +14,8 @@ module Kotoshu
       TABLE_PATH = File.expand_path("../data/confusion/pinyin.json", __dir__).freeze
 
       def self.for(language_code)
-        @sets ||= {}
-        @sets[language_code] ||= build(language_code)
+        sets = Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::CONFUSION_SETS] ||= {}
+        sets[language_code] ||= build(language_code)
       end
 
       def self.build(language_code)

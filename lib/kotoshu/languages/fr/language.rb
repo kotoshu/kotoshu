@@ -39,6 +39,7 @@ module Kotoshu
           'e' => %w[é è ê], # café vs caffe
           'a' => %w[à], # à vs a
         }.freeze
+        Kotoshu::RactorLocal.shareable(FRENCH_SUBSTITUTIONS)
 
         def initialize(aff_path:, dic_path:, script: :latin, encoding: 'UTF-8')
           @aff_path = aff_path
@@ -418,6 +419,7 @@ module Kotoshu
           dic: 'spec/integrational/fixtures/fr_CA.dic'
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'FR' => 'France',

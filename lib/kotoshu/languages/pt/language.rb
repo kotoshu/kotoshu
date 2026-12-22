@@ -29,6 +29,7 @@ module Kotoshu
           'ü' => %w[u],
           'ç' => %w[c],
         }.freeze
+        Kotoshu::RactorLocal.shareable(PORTUGUESE_SUBSTITUTIONS)
 
         def initialize(aff_path:, dic_path:, script: :latin, encoding: 'UTF-8')
           @aff_path = aff_path
@@ -352,6 +353,7 @@ module Kotoshu
           dic: 'spec/integrational/fixtures/pt_PT.dic'
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'BR' => 'Brazilian',

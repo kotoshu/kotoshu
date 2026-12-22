@@ -436,7 +436,7 @@ module Kotoshu
             next FOLD_EXCEPTIONS[ch] if FOLD_EXCEPTIONS.key?(ch)
             next [] if VOWELLESS_MARKS.match?(ch)
 
-            decomp = ch.unicode_normalize(:nfd)
+            decomp = UnicodeNormalization.nfd(ch)
             stripped = decomp.gsub(/[\u0300-\u036f]/, "")
             stripped.empty? ? [ch] : stripped.chars
           end

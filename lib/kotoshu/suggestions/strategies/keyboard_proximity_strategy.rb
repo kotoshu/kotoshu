@@ -65,6 +65,8 @@ module Kotoshu
           "/" => [".", "shift"],
           " " => [] # Space has no neighbors
         }.freeze
+        # Read from non-main Ractors (the suggestion strategies run there):
+        Kotoshu::RactorLocal.shareable(KEYBOARD_LAYOUT)
 
         # Create a new keyboard proximity strategy.
         #

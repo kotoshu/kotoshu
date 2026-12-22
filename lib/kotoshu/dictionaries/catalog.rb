@@ -730,6 +730,7 @@ module Kotoshu
           aff_url: "#{BASE_URL}/es-VE/index.aff",
           metadata: { source: "wooorm/dictionaries" } }
       ].freeze
+      Kotoshu::RactorLocal.shareable(ALL_DICTIONARIES)
 
       # Create catalog entries from data
       @entries = ALL_DICTIONARIES.map do |data|

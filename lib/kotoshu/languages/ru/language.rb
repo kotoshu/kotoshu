@@ -336,6 +336,7 @@ module Kotoshu
           dic: 'spec/integrational/fixtures/ru_RU.dic'
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'RU' => 'Russian',

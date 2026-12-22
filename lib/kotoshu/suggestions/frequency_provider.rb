@@ -27,12 +27,14 @@ module Kotoshu
         top_200: Set.new,
         top_1000: Set.new
       }.freeze
+      Kotoshu::RactorLocal.shareable(EMPTY_TIERS)
 
       EMPTY_DATA = {
         tiers: EMPTY_TIERS,
         full_list: [],
         ranks: {}
       }.freeze
+      Kotoshu::RactorLocal.shareable(EMPTY_DATA)
 
       # @param frequency_cache [Cache::FrequencyCache, nil] Injectable
       #   cache instance (used by tests); defaults to a fresh

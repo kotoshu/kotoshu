@@ -234,7 +234,7 @@ module Kotoshu
         # @param code [String] Language code
         # @return [void]
         def register(code)
-          registered_codes << code
+          @registered_codes = (registered_codes + [code]).freeze
           Kotoshu::Language::Registry.register(code, self)
         end
 
@@ -244,7 +244,7 @@ module Kotoshu
         #
         # @return [Array<String>]
         def registered_codes
-          @registered_codes ||= []
+          @registered_codes ||= [].freeze
         end
 
         # Get or create singleton instance.

@@ -261,7 +261,7 @@ module Kotoshu
       #
       # @return [Hash] Registry of type keys to classes
       def self.registry
-        @registry ||= {}
+        Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::DICTIONARY_BASE_REGISTRY] ||= {}
       end
 
       # Load a dictionary by type.
@@ -282,7 +282,7 @@ module Kotoshu
     #
     # @return [Hash] Registry of type keys to classes
     def self.registry
-      @registry ||= {}
+      Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::DICTIONARY_REGISTRY] ||= {}
     end
 
     # Reset the type registry. Used by specs that register throw-away
@@ -290,7 +290,7 @@ module Kotoshu
     #
     # @return [void]
     def self.reset_registry!
-      @registry = {}
+      Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::DICTIONARY_REGISTRY] = {}
     end
 
     # Register a dictionary type.
@@ -301,8 +301,7 @@ module Kotoshu
     # @example Registering a custom dictionary type
     #   Dictionary.register_type(:my_custom, MyDictionary)
     def self.register_type(type, klass)
-      @registry ||= {}
-      @registry[type] = klass
+      registry[type] = klass
     end
 
     # Load a dictionary by type.

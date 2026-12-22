@@ -713,6 +713,25 @@ intercepts the error and prompts to download interactively.
 * `onnxruntime` gem (optional — enables semantic spell checking; install separately with `gem install onnxruntime`)
 * Python 3 + fasttext (optional, only if you want to convert `.vec` → `.onnx` upstream)
 
+== Concurrency: threads and Ractors
+
+On CRuby the public API can be called from non-main Ractors. State that
+used to be process-global is per-Ractor: each Ractor owns its
+`Kotoshu.configuration`, its per-language spellchecker cache, the
+dictionary and language registries, and the LID/normalization memos
+(kept in `Ractor.current` through `Kotoshu::RactorLocal`). Static
+tables are deep-frozen and shareable, the native extension declares
+itself Ractor-safe, and `Kotoshu::UnicodeNormalization` stands in for
+`String#unicode_normalize` (not Ractor-safe on Ruby 4.0). Configure
+inside the Ractor (or through the `KOTOSHU_*` environment variables);
+Ractor support requires lutaml >= 0.12.26.
+
+[source,ruby]
+----
+Kotoshu.setup(:en)                                # main Ractor: populate the cache
+Ractor.new { Kotoshu.correct?("hello") }.value    # => true
+----
+
 == Resource Caching and Language Support
 
 Kotoshu uses a sophisticated multi-layer caching system to manage dictionaries,

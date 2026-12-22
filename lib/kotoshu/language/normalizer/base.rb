@@ -92,7 +92,7 @@ module Kotoshu
         # @return [String] Text without accents
         def remove_accents(text)
           # Unicode normalization form D (decompose)
-          normalized = text.unicode_normalize(:nfd)
+          normalized = UnicodeNormalization.nfd(text)
 
           # Remove combining diacritical marks
           normalized.gsub(/[\u0300-\u036F]/, "")
