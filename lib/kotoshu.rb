@@ -40,6 +40,8 @@ module Kotoshu
   autoload :PersonalDictionary, "kotoshu/personal_dictionary"
   autoload :Plugins, "kotoshu/plugins"
   autoload :ProjectConfig, "kotoshu/project_config"
+  autoload :RactorLocal, "kotoshu/ractor_local"
+  autoload :UnicodeNormalization, "kotoshu/unicode_normalization"
   autoload :MultiLanguageChecker, "kotoshu/multi_language_checker"
   # Native engine (Rust extension loader + adapter; plan 66). Required via
   # autoload so a missing extension can never break `require "kotoshu"`.
@@ -135,12 +137,14 @@ module Kotoshu
   # @return [Spellchecker] The default spellchecker
   # @raise [ResourceNotSetupError] if no language is set up
   def self.spellchecker
-    return @spellchecker if @spellchecker
+    store = RactorLocal.storage
+    cached = store[RactorLocal::SPELLCHECKER]
+    return cached if cached
 
     lang = configuration.default_language
     raise ResourceNotSetupError.new(lang || "default", "spelling") if lang.nil? || lang.to_s.empty?
 
-    @spellchecker = spellchecker_for(lang)
+    store[RactorLocal::SPELLCHECKER] = spellchecker_for(lang)
   end
 
   # Get a spellchecker for a specific language (cache-only, raises on miss).
@@ -154,8 +158,9 @@ module Kotoshu
   #   Kotoshu.spellchecker_for("de").correct?("Hallo")  # => true
   def self.spellchecker_for(language)
     key = language.to_s
-    @spellcheckers ||= {}
-    @spellcheckers[key] ||= begin
+    store = RactorLocal.storage
+    checkers = store[RactorLocal::SPELLCHECKERS] ||= {}
+    checkers[key] ||= begin
       bundle = ResourceManager.resolve(language: language)
       Spellchecker.new(resource_bundle: bundle, config: configuration)
     end
@@ -264,8 +269,9 @@ module Kotoshu
   # up yet (the next call will raise ResourceNotSetupError per the
   # strict two-stage contract).
   def self.reset_spellchecker
-    @spellchecker = nil
-    @spellcheckers = nil
+    store = RactorLocal.storage
+    store[RactorLocal::SPELLCHECKER] = nil
+    store[RactorLocal::SPELLCHECKERS] = nil
     nil
   end
 

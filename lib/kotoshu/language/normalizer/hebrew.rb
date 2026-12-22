@@ -56,7 +56,7 @@ module Kotoshu
         def normalize(text, _options = {})
           return "" if text.nil? || text.empty?
 
-          result = text.unicode_normalize(:nfc)
+          result = UnicodeNormalization.nfc(text)
           result = result.gsub(NIKKUD_AND_CANTILLATION, "")
           result = result.delete(DAGESH) if @strip_dagesh
           result = result.tr(MAQAF, "-") if @normalize_maqaf

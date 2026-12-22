@@ -52,6 +52,9 @@ module Kotoshu
       model_registry: Source.new(repo: "models-fasttext-onnx", default_pin: "main",
                                  template: "models-fasttext-onnx/%<pin>s/registry.json")
     }.freeze
+    # Read from non-main Ractors (every cache path builds a registry):
+    # deep-freeze the Source structs with the table.
+    Kotoshu::RactorLocal.shareable(SOURCES)
 
     # @param base_url [String] GitHub raw root, no trailing slash.
     # @param pins [Hash<String, String>] Optional per-repo pin overrides

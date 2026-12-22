@@ -408,6 +408,7 @@ module Kotoshu
           # Suika uses its own dictionary format
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'JP' => 'Japan'

@@ -88,4 +88,8 @@ module Kotoshu
     # Nothing else in the gem requires it: the pure-Ruby backend is the
     # complete engine and every public API works without the extension.
   end
+
+  # The extension defines Kotoshu::Native::VERSION as an unfrozen String;
+  # freeze it so a non-main Ractor can read it.
+  RactorLocal.shareable(Native.const_get(:VERSION)) if Native.const_defined?(:VERSION)
 end

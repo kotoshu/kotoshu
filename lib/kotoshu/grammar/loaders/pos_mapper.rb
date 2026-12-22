@@ -43,6 +43,7 @@ module Kotoshu
           ["N", :NOUN], ["V", :VERB], ["J", :ADJ], ["R", :ADV],
           ["MD", :MODAL], ["CD", :NUMBER], ["IN", :PREP]
         ].freeze
+        Kotoshu::RactorLocal.shareable(PREFIX)
 
         class << self
           # Map an LT postag. Returns a Kotoshu tag symbol, an array of

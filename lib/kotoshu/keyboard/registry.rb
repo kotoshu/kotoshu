@@ -223,6 +223,11 @@ module Kotoshu
       register(Layouts::Jyutping)
       register(Layouts::Cangjie)
       register(Layouts::Sucheng)
+
+      # Every layout is a static table built at load: deep-freeze the
+      # registry and the layout instances so non-main Ractors can read
+      # them (Ractor.make_shareable deep-freezes).
+      Ractor.make_shareable(@layouts) if defined?(Ractor)
     end
   end
 end

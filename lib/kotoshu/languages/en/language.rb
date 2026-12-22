@@ -141,8 +141,11 @@ module Kotoshu
           "'s" => ['is', 'VBZ'],
           "'clock" => ['of', 'IN'],
         }.freeze
+        Kotoshu::RactorLocal.shareable(CONTRACTIONS)
         WONT_EXCEPTION = { "won't" => ['will', 'not'] }.freeze
+        Kotoshu::RactorLocal.shareable(WONT_EXCEPTION)
         CANT_EXCEPTION = { "can't" => ['can', "'t"] }.freeze
+        Kotoshu::RactorLocal.shareable(CANT_EXCEPTION)
         POSSESSIVE_PATTERN = /([A-Za-z]+)('s)(?=[A-Za-z]|$)/
         CONTRACTION_WITH_S = %w[it he that what who there].freeze
 
@@ -350,6 +353,7 @@ module Kotoshu
           dic: 'spec/integrational/fixtures/en_US.dic'
         },
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'US' => 'American',

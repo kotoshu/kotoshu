@@ -108,7 +108,7 @@ module Kotoshu
         #
         # @return [nil]
         def reset
-          @native_model = nil
+          Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::LID_NATIVE_MODEL] = nil
           nil
         end
 
@@ -127,7 +127,7 @@ module Kotoshu
           return nil unless native_lid_surface?
           return nil if backend_opts_out?(config)
 
-          @native_model ||= begin
+          Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::LID_NATIVE_MODEL] ||= begin
             pair = model_cache(config: config).load_cached_lid
             pair && Kotoshu::Native::LidModel.load(pair[:onnx_path], pair[:vocab_path])
           end

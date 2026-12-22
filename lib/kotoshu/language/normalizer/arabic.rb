@@ -85,7 +85,7 @@ module Kotoshu
         def normalize(text, _options = {})
           return "" if text.nil? || text.empty?
 
-          result = text.unicode_normalize(:nfc)
+          result = UnicodeNormalization.nfc(text)
           result = canonicalize_presentation_forms(result)
           result = result.gsub(DIACRITICS, "") if @strip_diacritics
           result = result.delete(TATWEEL) if @strip_tatweel

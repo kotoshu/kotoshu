@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Ractor support: the public API (`Kotoshu.correct?`, `.suggest`,
+  `.check`, `grammar_check`, `detect_language`, the language and
+  dictionary registries, the native engine) runs from non-main Ractors.
+  Per-Ractor caches live in `Kotoshu::RactorLocal` storage
+  (`Ractor.current`), static tables are shareable (deep-frozen), the
+  native extension declares `rb_ext_ractor_safe(true)`, and
+  `Kotoshu::UnicodeNormalization` stands in for
+  `String#unicode_normalize` (not Ractor-safe on Ruby 4.0) at its seven
+  call sites. Ractor support needs lutaml >= 0.12.26.
 - `scripts/license_16e_pos.py`: the Clause 16(e) extraction and
   memorization gate for the Urdu POS tagger package (output-alphabet,
   membership-inference, extraction-surface and WordNet-leakage tests;

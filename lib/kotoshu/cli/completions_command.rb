@@ -26,6 +26,7 @@ module Kotoshu
         Command.new(name: "version",     description: "Show version information"),
         Command.new(name: "fetch",       description: "Alias for `setup` (deprecated)")
       ].freeze
+      Kotoshu::RactorLocal.shareable(COMMANDS)
 
       # Commands whose first positional argument is a language code.
       LANGUAGE_ARGUMENT_COMMANDS = %w[setup fetch].freeze

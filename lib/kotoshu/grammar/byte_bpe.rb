@@ -25,6 +25,7 @@ module Kotoshu
         end
         table.freeze
       end
+      Kotoshu::RactorLocal.shareable(BYTE_ENCODER)
 
       # @param vocab_path [String] vocab.json
       # @param merges_path [String] merges.txt

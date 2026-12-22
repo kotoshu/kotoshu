@@ -16,6 +16,7 @@ module Kotoshu
     # scripts/generate_frozen_tiers.rb, never by hand.
     module FrozenTiers
       DATA_PATH = File.expand_path("frozen_kelly/en.json", __dir__)
+      Kotoshu::RactorLocal.shareable(DATA_PATH)
 
       # The tiers for +language_code+ in the Set shape the suggestion
       # strategies consume, or nil when no frozen table exists for the
@@ -26,7 +27,7 @@ module Kotoshu
       def self.tiers_for(language_code)
         return nil unless language_code.to_s == "en"
 
-        @tiers ||= begin
+        Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::FROZEN_TIERS] ||= begin
           raw = JSON.parse(File.read(DATA_PATH), symbolize_names: true)
           raw.fetch(:tiers).to_h do |name, words|
             [name.to_sym, Set.new(words)]

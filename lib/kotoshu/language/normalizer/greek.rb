@@ -55,7 +55,7 @@ module Kotoshu
         # @param text [String] Text to deaccent
         # @return [String] Text without Greek combining marks
         def strip_accents(text)
-          text.unicode_normalize(:nfd).gsub(COMBINING_MARKS, "").unicode_normalize(:nfc)
+          UnicodeNormalization.nfc(UnicodeNormalization.nfd(text).gsub(COMBINING_MARKS, ""))
         end
       end
     end

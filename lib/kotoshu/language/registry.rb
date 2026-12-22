@@ -7,6 +7,13 @@ module Kotoshu
     # Uses Registry pattern for dynamic language discovery and management.
     # Languages register themselves on load, making the system extensible.
     #
+    # The registry state is per-Ractor: Ruby's Ractor isolation forbids
+    # a non-main Ractor from touching a class's mutable instance
+    # variables. Each Ractor gets its own storage through
+    # {Kotoshu::RactorLocal}; a Ractor that finds the per-language files
+    # already loaded elsewhere rebuilds its own map from the classes'
+    # shareable +registered_codes+.
+    #
     # @example Register a language
     #   Kotoshu::Language::Registry.register("en-US", English::American)
     #
@@ -16,9 +23,6 @@ module Kotoshu
     # @example List supported languages
     #   codes = Kotoshu::Language::Registry.supported_codes
     class Registry
-      @languages = {}
-      @detectors = []
-
       class << self
         # Register a language class with its code.
         #
@@ -29,7 +33,7 @@ module Kotoshu
         # @example
         #   Registry.register("en-US", English::American)
         def register(code, language_class)
-          @languages[code] = language_class
+          languages[code] = language_class
         end
 
         # Register a detector for auto-detection.
@@ -39,7 +43,7 @@ module Kotoshu
         # @param detector [#detect] Object with detect method
         # @return [void]
         def register_detector(detector)
-          @detectors << detector
+          detectors << detector
         end
 
         # Get language class by code.
@@ -56,19 +60,20 @@ module Kotoshu
           return nil unless code
 
           ensure_languages_loaded
+          langs = languages
 
           # Try exact match first
-          return @languages[code] if @languages.key?(code)
+          return langs[code] if langs.key?(code)
 
           base = code.split('-').first
 
           # If code has a hyphen (e.g., "en-GB"), try base language
           if code.include?('-')
-            return @languages[base]
+            return langs[base]
           end
 
           # If code is base language (e.g., "en"), find any variant
-          @languages.each do |registered_code, klass|
+          langs.each do |registered_code, klass|
             return klass if registered_code.split('-').first == base
           end
 
@@ -88,7 +93,7 @@ module Kotoshu
         # @return [Array<String>] Sorted list of language codes
         def supported_codes
           ensure_languages_loaded
-          @languages.keys.sort
+          languages.keys.sort
         end
 
         # Get all registered language classes.
@@ -96,22 +101,26 @@ module Kotoshu
         # @return [Hash] Hash mapping codes to classes
         def all
           ensure_languages_loaded
-          @languages.dup
+          languages.dup
         end
 
         # Trigger load of every per-language implementation in
         # Kotoshu::Languages. Each language file calls Registry.register
         # at file-load time, so loading all constants fully populates the
-        # registry. Safe to call multiple times.
+        # registry. File-level +register+ calls only fire in the Ractor
+        # that loaded the file, so the registry is then replayed from
+        # each class's +registered_codes+ list — the same walk
+        # {restore_autoload!} uses. Safe to call multiple times.
         #
         # @return [void]
         def ensure_languages_loaded
-          return if @languages_loaded
+          return if loaded?
 
           # Reference Kotoshu::Languages to trigger autoload of the
           # namespace file, which sets up per-language autoloads.
           Kotoshu::Languages.constants.each { |c| Kotoshu::Languages.const_get(c) }
-          @languages_loaded = true
+          replay_registrations
+          mark_loaded
         end
 
         # Detect language from text.
@@ -123,7 +132,7 @@ module Kotoshu
         def detect(text)
           return nil if text.nil? || text.empty?
 
-          @detectors.each do |detector|
+          detectors.each do |detector|
             result = detector.detect(text)
             return result if result
           end
@@ -141,9 +150,9 @@ module Kotoshu
         #
         # @return [void]
         def clear
-          @languages.clear
-          @detectors.clear
-          @languages_loaded = true
+          languages.clear
+          detectors.clear
+          mark_loaded
         end
 
         # Re-enable lazy autoload of per-language implementations after
@@ -158,19 +167,14 @@ module Kotoshu
         #
         # @return [void]
         def restore_autoload!
-          @languages_loaded = false
-          return if @replaying
+          mark_unloaded
+          return if replaying?
 
-          @replaying = true
+          mark_replaying(true)
           begin
-            Kotoshu::Languages.constants.each do |c|
-              klass = Kotoshu::Languages.const_get(c)
-              next unless klass.is_a?(Class) && (klass < Kotoshu::Language::Base)
-
-              klass.registered_codes.each { |code| register(code, klass) }
-            end
+            replay_registrations
           ensure
-            @replaying = false
+            mark_replaying(false)
           end
         end
 
@@ -202,6 +206,64 @@ module Kotoshu
             rtl?: instance.rtl?,
             script_type: instance.script_type
           }
+        end
+
+        private
+
+        # The current Ractor's storage hash.
+        #
+        # @return [#[], #[]=] per-Ractor storage
+        def storage
+          Kotoshu::RactorLocal.storage
+        end
+
+        # @return [Hash{String => Class}] code → language class
+        def languages
+          storage[Kotoshu::RactorLocal::LANGUAGE_REGISTRY] ||= {}
+        end
+
+        # @return [Array] registered detectors
+        def detectors
+          storage[Kotoshu::RactorLocal::LANGUAGE_DETECTORS] ||= []
+        end
+
+        # @return [Boolean] whether the per-language files have been loaded
+        def loaded?
+          storage[Kotoshu::RactorLocal::LANGUAGES_LOADED] ? true : false
+        end
+
+        # @return [void]
+        def mark_loaded
+          storage[Kotoshu::RactorLocal::LANGUAGES_LOADED] = true
+        end
+
+        # @return [void]
+        def mark_unloaded
+          storage[Kotoshu::RactorLocal::LANGUAGES_LOADED] = false
+        end
+
+        # @return [Boolean]
+        def replaying?
+          storage[Kotoshu::RactorLocal::LANGUAGES_REPLAYING] ? true : false
+        end
+
+        # @param value [Boolean]
+        # @return [void]
+        def mark_replaying(value)
+          storage[Kotoshu::RactorLocal::LANGUAGES_REPLAYING] = value
+        end
+
+        # Re-issue every loaded language class's registration from its
+        # shareable +registered_codes+ list.
+        #
+        # @return [void]
+        def replay_registrations
+          Kotoshu::Languages.constants.each do |c|
+            klass = Kotoshu::Languages.const_get(c)
+            next unless klass.is_a?(Class) && (klass < Kotoshu::Language::Base)
+
+            klass.registered_codes.each { |code| register(code, klass) }
+          end
         end
       end
     end

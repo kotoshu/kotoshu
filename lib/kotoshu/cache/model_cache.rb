@@ -51,6 +51,7 @@ module Kotoshu
           ko: { file: "fasttext.ko.onnx", size: 120_000_415, source: "models-fasttext-onnx" },
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(AVAILABLE_MODELS)
 
       # Model tiers published by kotoshu/models-fasttext-onnx (registry
       # ids `kotoshu://models/{lang}/{tier}`). `full` is today's layout
@@ -84,6 +85,7 @@ module Kotoshu
       LID_LANGUAGE = "lid"
       LID_TIER = "lid-176"
       LID_REGISTRY_ID = ModelRegistry::Resource.id_for(LID_LANGUAGE, LID_TIER)
+      Kotoshu::RactorLocal.shareable(LID_REGISTRY_ID)
 
       # Directory (under the cache root) holding the LID artifact pair.
       LID_DIRECTORY = "lid"
@@ -94,9 +96,11 @@ module Kotoshu
       TYPO_LANGUAGE = "typo"
       TYPO_TIER = "typo-biencoder"
       TYPO_REGISTRY_ID = ModelRegistry::Resource.id_for(TYPO_LANGUAGE, TYPO_TIER)
+      Kotoshu::RactorLocal.shareable(TYPO_REGISTRY_ID)
 
       # Cache directory (under the models root, beside the languages).
       TYPO_DIRECTORY = File.join("models", "typo")
+      Kotoshu::RactorLocal.shareable(TYPO_DIRECTORY)
 
       # Normalize and validate a tier name.
       #

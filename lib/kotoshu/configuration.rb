@@ -44,19 +44,19 @@ module Kotoshu
       },
       cache_path: {
         env: "KOTOSHU_CACHE_PATH",
-        default: -> { default_cache_path },
+        default: nil, # dynamic default: Configuration.default_cache_path
         description: "Path to cache directory (~/.cache/kotoshu)",
         type: String
       },
       config_path: {
         env: "KOTOSHU_CONFIG_PATH",
-        default: -> { default_config_path },
+        default: nil, # dynamic default: Configuration.default_config_path
         description: "Path to user config directory (~/.config/kotoshu)",
         type: String
       },
       data_path: {
         env: "KOTOSHU_DATA_PATH",
-        default: -> { default_data_path },
+        default: nil, # dynamic default: Configuration.default_data_path
         description: "Path to data directory (~/.local/share/kotoshu)",
         type: String
       },
@@ -74,7 +74,7 @@ module Kotoshu
       },
       repos_base_url: {
         env: "KOTOSHU_REPOS_BASE_URL",
-        default: -> { Kotoshu::SourceRegistry::DEFAULT_BASE_URL },
+        default: "https://raw.githubusercontent.com/kotoshu",
         description: "GitHub raw root for all kotoshu content repos",
         type: String
       },
@@ -224,6 +224,11 @@ module Kotoshu
       }
     }.freeze
 
+    # Configuration.new reads SCHEMA from non-main Ractors, so the
+    # entries must be shareable: freeze each schema hash too (their
+    # values are frozen strings, symbols, numbers and classes).
+    SCHEMA.each_value(&:freeze)
+
     # Default configuration values (legacy, for backward compatibility).
     DEFAULTS = {
       dictionary_path: nil,
@@ -234,7 +239,7 @@ module Kotoshu
       case_sensitive: false,
       verbose: false,
       suggestion_algorithms: nil, # Use defaults
-      custom_words: [],
+      custom_words: [].freeze,
       encoding: "UTF-8",
       dictionaries_path: nil, # Path to dictionaries directory (for grammar rules)
       offline: false,
@@ -582,7 +587,8 @@ module Kotoshu
     # @example
     #   Configuration.instance.dictionary_path = "/usr/share/dict/words"
     def self.instance
-      @instance ||= default
+      storage = Kotoshu::RactorLocal.storage
+      storage[Kotoshu::RactorLocal::CONFIGURATION] ||= default
     end
 
     # Replace the process-default configuration instance. Type-checked
@@ -595,14 +601,14 @@ module Kotoshu
     def self.instance=(config)
       raise ArgumentError, "instance must be a Configuration" unless config.is_a?(Configuration)
 
-      @instance = config
+      Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::CONFIGURATION] = config
     end
 
     # Reset the global configuration.
     #
     # @return [Configuration] The reset configuration
     def self.reset
-      @instance = default
+      Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::CONFIGURATION] = default
     end
 
     private

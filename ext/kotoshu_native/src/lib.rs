@@ -149,6 +149,13 @@ fn lid_model_detect(ruby: &Ruby, rb_self: &RubyLidModel, text: String) -> Result
 
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
+    // The native surface is Ractor-callable, the parsanol-ruby#59
+    // precedent: the engine's Rust state is plain data owned by the
+    // wrapped objects, and no shared Ruby objects cross the boundary.
+    // Without this declaration Ruby raises Ractor::UnsafeError for
+    // every extension method called from a non-main Ractor.
+    unsafe { rb_sys::rb_ext_ractor_safe(true) };
+
     kotoshu::ffi::ruby::init(ruby)?;
 
     let class = RubyLidModel::class(ruby);

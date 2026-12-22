@@ -122,6 +122,7 @@ module Kotoshu
         "throw" => %w[throws threw thrown], "wake" => %w[wakes woke woken],
         "wear" => %w[wears wore worn]
       }.freeze
+      Kotoshu::RactorLocal.shareable(IRREGULAR_VERBS)
 
       # Suffix → POS rules (checked after the word lists)
       SUFFIX_RULES = [
@@ -149,6 +150,7 @@ module Kotoshu
         { suffix: "est", pos: :ADJ },
         { suffix: "s", pos: :PLUR_NOUN }
       ].freeze
+      Kotoshu::RactorLocal.shareable(SUFFIX_RULES)
 
       # @param language [String] the language code; "ur" dispatches to
       #   the CLE-tagset tagger (trained model + closed classes; reduced

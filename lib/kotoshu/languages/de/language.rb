@@ -29,6 +29,7 @@ module Kotoshu
           'u' => %w[ü],
           's' => %w[ß],
         }.freeze
+        Kotoshu::RactorLocal.shareable(GERMAN_SUBSTITUTIONS)
 
         def initialize(aff_path:, dic_path:, script: :latin, encoding: 'UTF-8')
           @aff_path = aff_path
@@ -466,6 +467,7 @@ module Kotoshu
           dic: 'spec/integrational/fixtures/de_CH.dic'
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(HUNSPELL_DICTIONARIES)
 
       VARIANT_NAMES = {
         'DE' => 'German',

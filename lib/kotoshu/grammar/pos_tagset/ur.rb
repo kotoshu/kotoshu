@@ -72,6 +72,7 @@ module Kotoshu
           "FF" => { gloss: "foreign fragment", major: :residual },
           "PRE" => { gloss: "preposition (loan-syntax, before the NP)", major: :postposition }
         }.freeze
+        Kotoshu::RactorLocal.shareable(TAGS)
 
         ALL = TAGS.keys.sort.freeze
         SPEC_DERIVED = TAGS.select { |_, v| v[:note] }.keys.freeze

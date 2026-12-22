@@ -49,6 +49,7 @@ module Kotoshu
           asciidoc: %i[line_comment],
           auto: %i[bare html_comment line_comment]
         }.freeze
+        Kotoshu::RactorLocal.shareable(PROFILE)
 
         EMPTY = [].freeze
         private_constant :EMPTY

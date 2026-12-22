@@ -76,6 +76,7 @@ module Kotoshu
           max_accent_ratio: 0.02
         }
       }.freeze
+      Kotoshu::RactorLocal.shareable(LANGUAGE_PATTERNS)
 
       # Language code mapping
       CODE_MAPPING = {
