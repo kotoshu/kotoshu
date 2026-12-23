@@ -4,7 +4,7 @@ require "spec_helper"
 require "open3"
 require "tmpdir"
 require "fileutils"
-require "json"
+require "yeptris"
 
 # End-to-end CLI spec for the two-stage setup/check model.
 # Drives the actual `exe/kotoshu` binary via Open3 so we exercise the
@@ -42,13 +42,15 @@ RSpec.describe "kotoshu CLI end-to-end", :slow do
     FileUtils.mkdir_p(dir)
     FileUtils.cp(EN_AFF_FIXTURE, File.join(dir, "index.aff"))
     FileUtils.cp(EN_DIC_FIXTURE, File.join(dir, "index.dic"))
-    File.write(File.join(dir, "metadata.json"), {
-      "language" => "en",
-      "type" => "spelling",
-      "version" => "2026-01-01T00:00:00Z",
-      "cached_at" => "2026-06-26T00:00:00Z",
-      "source" => "fixture"
-    }.to_json)
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "language" => "en",
+                                                    "type" => "spelling",
+                                                    "version" => "2026-01-01T00:00:00Z",
+                                                    "cached_at" => "2026-06-26T00:00:00Z",
+                                                    "source" => "fixture"
+                                                  }
+                                                ))
   end
 
   def run_cli(*args, stdin: "")
@@ -122,7 +124,7 @@ RSpec.describe "kotoshu CLI end-to-end", :slow do
         stdout, _stderr, code = run_cli("check", file, "--language", "en", "--format", "json")
 
         expect(code).to eq(1)
-        payload = JSON.parse(stdout)
+        payload = Yeptris::JSON.load(stdout)
         expect(payload["success"]).to eq(false)
         expect(payload["errorCount"]).to be > 0
         expect(payload["errors"]).to be_an(Array)
@@ -140,7 +142,7 @@ RSpec.describe "kotoshu CLI end-to-end", :slow do
         stdout, _stderr, code = run_cli("check", file, "--language", "en", "--format", "sarif")
 
         expect(code).to eq(1)
-        sarif = JSON.parse(stdout)
+        sarif = Yeptris::JSON.load(stdout)
         expect(sarif["version"]).to eq("2.1.0")
         expect(sarif["$schema"]).to include("sarif-2.1.0")
         run = sarif["runs"].first

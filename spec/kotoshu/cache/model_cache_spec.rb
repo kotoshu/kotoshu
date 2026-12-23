@@ -33,14 +33,17 @@ RSpec.describe Kotoshu::Cache::ModelCache do
   def write_cached_model(checksum: Digest::SHA256.hexdigest(model_bytes))
     FileUtils.mkdir_p(model_dir)
     File.write(model_path, model_bytes, mode: "wb")
-    File.write(metadata_path, JSON.pretty_generate(
-                                "version" => Time.now.utc.iso8601,
-                                "url" => "https://example.test/#{model_filename}",
-                                "language" => language,
-                                "type" => type,
-                                "file" => model_filename,
-                                "checksum" => checksum,
-                                "cached_at" => Time.now.utc.iso8601
+    File.write(metadata_path, Yeptris::JSON.dump(
+                                {
+                                  "version" => Time.now.utc.iso8601,
+                                  "url" => "https://example.test/#{model_filename}",
+                                  "language" => language,
+                                  "type" => type,
+                                  "file" => model_filename,
+                                  "checksum" => checksum,
+                                  "cached_at" => Time.now.utc.iso8601
+                                },
+                                pretty: true
                               ))
   end
 
@@ -96,10 +99,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     it "accepts a legacy cache whose metadata has no checksum field (graceful degradation)" do
       FileUtils.mkdir_p(model_dir)
       File.write(model_path, model_bytes, mode: "wb")
-      File.write(metadata_path, JSON.pretty_generate(
-                                  "version" => Time.now.utc.iso8601,
-                                  "cached_at" => Time.now.utc.iso8601
-                                  # No "checksum" key — pre-verification cache
+      File.write(metadata_path, Yeptris::JSON.dump(
+                                  {
+                                    "version" => Time.now.utc.iso8601,
+                                    "cached_at" => Time.now.utc.iso8601
+                                    # No "checksum" key — pre-verification cache
+                                  },
+                                  pretty: true
                                 ))
 
       expect { cache.get(resource_id) }.not_to raise_error

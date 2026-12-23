@@ -420,7 +420,7 @@ module Kotoshu
       end
 
       def status_json(report)
-        require "json"
+        require "yeptris"
 
         payload = {
           version: report.version,
@@ -449,7 +449,7 @@ module Kotoshu
           default_language: report.default_language,
           offline: report.offline
         }
-        JSON.pretty_generate(payload)
+        Yeptris::JSON.dump(payload, pretty: true)
       end
 
       # Load the --baseline file and apply it to +result+ (count-based
@@ -614,10 +614,10 @@ module Kotoshu
       # presenter; each error element serializes through lutaml-model
       # (WordResult) so no hand-rolled model serialization exists.
       def format_as_json(result, source, application: nil)
-        require "json"
+        require "yeptris"
         payload = result_json_fields(result, source)
         payload["baseline"] = baseline_json_fields(application) if application
-        JSON.pretty_generate(payload)
+        Yeptris::JSON.dump(payload, pretty: true)
       end
 
       # Per-result JSON fields shared by single-file and directory
@@ -646,11 +646,12 @@ module Kotoshu
       end
 
       def format_as_sarif(result, source, application: nil, include_suppressed: false)
-        JSON.pretty_generate(
+        Yeptris::JSON.dump(
           sarif_document([
                            sarif_run(result, source,
                                      application: application, include_suppressed: include_suppressed)
-                         ])
+                         ]),
+          pretty: true
         )
       end
 
@@ -677,7 +678,7 @@ module Kotoshu
       # Wrap runs into one SARIF 2.1.0 document. Directory mode emits
       # one run per file (plan 88).
       def sarif_document(runs)
-        require "json"
+        require "yeptris"
         {
           "version" => "2.1.0",
           "$schema" => "https://json.schemastore.org/sarif-2.1.0.json",
@@ -872,7 +873,7 @@ module Kotoshu
 
       # Combined JSON document: totals plus one entry per file.
       def directory_json(runner)
-        require "json"
+        require "yeptris"
         payload = {
           "success" => !runner.failed?,
           "fileCount" => runner.file_count,
@@ -881,7 +882,7 @@ module Kotoshu
           "suppressedCount" => runner.suppressed_count,
           "files" => runner.outcomes.map { |outcome| file_json(outcome) }
         }
-        JSON.pretty_generate(payload)
+        Yeptris::JSON.dump(payload, pretty: true)
       end
 
       # Per-file JSON entry: the single-file payload keys.
@@ -898,7 +899,7 @@ module Kotoshu
                     application: outcome.application,
                     include_suppressed: options[:show_suppressed])
         end
-        JSON.pretty_generate(sarif_document(runs))
+        Yeptris::JSON.dump(sarif_document(runs), pretty: true)
       end
     end
   end

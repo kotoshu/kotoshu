@@ -2,7 +2,7 @@
 
 require "tmpdir"
 require "fileutils"
-require "json"
+require "yeptris"
 require "kotoshu"
 
 # Direct specs for Models::OnnxModel construction paths. `from_file` only
@@ -16,10 +16,10 @@ RSpec.describe Kotoshu::Models::OnnxModel do
         File.write(onnx_path, "stub-onnx-bytes")
         File.write(
           onnx_path.sub(".onnx", ".vocab.json"),
-          JSON.generate(
-            "vocab_size" => 3,
-            "word_to_idx" => { "hello" => 0, "world" => 1, "test" => 2 }
-          )
+          Yeptris::JSON.dump({
+                               "vocab_size" => 3,
+                               "word_to_idx" => { "hello" => 0, "world" => 1, "test" => 2 }
+                             })
         )
 
         model = described_class.from_file(onnx_path)
@@ -35,7 +35,7 @@ RSpec.describe Kotoshu::Models::OnnxModel do
         File.write(onnx_path, "stub-onnx-bytes")
         File.write(
           onnx_path.sub(".onnx", ".vocab.json"),
-          JSON.generate("hello" => 0, "world" => 1)
+          Yeptris::JSON.dump({ "hello" => 0, "world" => 1 })
         )
 
         model = described_class.from_file(onnx_path)

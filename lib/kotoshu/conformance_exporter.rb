@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
-require "json"
+require "yeptris"
 
 module Kotoshu
   # Exports conformance vectors for the kotoshu-rs test suite (TODO.impl plan
@@ -219,7 +219,7 @@ module Kotoshu
     def export(path)
       all_rows = rows
       FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, all_rows.map { |row| JSON.generate(row) }.join("\n") << "\n")
+      File.write(path, all_rows.map { |row| Yeptris::JSON.dump(row) }.join("\n") << "\n")
 
       ExportResult.new(path: path, row_count: all_rows.size,
                        corpus_count: @corpora.size - @skipped_corpora.size,

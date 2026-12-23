@@ -36,8 +36,8 @@ module Kotoshu
       #   bare-word training is no longer reachable. v1 models trained
       #   bare: their dirs carry no marker and default stays false.
       def initialize(vocab_path, merges_path, prefix_space: false)
-        require "json"
-        @vocab = JSON.parse(File.read(vocab_path))
+        require "yeptris"
+        @vocab = Yeptris::JSON.load(File.read(vocab_path))
         @merges = {}
         File.foreach(merges_path).with_index do |line, i|
           next if i.zero? # version header

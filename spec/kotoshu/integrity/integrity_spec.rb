@@ -3,7 +3,7 @@
 require "kotoshu"
 require "tmpdir"
 require "fileutils"
-require "json"
+require "yeptris"
 
 # Trigger autoload of the integrity namespace.
 Kotoshu::Integrity::AuditLog
@@ -310,7 +310,7 @@ RSpec.describe Kotoshu::Integrity do
                    resource_id: "en:spelling")
         lines = File.readlines(log_path)
         expect(lines.length).to eq(1)
-        parsed = JSON.parse(lines.first)
+        parsed = Yeptris::JSON.load(lines.first)
         expect(parsed["url"]).to eq("https://example.com/x")
         expect(parsed["status"]).to eq("verified")
         expect(parsed["size"]).to eq(10)
@@ -342,7 +342,7 @@ RSpec.describe Kotoshu::Integrity do
         log.record(url: "https://x/3", status: "missing")
         lines = File.readlines(log_path)
         expect(lines.length).to eq(3)
-        expect(lines.map { |l| JSON.parse(l)["status"] }).to eq(
+        expect(lines.map { |l| Yeptris::JSON.load(l)["status"] }).to eq(
           %w[verified unverified missing]
         )
       end

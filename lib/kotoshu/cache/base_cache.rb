@@ -2,7 +2,7 @@
 
 require "fileutils"
 require "net/http"
-require "json"
+require "yeptris"
 require "digest"
 require "uri"
 require "time"
@@ -443,7 +443,7 @@ module Kotoshu
       # @param metadata [Hash] Metadata to write
       def write_metadata(path, metadata)
         FileUtils.mkdir_p(File.dirname(path))
-        File.write(path, JSON.pretty_generate(metadata))
+        File.write(path, Yeptris::JSON.dump(metadata, pretty: true))
       end
 
       # Check if cached file exists.
@@ -770,8 +770,8 @@ module Kotoshu
       def read_metadata(path)
         return nil unless File.exist?(path)
 
-        JSON.parse(File.read(path))
-      rescue JSON::ParserError
+        Yeptris::JSON.load(File.read(path))
+      rescue Yeptris::JSON::ParseError
         nil
       end
     end

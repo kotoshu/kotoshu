@@ -4,7 +4,7 @@ require "spec_helper"
 require "fileutils"
 require "tmpdir"
 require "digest"
-require "json"
+require "yeptris"
 
 # The Typo::Engine resolve path (plan 131): cache-only, two-stage —
 # nothing downloads, every absent link is a nil, and the armed case
@@ -22,11 +22,14 @@ RSpec.describe Kotoshu::Typo::Engine do
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "typo.biencoder.onnx"), bytes)
     File.binwrite(File.join(dir, "typo.biencoder.vocab.json"), "{}")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest(bytes),
-                                                  "registry_id" => "kotoshu://models/typo/typo-biencoder",
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest(bytes),
+                                                    "registry_id" => "kotoshu://models/typo/typo-biencoder",
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -35,10 +38,13 @@ RSpec.describe Kotoshu::Typo::Engine do
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "fasttext.en.onnx"), "fake-full-tier")
     File.binwrite(File.join(dir, "fasttext.en.vocab.json"), "{}")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest("fake-full-tier"),
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest("fake-full-tier"),
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -85,20 +91,26 @@ RSpec.describe Kotoshu::Typo::Engine do
       FileUtils.mkdir_p(dir)
       FileUtils.cp(onnx, File.join(dir, "typo.biencoder.onnx"))
       FileUtils.cp(vocab, File.join(dir, "typo.biencoder.vocab.json"))
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
-                                                    "checksum" => Digest::SHA256.file(onnx).hexdigest,
-                                                    "registry_id" => "kotoshu://models/typo/typo-biencoder",
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
+                                                      "checksum" => Digest::SHA256.file(onnx).hexdigest,
+                                                      "registry_id" => "kotoshu://models/typo/typo-biencoder",
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
       tdir = File.join(temp_dir, "en", "models", "onnx")
       FileUtils.mkdir_p(tdir)
       FileUtils.cp(tier_onnx, File.join(tdir, "fasttext.en.onnx"))
       FileUtils.cp(tier_vocab, File.join(tdir, "fasttext.en.vocab.json"))
-      File.write(File.join(tdir, "metadata.json"), JSON.pretty_generate(
-                                                     "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
-                                                     "checksum" => Digest::SHA256.file(tier_onnx).hexdigest,
-                                                     "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(tdir, "metadata.json"), Yeptris::JSON.dump(
+                                                     {
+                                                       "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
+                                                       "checksum" => Digest::SHA256.file(tier_onnx).hexdigest,
+                                                       "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                     },
+                                                     pretty: true
                                                    ))
 
       engine = described_class.for("en", configuration: configuration)
@@ -123,49 +135,61 @@ RSpec.describe Kotoshu::Typo::Engine do
       FileUtils.mkdir_p(dir)
       FileUtils.cp(onnx, File.join(dir, "typo.biencoder.onnx"))
       FileUtils.cp(vocab, File.join(dir, "typo.biencoder.vocab.json"))
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
-                                                    "checksum" => Digest::SHA256.file(onnx).hexdigest,
-                                                    "registry_id" => "kotoshu://models/typo/typo-biencoder",
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
+                                                      "checksum" => Digest::SHA256.file(onnx).hexdigest,
+                                                      "registry_id" => "kotoshu://models/typo/typo-biencoder",
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
       tdir = File.join(temp_dir, "en", "models", "onnx")
       FileUtils.mkdir_p(tdir)
       FileUtils.cp(tier_onnx, File.join(tdir, "fasttext.en.onnx"))
       FileUtils.cp(tier_vocab, File.join(tdir, "fasttext.en.vocab.json"))
-      File.write(File.join(tdir, "metadata.json"), JSON.pretty_generate(
-                                                     "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
-                                                     "checksum" => Digest::SHA256.file(tier_onnx).hexdigest,
-                                                     "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(tdir, "metadata.json"), Yeptris::JSON.dump(
+                                                     {
+                                                       "file" => "fasttext.en.onnx", "vocab_file" => "fasttext.en.vocab.json",
+                                                       "checksum" => Digest::SHA256.file(tier_onnx).hexdigest,
+                                                       "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                     },
+                                                     pretty: true
                                                    ))
       # Seed the matrix + a matching registry entry so load_cached_typo_matrix resolves.
       mdir = File.join(temp_dir, "en", "models", "typo-matrix")
       FileUtils.mkdir_p(mdir)
       FileUtils.cp(matrix, File.join(mdir, "typo.matrix.en.ktm1"))
       sha = Digest::SHA256.file(matrix).hexdigest
-      payload = JSON.pretty_generate(
-        "spec" => "kotoshu.resources/v1", "registry_version" => 2,
-        "release_tag" => "v1.7.0",
-        "resources" => {
-          "kotoshu://models/en/typo-matrix" => {
-            "type" => "model", "language" => "en",
-            "tier" => { "name" => "typo-matrix", "dims" => 256,
-                        "vocab_size" => 100_000, "quantization" => "int8-per-row" },
-            "version" => "1.7.0",
-            "urls" => { "primary" => nil,
-                        "mirror" => "https://media.example/main/models/en/typo.matrix.en.ktm1" },
-            "vocab_url" => nil, "sha256" => sha, "size_bytes" => File.size(matrix),
-            "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
-            "eval_ref" => nil
+      payload = Yeptris::JSON.dump(
+        {
+          "spec" => "kotoshu.resources/v1", "registry_version" => 2,
+          "release_tag" => "v1.7.0",
+          "resources" => {
+            "kotoshu://models/en/typo-matrix" => {
+              "type" => "model", "language" => "en",
+              "tier" => { "name" => "typo-matrix", "dims" => 256,
+                          "vocab_size" => 100_000, "quantization" => "int8-per-row" },
+              "version" => "1.7.0",
+              "urls" => { "primary" => nil,
+                          "mirror" => "https://media.example/main/models/en/typo.matrix.en.ktm1" },
+              "vocab_url" => nil, "sha256" => sha, "size_bytes" => File.size(matrix),
+              "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
+              "eval_ref" => nil
+            }
           }
-        }
+        },
+        pretty: true
       )
       rdir = File.join(temp_dir, "registry")
       FileUtils.mkdir_p(rdir)
       File.binwrite(File.join(rdir, "registry.json"), payload)
-      File.write(File.join(rdir, "metadata.json"), JSON.pretty_generate(
-                                                     "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
-                                                     "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(rdir, "metadata.json"), Yeptris::JSON.dump(
+                                                     {
+                                                       "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
+                                                       "cached_at" => Time.now.utc.iso8601
+                                                     },
+                                                     pretty: true
                                                    ))
 
       engine = described_class.for("en", configuration: configuration)

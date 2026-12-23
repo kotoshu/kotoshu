@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "thor"
-require "json"
+require "yeptris"
 require "time"
 
 module Kotoshu
@@ -34,7 +34,7 @@ module Kotoshu
         languages = cached_languages(cache)
 
         if options[:json]
-          puts JSON.pretty_generate(languages: languages)
+          puts Yeptris::JSON.dump({ languages: languages }, pretty: true)
           return
         end
 
@@ -57,14 +57,15 @@ module Kotoshu
         stats = cache.stats
 
         if options[:json]
-          puts JSON.pretty_generate(
+          payload = {
             hits: stats[:hits],
             misses: stats[:misses],
             size: stats[:size_bytes],
             hit_rate: stats[:hit_rate],
             cached_resources: stats[:cached_resources],
             location: cache.cache_path
-          )
+          }
+          puts Yeptris::JSON.dump(payload, pretty: true)
           return
         end
 

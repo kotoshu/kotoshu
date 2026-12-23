@@ -3,7 +3,7 @@
 require "kotoshu"
 require "fileutils"
 require "tmpdir"
-require "json"
+require "yeptris"
 require "time"
 
 RSpec.describe Kotoshu::Cache::BaseCache, "#evict" do
@@ -29,14 +29,14 @@ RSpec.describe Kotoshu::Cache::BaseCache, "#evict" do
     File.write(File.join(dir, "index.dic"), "x" * bytes)
     File.write(
       File.join(dir, "metadata.json"),
-      JSON.generate(
-        version: cached_at,
-        url: "https://example.test",
-        language: lang,
-        type: type,
-        checksum: "deadbeef",
-        cached_at: cached_at
-      )
+      Yeptris::JSON.dump({
+                           version: cached_at,
+                           url: "https://example.test",
+                           language: lang,
+                           type: type,
+                           checksum: "deadbeef",
+                           cached_at: cached_at
+                         })
     )
     dir
   end

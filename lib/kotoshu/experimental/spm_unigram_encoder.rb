@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 module Kotoshu
   module Experimental
@@ -21,7 +21,7 @@ module Kotoshu
       MAX_PIECE_BYTES = 16
 
       def initialize(pieces_path)
-        pieces = JSON.parse(File.read(pieces_path))
+        pieces = Yeptris::JSON.load(File.read(pieces_path))
         @rows = pieces.map { |p| p["piece"] }
         # pieces.json stores log-prob scores VERBATIM (log scale);
         # Math.log of negatives = NaN = arbitrary Viterbi paths

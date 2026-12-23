@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "open3"
 require "tmpdir"
 require "fileutils"
@@ -39,7 +39,7 @@ RSpec.describe "kotoshu check --baseline", :network do
   end
 
   def parse_json(stdout)
-    JSON.parse(stdout.lines.reject { |l| l.start_with?("#") }.join)
+    Yeptris::JSON.load(stdout.lines.reject { |l| l.start_with?("#") }.join)
   end
 
   before { File.write(doc, "wrold helo\n") }
@@ -51,7 +51,7 @@ RSpec.describe "kotoshu check --baseline", :network do
 
       expect(status.exitstatus).to eq(0)
       expect(File).to exist(path)
-      payload = JSON.parse(File.read(path))
+      payload = Yeptris::JSON.load(File.read(path))
       expect(payload["version"]).to eq(1)
       words = payload["entries"].map { |e| e["word"] }.sort
       expect(words).to eq(%w[helo wrold])
@@ -83,7 +83,7 @@ RSpec.describe "kotoshu check --baseline", :network do
                                File.join(@dir, "b.json"))
 
       expect(status.exitstatus).to eq(0)
-      payload = JSON.parse(File.read(File.join(@dir, "b.json")))
+      payload = Yeptris::JSON.load(File.read(File.join(@dir, "b.json")))
       expect(payload["entries"].map { |e| e["file"] })
         .to all(include("prose/a.txt"))
       expect(output).to include("Wrote")
@@ -98,7 +98,7 @@ RSpec.describe "kotoshu check --baseline", :network do
                                 "--output", File.join(@dir, "b.json"))
 
       expect(status.exitstatus).to eq(0)
-      payload = JSON.parse(File.read(File.join(@dir, "b.json")))
+      payload = Yeptris::JSON.load(File.read(File.join(@dir, "b.json")))
       expect(payload["entries"].map { |e| e["word"] }).to eq(["wrold"])
     end
 
@@ -111,7 +111,7 @@ RSpec.describe "kotoshu check --baseline", :network do
                                 File.join(@dir, "b.json"))
 
       expect(status.exitstatus).to eq(0)
-      payload = JSON.parse(File.read(File.join(@dir, "b.json")))
+      payload = Yeptris::JSON.load(File.read(File.join(@dir, "b.json")))
       expect(payload["entries"].map { |e| e["word"] }).to include("wrold")
     end
 
@@ -121,7 +121,7 @@ RSpec.describe "kotoshu check --baseline", :network do
                                 File.join(@dir, "b.json"))
 
       expect(status.exitstatus).to eq(0)
-      payload = JSON.parse(File.read(File.join(@dir, "b.json")))
+      payload = Yeptris::JSON.load(File.read(File.join(@dir, "b.json")))
       expect(payload["entries"].map { |e| e["word"] }).to include("wrold")
     end
   end

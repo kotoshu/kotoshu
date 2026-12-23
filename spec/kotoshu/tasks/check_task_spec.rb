@@ -42,13 +42,15 @@ RSpec.describe Kotoshu::Tasks::CheckTask do
     FileUtils.mkdir_p(dir)
     FileUtils.cp(EN_AFF, File.join(dir, "index.aff"))
     FileUtils.cp(EN_DIC, File.join(dir, "index.dic"))
-    File.write(File.join(dir, "metadata.json"), {
-      "language" => "en",
-      "type" => "spelling",
-      "version" => "2026-01-01T00:00:00Z",
-      "cached_at" => Time.now.utc.iso8601,
-      "source" => "fixture"
-    }.to_json)
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "language" => "en",
+                                                    "type" => "spelling",
+                                                    "version" => "2026-01-01T00:00:00Z",
+                                                    "cached_at" => Time.now.utc.iso8601,
+                                                    "source" => "fixture"
+                                                  }
+                                                ))
   end
 
   def write(relative, content = "hello world\n")

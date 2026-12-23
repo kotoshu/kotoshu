@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "open3"
 require "tmpdir"
 
@@ -37,7 +37,7 @@ RSpec.describe "kotoshu check output formats", :network do
   describe "--format json" do
     it "emits valid JSON with the documented top-level keys" do
       output, status = run_cli("--format", "json", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       expect(payload.keys).to include("success", "wordCount", "errorCount",
                                       "uniqueErrorCount", "errors", "source")
@@ -51,7 +51,7 @@ RSpec.describe "kotoshu check output formats", :network do
     it "emits success JSON with zero errors on a clean file" do
       File.write(@temp_file, "hello world\n")
       output, status = run_cli("--format", "json", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       expect(payload["success"]).to be(true)
       expect(payload["errorCount"]).to eq(0)
@@ -62,7 +62,7 @@ RSpec.describe "kotoshu check output formats", :network do
   describe "--format sarif" do
     it "emits SARIF v2.1 with required top-level keys" do
       output, _status = run_cli("--format", "sarif", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       expect(payload["version"]).to eq("2.1.0")
       expect(payload["$schema"]).to include("sarif-2.1.0")
@@ -72,7 +72,7 @@ RSpec.describe "kotoshu check output formats", :network do
 
     it "includes tool.driver with kotoshu identity and rules" do
       output, _status = run_cli("--format", "sarif", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       driver = payload["runs"].first["tool"]["driver"]
       expect(driver["name"]).to eq("kotoshu")
@@ -82,7 +82,7 @@ RSpec.describe "kotoshu check output formats", :network do
 
     it "reports each misspelling as a result with location and message" do
       output, _status = run_cli("--format", "sarif", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       result = payload["runs"].first["results"].first
       expect(result["ruleId"]).to eq("kotoshu/spelling")
@@ -98,7 +98,7 @@ RSpec.describe "kotoshu check output formats", :network do
     it "emits an empty results array when the document is clean" do
       File.write(@temp_file, "hello world\n")
       output, _status = run_cli("--format", "sarif", "--language", "en", @temp_file)
-      payload = JSON.parse(output.lines.reject { |l| l.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
 
       expect(payload["runs"].first["results"]).to eq([])
     end

@@ -5,7 +5,7 @@ require_relative "../../support/local_http_server"
 require "fileutils"
 require "tmpdir"
 require "digest"
-require "json"
+require "yeptris"
 
 # Plan 67 M1: tier-aware ModelCache. These specs are fixture- and
 # localhost-server-driven — no external network, no test doubles:
@@ -40,17 +40,20 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     dir = File.join(temp_dir, "registry")
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "registry.json"), json)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
-                                                  "sha256" => Digest::SHA256.hexdigest(json),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
+                                                    "sha256" => Digest::SHA256.hexdigest(json),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
   def seed_metadata(dir, extra_fields = {})
     FileUtils.mkdir_p(dir)
     File.write(File.join(dir, "metadata.json"),
-               JSON.pretty_generate({ "cached_at" => Time.now.utc.iso8601 }.merge(extra_fields)))
+               Yeptris::JSON.dump({ "cached_at" => Time.now.utc.iso8601 }.merge(extra_fields), pretty: true))
   end
 
   after do
@@ -166,7 +169,7 @@ RSpec.describe Kotoshu::Cache::ModelCache do
 
       # Stored with its own sha-verified metadata
       expect(File.exist?(File.join(temp_dir, "registry", "registry.json"))).to be(true)
-      metadata = JSON.parse(File.read(File.join(temp_dir, "registry", "metadata.json")))
+      metadata = Yeptris::JSON.load(File.read(File.join(temp_dir, "registry", "metadata.json")))
       expect(metadata["sha256"]).to eq(Digest::SHA256.hexdigest(fixture_json))
 
       # Stopping the server proves the second lookup is served from disk
@@ -209,29 +212,31 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     let(:model_bytes) { ("fake-onnx-mini-model-bytes" * 50).dup }
     let(:vocab_bytes) { '{"hello": 0, "world": 1}'.dup }
     let(:registry_for_server) do
-      {
-        "spec" => "kotoshu.resources/v1",
-        "registry_version" => 1,
-        "release_tag" => "v1.0.0",
-        "resources" => {
-          "kotoshu://models/en/mini" => {
-            "type" => "model",
-            "language" => "en",
-            "tier" => { "name" => "mini", "dims" => 300, "vocab_size" => 10_000, "quantization" => "int8-per-row" },
-            "version" => "1.0.0",
-            "urls" => {
-              "primary" => "#{server.base_url}/releases/fasttext.en.mini.onnx",
-              "mirror" => "#{server.base_url}/mirror/fasttext.en.mini.onnx"
-            },
-            "vocab_url" => "#{server.base_url}/releases/fasttext.en.mini.vocab.json",
-            "sha256" => Digest::SHA256.hexdigest(model_bytes),
-            "size_bytes" => model_bytes.bytesize,
-            "license" => "CC-BY-SA-3.0",
-            "min_engine_version" => "0.7",
-            "eval_ref" => nil
+      Yeptris::JSON.dump(
+        {
+          "spec" => "kotoshu.resources/v1",
+          "registry_version" => 1,
+          "release_tag" => "v1.0.0",
+          "resources" => {
+            "kotoshu://models/en/mini" => {
+              "type" => "model",
+              "language" => "en",
+              "tier" => { "name" => "mini", "dims" => 300, "vocab_size" => 10_000, "quantization" => "int8-per-row" },
+              "version" => "1.0.0",
+              "urls" => {
+                "primary" => "#{server.base_url}/releases/fasttext.en.mini.onnx",
+                "mirror" => "#{server.base_url}/mirror/fasttext.en.mini.onnx"
+              },
+              "vocab_url" => "#{server.base_url}/releases/fasttext.en.mini.vocab.json",
+              "sha256" => Digest::SHA256.hexdigest(model_bytes),
+              "size_bytes" => model_bytes.bytesize,
+              "license" => "CC-BY-SA-3.0",
+              "min_engine_version" => "0.7",
+              "eval_ref" => nil
+            }
           }
         }
-      }.to_json
+      )
     end
 
     def live_cache
@@ -273,7 +278,7 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       expect(metadata[:language]).to eq("en")
 
       # The download is audited as verified against the registry sha
-      audit = File.readlines(audit_log.path).map { |l| JSON.parse(l) }
+      audit = File.readlines(audit_log.path).map { |l| Yeptris::JSON.load(l) }
       expect(audit.last["status"]).to eq("verified")
       expect(audit.last["manifest_sha256"]).to eq(Digest::SHA256.hexdigest(model_bytes))
 
@@ -306,7 +311,7 @@ RSpec.describe Kotoshu::Cache::ModelCache do
         end
       expect(File.exist?(model_path)).to be(false)
 
-      audit = File.readlines(audit_log.path).map { |l| JSON.parse(l) }
+      audit = File.readlines(audit_log.path).map { |l| Yeptris::JSON.load(l) }
       expect(audit.last["status"]).to eq("mismatch")
     end
 
@@ -317,10 +322,10 @@ RSpec.describe Kotoshu::Cache::ModelCache do
 
     it "leaves no partial file behind when both primary and mirror fail" do
       File.delete(File.join(server_dir, "releases", "fasttext.en.mini.onnx"))
-      registry_without_mirror = JSON.parse(registry_for_server)
+      registry_without_mirror = Yeptris::JSON.load(registry_for_server)
       registry_without_mirror["resources"]["kotoshu://models/en/mini"]["urls"]["mirror"] =
         "#{server.base_url}/nowhere/fasttext.en.mini.onnx"
-      seed_cached_registry(json: JSON.generate(registry_without_mirror))
+      seed_cached_registry(json: Yeptris::JSON.dump(registry_without_mirror))
 
       expect { cache.download_tiered_model("en", tier: :mini) }.to raise_error(StandardError)
 

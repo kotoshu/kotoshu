@@ -45,7 +45,7 @@ RSpec.describe Kotoshu::ConformanceRunner do
               "confidence" => s.confidence, "source" => s.source }
           end }
       ]
-      File.write(path, rows.map { |row| JSON.generate(row) }.join("\n") << "\n")
+      File.write(path, rows.map { |row| Yeptris::JSON.dump(row) }.join("\n") << "\n")
       yield path
     end
   end
@@ -70,7 +70,7 @@ RSpec.describe Kotoshu::ConformanceRunner do
           { kind: "suggest", language: "en", dictionary: "spec/integrational/fixtures/base",
             input: "hlelo", limit: 5, expected: [] }
         ]
-        File.write(path, rows.map { |row| JSON.generate(row) }.join("\n") << "\n")
+        File.write(path, rows.map { |row| Yeptris::JSON.dump(row) }.join("\n") << "\n")
 
         result = described_class.new(path: path).run(backend: :ruby)
 

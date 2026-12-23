@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Kotoshu::Language::Detection` (`code`, `score`) instead of a
   String-keyed Hash; `Kotoshu::Language::LidDetector.detect` returns the
   native result directly (#397).
+- JSON parsing and generation go through `Yeptris::JSON` (the new
+  `yeptris` runtime dependency) instead of the `json` gem:
+  `Yeptris::JSON.load` for parsing, `Yeptris::JSON.dump` for compact
+  and `pretty: true` output, `Yeptris::JSON::ParseError` for parse
+  failures.
 
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,

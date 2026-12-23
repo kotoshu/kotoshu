@@ -50,7 +50,7 @@ RSpec.describe Kotoshu::ConformanceExporter do
         described_class.export(path: path, corpora: subset_corpora)
 
         kinds = parse_lines(path).map do |line|
-          row = JSON.parse(line)
+          row = Yeptris::JSON.load(line)
           expect(row).to include("kind", "language", "dictionary", "input", "expected")
           expect(row["language"]).to eq("en")
           expect(row["dictionary"]).to start_with("spec/")
@@ -85,7 +85,7 @@ RSpec.describe Kotoshu::ConformanceExporter do
         described_class.export(path: path, corpora: subset_corpora)
 
         expectations = parse_lines(path)
-          .map { |line| JSON.parse(line) }
+          .map { |line| Yeptris::JSON.load(line) }
           .select { |row| row["kind"] == "correct" }
           .map { |row| row["expected"] }
         expect(expectations).to include(true, false)

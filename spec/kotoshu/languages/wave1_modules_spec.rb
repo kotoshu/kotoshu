@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 
 # The thirteen wave-1 language modules (plan 84, Track B): ca cs da
 # el hu it nl pl ro sv tr uk vi. Each is a thin composition — shared
@@ -25,7 +25,7 @@ RSpec.describe "wave-1 language modules" do
   }.freeze
 
   fixture_path = File.expand_path("../../fixtures/languages/wave1_languages.json", __dir__)
-  fixture = JSON.parse(File.read(fixture_path))
+  fixture = Yeptris::JSON.load(File.read(fixture_path))
   LANGUAGES_FIXTURE = fixture.freeze
 
   def fixture_for(code)

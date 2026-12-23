@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "tmpdir"
 require "fileutils"
 require "digest"
@@ -18,7 +18,7 @@ require "digest"
 # tolerance. Cache-layer behavior lives in
 # spec/kotoshu/cache/model_cache_lid_spec.rb.
 RSpec.describe Kotoshu::Language::LidDetector do
-  let(:parity) { JSON.parse(File.read(File.expand_path("../../fixtures/lid/parity.json", __dir__))) }
+  let(:parity) { Yeptris::JSON.load(File.read(File.expand_path("../../fixtures/lid/parity.json", __dir__))) }
 
   after { described_class.reset }
 
@@ -110,12 +110,15 @@ RSpec.describe Kotoshu::Language::LidDetector do
         )
         registry_dir = File.join(dir, "registry")
         FileUtils.mkdir_p(registry_dir)
-        json = JSON.pretty_generate("spec" => "kotoshu.resources/v1",
-                                    "registry_version" => 1, "resources" => {})
+        json = Yeptris::JSON.dump({ "spec" => "kotoshu.resources/v1",
+                                    "registry_version" => 1, "resources" => {} }, pretty: true)
         File.binwrite(File.join(registry_dir, "registry.json"), json)
-        File.write(File.join(registry_dir, "metadata.json"), JSON.pretty_generate(
-                                                               "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(json),
-                                                               "cached_at" => Time.now.utc.iso8601
+        File.write(File.join(registry_dir, "metadata.json"), Yeptris::JSON.dump(
+                                                               {
+                                                                 "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(json),
+                                                                 "cached_at" => Time.now.utc.iso8601
+                                                               },
+                                                               pretty: true
                                                              ))
         config = Kotoshu::Configuration.new(cache_path: dir)
 
@@ -228,19 +231,22 @@ RSpec.describe Kotoshu::Language::LidDetector do
     onnx = "spec-lid-onnx-bytes"
     File.binwrite(File.join(dir, "lid.176.onnx"), onnx)
     File.binwrite(File.join(dir, "lid.176.vocab.json"), "{}")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "version" => "1.4.0",
-                                                  "url" => "fixture",
-                                                  "language" => "lid",
-                                                  "type" => "lid",
-                                                  "tier" => "lid-176",
-                                                  "file" => "lid.176.onnx",
-                                                  "vocab_file" => "lid.176.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest(onnx),
-                                                  "registry_id" => "kotoshu://models/lid/lid-176",
-                                                  "size_bytes" => onnx.bytesize,
-                                                  "cached_at" => Time.now.utc.iso8601,
-                                                  "source" => "fixture"
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "version" => "1.4.0",
+                                                    "url" => "fixture",
+                                                    "language" => "lid",
+                                                    "type" => "lid",
+                                                    "tier" => "lid-176",
+                                                    "file" => "lid.176.onnx",
+                                                    "vocab_file" => "lid.176.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest(onnx),
+                                                    "registry_id" => "kotoshu://models/lid/lid-176",
+                                                    "size_bytes" => onnx.bytesize,
+                                                    "cached_at" => Time.now.utc.iso8601,
+                                                    "source" => "fixture"
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'json'
+require "yeptris"
 require 'csv'
 
 module Kotoshu
@@ -48,7 +48,7 @@ module Kotoshu
       # @return [String, nil] JSON string or nil if written to file
       def to_json(filepath: nil, pretty: true)
         data = generate_report_data
-        json = pretty ? JSON.pretty_generate(data) : JSON.generate(data)
+        json = pretty ? Yeptris::JSON.dump(data, pretty: true) : Yeptris::JSON.dump(data)
 
         if filepath
           File.write(filepath, json)
@@ -220,7 +220,7 @@ module Kotoshu
           ]
         }
 
-        json = JSON.pretty_generate(sarif)
+        json = Yeptris::JSON.dump(sarif, pretty: true)
 
         if filepath
           File.write(filepath, json)

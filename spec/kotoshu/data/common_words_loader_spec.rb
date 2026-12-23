@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "tmpdir"
 
 RSpec.describe Kotoshu::Data::CommonWordsLoader do
   describe ".load_from_frequency_file" do
     def write_frequency(dir, payload)
       path = File.join(dir, "frequency.json")
-      File.write(path, JSON.generate(payload))
+      File.write(path, Yeptris::JSON.dump(payload))
       path
     end
 

@@ -51,7 +51,7 @@ end
 #### Example: JSON Word List
 
 ```ruby
-require 'json'
+require "yeptris"
 
 module Kotoshu
   module Dictionary
@@ -73,7 +73,7 @@ module Kotoshu
       private
 
       def load_dictionary!
-        data = JSON.parse(File.read(@path))
+        data = Yeptris::JSON.load(File.read(@path))
         @words = data["words"].map do |w|
           @case_sensitive ? w : w.downcase
         end
@@ -150,7 +150,7 @@ module Kotoshu
           http.request(req)
         end
 
-        JSON.parse(response.body)["found"] || false
+        Yeptris::JSON.load(response.body)["found"] || false
       end
 
       def cache_valid?(word)

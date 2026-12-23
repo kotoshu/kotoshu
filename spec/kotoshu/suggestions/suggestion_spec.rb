@@ -215,7 +215,7 @@ RSpec.describe Kotoshu::Suggestions::Suggestion do
     it "to_json round-trips through parse (smoke-level)" do
       original = described_class.new(word: "world", distance: 1, confidence: 0.9,
                                      source: :ngram)
-      parsed = JSON.parse(original.to_json)
+      parsed = Yeptris::JSON.load(original.to_json)
       expect(parsed["word"]).to eq("world")
       expect(parsed["distance"]).to eq(1)
       expect(parsed["source"]).to eq("ngram")

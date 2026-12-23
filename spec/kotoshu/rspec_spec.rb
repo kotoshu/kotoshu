@@ -20,13 +20,15 @@ RSpec.describe Kotoshu::Rspec::Matchers do
     FileUtils.mkdir_p(cache_dir)
     FileUtils.cp(EN_AFF, File.join(cache_dir, "index.aff"))
     FileUtils.cp(EN_DIC, File.join(cache_dir, "index.dic"))
-    File.write(File.join(cache_dir, "metadata.json"), {
-      "language" => "en",
-      "type" => "spelling",
-      "version" => "2026-01-01T00:00:00Z",
-      "cached_at" => Time.now.utc.iso8601,
-      "source" => "fixture"
-    }.to_json)
+    File.write(File.join(cache_dir, "metadata.json"), Yeptris::JSON.dump(
+                                                        {
+                                                          "language" => "en",
+                                                          "type" => "spelling",
+                                                          "version" => "2026-01-01T00:00:00Z",
+                                                          "cached_at" => Time.now.utc.iso8601,
+                                                          "source" => "fixture"
+                                                        }
+                                                      ))
     @old_env = %w[KOTOSHU_CACHE_PATH XDG_CONFIG_HOME XDG_DATA_HOME].to_h { |k| [k, ENV.fetch(k, nil)] }
     ENV["KOTOSHU_CACHE_PATH"] = File.join(@dir, "cache")
     ENV["XDG_CONFIG_HOME"] = File.join(@dir, "config")

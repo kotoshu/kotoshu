@@ -4,7 +4,7 @@ require "spec_helper"
 require "tmpdir"
 require "fileutils"
 require "digest"
-require "json"
+require "yeptris"
 
 # Plan 67 M1: tier semantics on the two-stage resource model.
 #
@@ -43,10 +43,13 @@ RSpec.describe Kotoshu::ResourceManager do
     FileUtils.mkdir_p(dir)
     bytes = File.read(fixture_registry_path)
     File.write(File.join(dir, "registry.json"), bytes)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "url" => "http://127.0.0.1:9/registry.json",
-                                                  "sha256" => Digest::SHA256.hexdigest(bytes),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "url" => "http://127.0.0.1:9/registry.json",
+                                                    "sha256" => Digest::SHA256.hexdigest(bytes),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -55,16 +58,19 @@ RSpec.describe Kotoshu::ResourceManager do
     file = "fasttext.#{language}.#{tier}.onnx"
     FileUtils.mkdir_p(dir)
     File.write(File.join(dir, file), bytes, mode: "wb")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "version" => "1.0.0",
-                                                  "url" => "https://example.test/#{file}",
-                                                  "language" => language,
-                                                  "type" => "onnx",
-                                                  "tier" => tier.to_s,
-                                                  "file" => file,
-                                                  "checksum" => Digest::SHA256.hexdigest(bytes),
-                                                  "registry_id" => "kotoshu://models/#{language}/#{tier}",
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "version" => "1.0.0",
+                                                    "url" => "https://example.test/#{file}",
+                                                    "language" => language,
+                                                    "type" => "onnx",
+                                                    "tier" => tier.to_s,
+                                                    "file" => file,
+                                                    "checksum" => Digest::SHA256.hexdigest(bytes),
+                                                    "registry_id" => "kotoshu://models/#{language}/#{tier}",
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -73,14 +79,17 @@ RSpec.describe Kotoshu::ResourceManager do
     file = "fasttext.#{language}.onnx"
     FileUtils.mkdir_p(dir)
     File.write(File.join(dir, file), bytes, mode: "wb")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "version" => Time.now.utc.iso8601,
-                                                  "url" => "https://example.test/#{file}",
-                                                  "language" => language,
-                                                  "type" => "onnx",
-                                                  "file" => file,
-                                                  "checksum" => Digest::SHA256.hexdigest(bytes),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "version" => Time.now.utc.iso8601,
+                                                    "url" => "https://example.test/#{file}",
+                                                    "language" => language,
+                                                    "type" => "onnx",
+                                                    "file" => file,
+                                                    "checksum" => Digest::SHA256.hexdigest(bytes),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
