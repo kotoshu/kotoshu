@@ -42,7 +42,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
         cli = create_cli(json: true)
         output = capture_output { cli.info }
 
-        parsed = JSON.parse(output)
+        parsed = Yeptris::JSON.load(output)
         expect(parsed).to include("hits", "misses", "size", "hit_rate")
       end
     end
@@ -61,7 +61,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
           type: "spelling",
           size: 1000
         }
-        File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+        File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
         cli = create_cli
         output = capture_output { cli.clean }
@@ -83,7 +83,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
           type: "spelling",
           size: 1000
         }
-        File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+        File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
         cli = create_cli(dry_run: true)
         output = capture_output { cli.clean }
@@ -177,7 +177,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
           type: "spelling",
           size: 1000
         }
-        File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+        File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
         cli = create_cli
         output = capture_output { cli.list }
@@ -199,7 +199,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
         cli = create_cli(json: true)
         output = capture_output { cli.list }
 
-        parsed = JSON.parse(output)
+        parsed = Yeptris::JSON.load(output)
         expect(parsed).to have_key("languages")
       end
     end
@@ -218,7 +218,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
         checksum: "abc123",
         size: 1000
       }
-      File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+      File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
       File.write(File.join(lang_path, "index.aff"), "AFF content")
       File.write(File.join(lang_path, "index.dic"), "DIC content")
 
@@ -232,7 +232,7 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
         type: "grammar",
         size: 500
       }
-      File.write(File.join(grammar_path, "metadata.json"), JSON.generate(grammar_metadata))
+      File.write(File.join(grammar_path, "metadata.json"), Yeptris::JSON.dump(grammar_metadata))
       File.write(File.join(grammar_path, "rules.yaml"), "rules: []")
     end
 
@@ -296,14 +296,14 @@ RSpec.describe Kotoshu::Cli::CacheCommand do
       File.write(File.join(dir, "index.dic"), "x" * bytes)
       File.write(
         File.join(dir, "metadata.json"),
-        JSON.generate(
-          version: cached_at,
-          cached_at: cached_at,
-          language: lang,
-          type: type,
-          url: "https://example.test",
-          checksum: "deadbeef"
-        )
+        Yeptris::JSON.dump({
+                             version: cached_at,
+                             cached_at: cached_at,
+                             language: lang,
+                             type: type,
+                             url: "https://example.test",
+                             checksum: "deadbeef"
+                           })
       )
       dir
     end

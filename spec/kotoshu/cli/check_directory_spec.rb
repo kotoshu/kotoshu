@@ -3,7 +3,7 @@
 require "spec_helper"
 require "fileutils"
 require "tmpdir"
-require "json"
+require "yeptris"
 require "stringio"
 require "kotoshu/cli"
 
@@ -53,13 +53,15 @@ RSpec.describe "kotoshu check directory mode" do
     FileUtils.mkdir_p(dir)
     FileUtils.cp(EN_AFF, File.join(dir, "index.aff"))
     FileUtils.cp(EN_DIC, File.join(dir, "index.dic"))
-    File.write(File.join(dir, "metadata.json"), {
-      "language" => "en",
-      "type" => "spelling",
-      "version" => "2026-01-01T00:00:00Z",
-      "cached_at" => Time.now.utc.iso8601,
-      "source" => "fixture"
-    }.to_json)
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "language" => "en",
+                                                    "type" => "spelling",
+                                                    "version" => "2026-01-01T00:00:00Z",
+                                                    "cached_at" => Time.now.utc.iso8601,
+                                                    "source" => "fixture"
+                                                  }
+                                                ))
   end
 
   def write(relative, content = "hello world\n")
@@ -125,7 +127,7 @@ RSpec.describe "kotoshu check directory mode" do
   describe "json output" do
     it "emits one combined document with per-file entries" do
       output, _stderr, status = run_cli("check", @tree, "--language", "en", "--format", "json")
-      payload = JSON.parse(output.lines.reject { |line| line.start_with?("#") }.join)
+      payload = Yeptris::JSON.load(output.lines.reject { |line| line.start_with?("#") }.join)
 
       expect(status).to eq(1)
       expect(payload["fileCount"]).to eq(2)
@@ -143,7 +145,7 @@ RSpec.describe "kotoshu check directory mode" do
   describe "sarif output" do
     it "emits one run per file" do
       output, _stderr, _status = run_cli("check", @tree, "--language", "en", "--format", "sarif")
-      sarif = JSON.parse(output.lines.reject { |line| line.start_with?("#") }.join)
+      sarif = Yeptris::JSON.load(output.lines.reject { |line| line.start_with?("#") }.join)
 
       expect(sarif["version"]).to eq("2.1.0")
       expect(sarif["runs"].length).to eq(2)

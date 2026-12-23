@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 module Kotoshu
   module Suggestions
@@ -22,7 +22,7 @@ module Kotoshu
         base = language_code.to_s.split("-").first
         return NULL_SET unless %w[zh ja].include?(base)
 
-        new(JSON.parse(File.read(TABLE_PATH, encoding: "UTF-8")))
+        new(Yeptris::JSON.load(File.read(TABLE_PATH, encoding: "UTF-8")))
       rescue Errno::ENOENT
         NULL_SET
       end

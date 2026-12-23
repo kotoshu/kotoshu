@@ -5,7 +5,7 @@ require_relative "../../support/local_http_server"
 require "fileutils"
 require "tmpdir"
 require "digest"
-require "json"
+require "yeptris"
 
 # Plan 106: the LID artifact pair in ModelCache —
 # kotoshu://models/lid/lid-176 resolved through the models registry.
@@ -34,29 +34,35 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     dir = File.join(temp_dir, "registry")
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "registry.json"), json)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
-                                                  "sha256" => Digest::SHA256.hexdigest(json),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
+                                                    "sha256" => Digest::SHA256.hexdigest(json),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
   def lid_registry_without_entry
-    JSON.pretty_generate(
-      "spec" => "kotoshu.resources/v1",
-      "registry_version" => 1,
-      "release_tag" => "v1.4.0",
-      "resources" => {
-        "kotoshu://models/en/mini" => {
-          "type" => "model", "language" => "en",
-          "tier" => { "name" => "mini", "dims" => 300, "vocab_size" => 10_000,
-                      "quantization" => "int8-per-row" },
-          "version" => "1.4.0",
-          "urls" => { "primary" => "http://127.0.0.1:9/en.onnx", "mirror" => nil },
-          "vocab_url" => "", "sha256" => "0" * 64, "size_bytes" => 1,
-          "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7", "eval_ref" => nil
+    Yeptris::JSON.dump(
+      {
+        "spec" => "kotoshu.resources/v1",
+        "registry_version" => 1,
+        "release_tag" => "v1.4.0",
+        "resources" => {
+          "kotoshu://models/en/mini" => {
+            "type" => "model", "language" => "en",
+            "tier" => { "name" => "mini", "dims" => 300, "vocab_size" => 10_000,
+                        "quantization" => "int8-per-row" },
+            "version" => "1.4.0",
+            "urls" => { "primary" => "http://127.0.0.1:9/en.onnx", "mirror" => nil },
+            "vocab_url" => "", "sha256" => "0" * 64, "size_bytes" => 1,
+            "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7", "eval_ref" => nil
+          }
         }
-      }
+      },
+      pretty: true
     )
   end
 
@@ -83,11 +89,14 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "lid.176.onnx"), onnx_bytes)
       File.binwrite(File.join(dir, "lid.176.vocab.json"), vocab_bytes)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
-                                                    "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
-                                                    "registry_id" => described_class::LID_REGISTRY_ID,
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
+                                                      "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
+                                                      "registry_id" => described_class::LID_REGISTRY_ID,
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
 
       pair = cache.load_cached_lid
@@ -102,10 +111,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       dir = File.join(temp_dir, "lid")
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "lid.176.onnx"), onnx_bytes)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
-                                                    "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
+                                                      "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
 
       expect(cache.load_cached_lid).to be_nil
@@ -117,10 +129,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "lid.176.onnx"), "tampered" + onnx_bytes)
       File.binwrite(File.join(dir, "lid.176.vocab.json"), vocab_bytes)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
-                                                    "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
+                                                      "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
 
       expect { cache.load_cached_lid }
@@ -133,10 +148,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "lid.176.onnx"), stub)
       File.binwrite(File.join(dir, "lid.176.vocab.json"), vocab_bytes)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
-                                                    "checksum" => Digest::SHA256.hexdigest(stub),
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
+                                                      "checksum" => Digest::SHA256.hexdigest(stub),
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
 
       expect { cache.load_cached_lid }.to raise_error(Kotoshu::Error, /LFS pointer stub/)
@@ -149,10 +167,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "lid.176.onnx"), onnx_bytes)
       File.binwrite(File.join(dir, "lid.176.vocab.json"), vocab_bytes)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
-                                                    "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
-                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "lid.176.onnx", "vocab_file" => "lid.176.vocab.json",
+                                                      "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
+                                                      "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
 
       expect(cache.cached_resources).to be_empty
@@ -192,30 +213,33 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       end
 
       let(:registry_json) do
-        JSON.pretty_generate(
-          "spec" => "kotoshu.resources/v1",
-          "registry_version" => 1,
-          "generated_at" => "2026-09-07T00:00:00Z",
-          "release_tag" => "v1.4.0",
-          "resources" => {
-            described_class::LID_REGISTRY_ID => {
-              "type" => "model",
-              "language" => "lid",
-              "tier" => { "name" => "lid-176", "dims" => 16, "vocab_size" => 50_000,
-                          "quantization" => "int8-per-row" },
-              "version" => "1.4.0",
-              "urls" => {
-                "primary" => "#{server.base_url}/releases/lid.176.onnx",
-                "mirror" => "#{server.base_url}/mirror/lid.176.onnx"
-              },
-              "vocab_url" => "#{server.base_url}/releases/lid.176.vocab.json",
-              "sha256" => Digest::SHA256.hexdigest(onnx_bytes),
-              "size_bytes" => onnx_bytes.bytesize,
-              "license" => "MIT",
-              "min_engine_version" => "0.3",
-              "eval_ref" => "eval/reports/lid.176.json"
+        Yeptris::JSON.dump(
+          {
+            "spec" => "kotoshu.resources/v1",
+            "registry_version" => 1,
+            "generated_at" => "2026-09-07T00:00:00Z",
+            "release_tag" => "v1.4.0",
+            "resources" => {
+              described_class::LID_REGISTRY_ID => {
+                "type" => "model",
+                "language" => "lid",
+                "tier" => { "name" => "lid-176", "dims" => 16, "vocab_size" => 50_000,
+                            "quantization" => "int8-per-row" },
+                "version" => "1.4.0",
+                "urls" => {
+                  "primary" => "#{server.base_url}/releases/lid.176.onnx",
+                  "mirror" => "#{server.base_url}/mirror/lid.176.onnx"
+                },
+                "vocab_url" => "#{server.base_url}/releases/lid.176.vocab.json",
+                "sha256" => Digest::SHA256.hexdigest(onnx_bytes),
+                "size_bytes" => onnx_bytes.bytesize,
+                "license" => "MIT",
+                "min_engine_version" => "0.3",
+                "eval_ref" => "eval/reports/lid.176.json"
+              }
             }
-          }
+          },
+          pretty: true
         )
       end
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 require 'kotoshu/suggestions'
-require 'json'
+require "yeptris"
 require 'time'
 require 'tmpdir'
 
@@ -149,18 +149,18 @@ RSpec.describe Kotoshu::Suggestions::FrequencyProvider do
     # genuine cache read apart from a silent fallback.
     def seed_cache(cache, dir, cached_at:)
       frequency_json = File.join(dir, 'source-frequency.json')
-      File.write(frequency_json, JSON.generate(
-                                   tiers: {
-                                     top_50: { words: ['zzkellyonly'] },
-                                     top_200: { words: [] },
-                                     top_1000: { words: [] }
-                                   }
-                                 ))
+      File.write(frequency_json, Yeptris::JSON.dump({
+                                                      tiers: {
+                                                        top_50: { words: ['zzkellyonly'] },
+                                                        top_200: { words: [] },
+                                                        top_1000: { words: [] }
+                                                      }
+                                                    }))
       result = cache.install_local('en', path: frequency_json)
-      metadata = JSON.parse(File.read(result[:metadata_path]))
+      metadata = Yeptris::JSON.load(File.read(result[:metadata_path]))
       metadata['cached_at'] = cached_at.utc.iso8601
       metadata['version'] = cached_at.utc.iso8601
-      File.write(result[:metadata_path], JSON.generate(metadata))
+      File.write(result[:metadata_path], Yeptris::JSON.dump(metadata))
     end
 
     it 'never attempts a download on a cold cache (falls back to YAML tiers)' do

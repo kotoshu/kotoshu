@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 # The Urdu POS tagger's serving contract (issues #277-#280; the CLE17T015
 # model backend). No CLE-derived lexicon ships in the gem — the trained

@@ -88,7 +88,7 @@ RSpec.describe "hybrid grammar checking (ONNX-gated)", :onnx do
   end
 
   it "byte-BPE tokenization matches the reference fixture" do
-    fixture = JSON.parse(File.read(File.expand_path("../../fixtures/grammar/bpe_conformance.json", __dir__)))
+    fixture = Yeptris::JSON.load(File.read(File.expand_path("../../fixtures/grammar/bpe_conformance.json", __dir__)))
     tokenizer = Kotoshu::Grammar::ByteBpe.new(
       File.join(model_dir, "vocab.json"), File.join(model_dir, "merges.txt")
     )

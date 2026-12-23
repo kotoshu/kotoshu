@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 module Kotoshu
   module Grammar
@@ -52,7 +52,7 @@ module Kotoshu
                      pieces_path: nil, charsmap_path: nil, prefix_space: false)
         require "onnxruntime"
         @model = OnnxRuntime::Model.new(model_path)
-        @labels = JSON.parse(File.read(labels_path))
+        @labels = Yeptris::JSON.load(File.read(labels_path))
         @serving_config = {}
         @tokenizer =
           if pieces_path
@@ -73,7 +73,7 @@ module Kotoshu
       # serving defaults such as min_confidence. Empty hash when absent.
       def self.load_serving_config(dir)
         path = File.join(dir, "serving.json")
-        File.exist?(path) ? JSON.parse(File.read(path)) : {}
+        File.exist?(path) ? Yeptris::JSON.load(File.read(path)) : {}
       end
 
       def self.from_dir(dir)

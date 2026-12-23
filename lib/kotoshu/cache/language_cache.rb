@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "yeptris"
+
 # base_cache autoloaded via Kotoshu::Cache
 
 module Kotoshu
@@ -361,7 +363,7 @@ module Kotoshu
                          resource_id: resource_id)
 
         # Validate JSON
-        JSON.parse(freq_content)
+        Yeptris::JSON.load(freq_content)
 
         # Save frequency file
         freq_file = File.join(lang_path, "frequency.json")

@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 require_relative '../lib/kotoshu'
-require 'json'
+require "yeptris"
 require 'set'
 
 ##
@@ -38,7 +38,7 @@ class KellyFrequencyIntegration
         return nil
       end
 
-      data = JSON.parse(File.read(json_path, encoding: 'UTF-8'))
+      data = Yeptris::JSON.load(File.read(json_path, encoding: 'UTF-8'))
 
       # Extract frequency tiers for Kotoshu
       top_50_words = data['tiers']['top_50']['words'] || []

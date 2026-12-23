@@ -52,7 +52,7 @@ RSpec.describe Kotoshu::ResourceManager do
       # zh-Hant code, so the suggest strategy indexed the zh-Hant kelly
       # list and never saw the variant-pure HK anchors.
       freq_file = File.join(temp_cache_dir, "hk-fixture.json")
-      File.write(freq_file, JSON.dump({ "full_list" => [{ "word" => "hk_anchor", "rank" => 1 }] }))
+      File.write(freq_file, Yeptris::JSON.dump({ "full_list" => [{ "word" => "hk_anchor", "rank" => 1 }] }))
       Kotoshu::Cache::FrequencyCache.new(cache_path: temp_cache_dir)
         .install_local("zh-Hant-HK", path: freq_file)
 
@@ -74,10 +74,13 @@ RSpec.describe Kotoshu::ResourceManager do
       FileUtils.mkdir_p(dir)
       FileUtils.cp(en_aff_fixture, File.join(dir, "index.aff"))
       FileUtils.cp(en_dic_fixture, File.join(dir, "index.dic"))
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "language" => lang, "type" => "spelling",
-                                                    "version" => "2026-01-01T00:00:00Z",
-                                                    "source" => "fixture"
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "language" => lang, "type" => "spelling",
+                                                      "version" => "2026-01-01T00:00:00Z",
+                                                      "source" => "fixture"
+                                                    },
+                                                    pretty: true
                                                   ))
     end
 
@@ -98,11 +101,14 @@ RSpec.describe Kotoshu::ResourceManager do
       FileUtils.mkdir_p(dir)
       FileUtils.cp(en_aff_fixture, File.join(dir, "index.aff"))
       FileUtils.cp(en_dic_fixture, File.join(dir, "index.dic"))
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "language" => "en", "type" => "spelling",
-                                                    "version" => "2026-01-01T00:00:00Z",
-                                                    "cached_at" => "2026-01-01T00:00:00Z",
-                                                    "source" => "fixture"
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "language" => "en", "type" => "spelling",
+                                                      "version" => "2026-01-01T00:00:00Z",
+                                                      "cached_at" => "2026-01-01T00:00:00Z",
+                                                      "source" => "fixture"
+                                                    },
+                                                    pretty: true
                                                   ))
       bundle = described_class.resolve(language: "en", want: %i[spelling])
       expect(bundle.dictionary).to be_a(Kotoshu::Dictionary::Hunspell)
@@ -209,11 +215,14 @@ RSpec.describe Kotoshu::ResourceManager do
     it "lists a model-only setup (plan 141: the union, not just spelling)" do
       dir = File.join(temp_cache_dir, "fr", "models", "onnx", "fluency")
       FileUtils.mkdir_p(dir)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "language" => "fr", "type" => "onnx",
-                                                    "tier" => "fluency", "file" => "fasttext.fr.fluency.onnx",
-                                                    "checksum" => "fixture", "url" => "fixture",
-                                                    "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "language" => "fr", "type" => "onnx",
+                                                      "tier" => "fluency", "file" => "fasttext.fr.fluency.onnx",
+                                                      "checksum" => "fixture", "url" => "fixture",
+                                                      "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
       expect(described_class.languages_setup).to include("fr")
     end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 
 module Kotoshu
   # Replays the committed conformance vectors through one backend (or both)
@@ -54,7 +54,7 @@ module Kotoshu
     # @param path [String] JSONL vectors file to replay
     def initialize(path: self.class.default_path)
       @path = path
-      @rows = File.readlines(path, chomp: true).map { |line| JSON.parse(line) }
+      @rows = File.readlines(path, chomp: true).map { |line| Yeptris::JSON.load(line) }
     end
 
     # @return [Integer] vector count

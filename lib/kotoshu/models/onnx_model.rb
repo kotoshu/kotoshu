@@ -91,12 +91,12 @@ module Kotoshu
           raise ArgumentError, "Vocabulary file not found: #{vocab_path}"
         end
 
-        require 'json'
+        require "yeptris"
         # The vocab sibling ships in the wrapped {"vocab_size", "word_to_idx"}
         # shape (written by fasttext_to_onnx.py); normalize it to a flat
         # word-to-index map via the shared Vocabulary parser.
         vocabulary = Embeddings::Vocabulary.word_to_index_from_document(
-          JSON.parse(File.read(vocab_path))
+          Yeptris::JSON.load(File.read(vocab_path))
         )
 
         # Load metadata
@@ -104,7 +104,7 @@ module Kotoshu
         dimension = DEFAULT_DIMENSION
 
         if File.exist?(metadata_path)
-          metadata = JSON.parse(File.read(metadata_path))
+          metadata = Yeptris::JSON.load(File.read(metadata_path))
           dimension = metadata['dimension']
         end
 

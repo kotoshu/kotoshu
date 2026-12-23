@@ -89,14 +89,14 @@ namespace :kotoshu do
     DESC
     task :sync do
       require "kotoshu"
-      require "json"
+      require "yeptris"
 
       url = Kotoshu::SourceRegistry.new.url_for(:dict_manifest)
       puts "Fetching #{url}"
       bytes = Kotoshu::Integrity::NetHTTP.get(url)
       abort "manifest not found at #{url}" if bytes.nil?
 
-      manifest = JSON.parse(bytes)
+      manifest = Yeptris::JSON.load(bytes)
       codes = manifest.fetch("resources").values.map { |r| r.fetch("language") }.uniq.sort
       abort "manifest carried no languages" if codes.empty?
 

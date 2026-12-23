@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 require "set"
 
 module Kotoshu
@@ -28,8 +28,8 @@ module Kotoshu
         return nil unless language_code.to_s == "en"
 
         Kotoshu::RactorLocal.storage[Kotoshu::RactorLocal::FROZEN_TIERS] ||= begin
-          raw = JSON.parse(File.read(DATA_PATH), symbolize_names: true)
-          raw.fetch(:tiers).to_h do |name, words|
+          raw = Yeptris::JSON.load(File.read(DATA_PATH))
+          raw.fetch("tiers").to_h do |name, words|
             [name.to_sym, Set.new(words)]
           end
         end

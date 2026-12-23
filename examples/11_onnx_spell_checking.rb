@@ -13,7 +13,7 @@
 # Run with: ruby examples/11_onnx_spell_checking.rb
 
 require_relative '../lib/kotoshu/keyboard'
-require 'json'
+require "yeptris"
 require 'fileutils'
 
 puts "=" * 70
@@ -36,13 +36,13 @@ if File.exist?(demo_onnx_path)
   puts "  Size: #{File.size(demo_onnx_path)} bytes"
 
   if File.exist?(demo_vocab_path)
-    vocab = JSON.parse(File.read(demo_vocab_path))
+    vocab = Yeptris::JSON.load(File.read(demo_vocab_path))
     puts "  Vocabulary: #{vocab.size} words"
     puts "  Sample words: #{vocab.keys.first(10).join(', ')}"
   end
 
   if File.exist?(demo_metadata_path)
-    metadata = JSON.parse(File.read(demo_metadata_path))
+    metadata = Yeptris::JSON.load(File.read(demo_metadata_path))
     puts "  Dimension: #{metadata['dimension']}"
     puts "  Language: #{metadata['language']}"
   end

@@ -73,8 +73,8 @@ RSpec.describe Kotoshu::Cache::LanguageCache do
         lang_path = cache.language_path("en", "spelling")
         FileUtils.mkdir_p(lang_path)
         File.write(File.join(lang_path, "metadata.json"),
-                   JSON.generate(version: Time.now.utc.iso8601,
-                                 cached_at: Time.now.utc.iso8601))
+                   Yeptris::JSON.dump({ version: Time.now.utc.iso8601,
+                                        cached_at: Time.now.utc.iso8601 }))
         File.write(File.join(lang_path, "index.aff"), "AFF")
         File.write(File.join(lang_path, "index.dic"), "DIC")
 
@@ -159,7 +159,7 @@ RSpec.describe Kotoshu::Cache::LanguageCache do
         type: "spelling",
         size: 2048
       }
-      File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+      File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
       stats = cache.stats
       expect(stats[:cached_resources]).to include("en:spelling")
@@ -190,7 +190,7 @@ RSpec.describe Kotoshu::Cache::LanguageCache do
           checksum: "abc123",
           size: 1000
         }
-        File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+        File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
         File.write(File.join(lang_path, "index.aff"), "AFF content")
         File.write(File.join(lang_path, "index.dic"), "DIC content")
@@ -234,7 +234,7 @@ RSpec.describe Kotoshu::Cache::LanguageCache do
           checksum: "def456",
           size: 500
         }
-        File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+        File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
 
         File.write(File.join(lang_path, "rules.yaml"), "rules: []")
       end
@@ -261,7 +261,7 @@ RSpec.describe Kotoshu::Cache::LanguageCache do
         type: "spelling",
         size: 1000
       }
-      File.write(File.join(lang_path, "metadata.json"), JSON.generate(metadata))
+      File.write(File.join(lang_path, "metadata.json"), Yeptris::JSON.dump(metadata))
     end
 
     it "removes expired entries" do

@@ -3,7 +3,7 @@
 require "kotoshu"
 require "tmpdir"
 require "fileutils"
-require "json"
+require "yeptris"
 
 # Trigger autoload of the cache constants exercised below.
 Kotoshu::Cache::Cache
@@ -173,7 +173,7 @@ RSpec.describe Kotoshu::Cache do
             FileUtils.mkdir_p(dest)
             File.write(File.join(dest, "data.txt"), "data for #{id}")
             File.write(File.join(dest, "metadata.json"),
-                       JSON.pretty_generate("cached_at" => Time.now.utc.iso8601))
+                       Yeptris::JSON.dump({ "cached_at" => Time.now.utc.iso8601 }, pretty: true))
             { id: id }
           end
 
@@ -235,9 +235,9 @@ RSpec.describe Kotoshu::Cache do
         dir_b = File.join(tmpdir, "lang_b")
         FileUtils.mkdir_p([dir_a, dir_b])
         File.write(File.join(dir_a, "data"), "a" * 800)
-        File.write(File.join(dir_a, "metadata.json"), JSON.pretty_generate("cached_at" => Time.now.utc.iso8601))
+        File.write(File.join(dir_a, "metadata.json"), Yeptris::JSON.dump({ "cached_at" => Time.now.utc.iso8601 }, pretty: true))
         File.write(File.join(dir_b, "data"), "b" * 800)
-        File.write(File.join(dir_b, "metadata.json"), JSON.pretty_generate("cached_at" => Time.now.utc.iso8601))
+        File.write(File.join(dir_b, "metadata.json"), Yeptris::JSON.dump({ "cached_at" => Time.now.utc.iso8601 }, pretty: true))
 
         cache.evict
         remaining = Dir.children(tmpdir).reject { |p| p.start_with?(".") || p == "tmp" }

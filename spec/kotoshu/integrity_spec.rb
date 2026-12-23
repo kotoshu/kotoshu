@@ -3,7 +3,7 @@
 require "spec_helper"
 require "tmpdir"
 require "fileutils"
-require "json"
+require "yeptris"
 
 # Real-instance specs for the Integrity module. No mocks — manifest
 # verification is tested against real SHA-256 computation. The NetHTTP
@@ -15,20 +15,22 @@ RSpec.describe Kotoshu::Integrity do
     let(:sha256_en_dic) { Digest::SHA256.hexdigest("DIC CONTENT EN") }
 
     let(:manifest_json) do
-      {
-        "version" => 1,
-        "generated_at" => "2026-06-25T10:00:00Z",
-        "resources" => {
-          "en/spelling/index.aff" => {
-            "size" => 15, "sha256" => sha256_en_aff,
-            "language" => "en", "type" => "spelling"
-          },
-          "en/spelling/index.dic" => {
-            "size" => 15, "sha256" => sha256_en_dic,
-            "language" => "en", "type" => "spelling"
+      Yeptris::JSON.dump(
+        {
+          "version" => 1,
+          "generated_at" => "2026-06-25T10:00:00Z",
+          "resources" => {
+            "en/spelling/index.aff" => {
+              "size" => 15, "sha256" => sha256_en_aff,
+              "language" => "en", "type" => "spelling"
+            },
+            "en/spelling/index.dic" => {
+              "size" => 15, "sha256" => sha256_en_dic,
+              "language" => "en", "type" => "spelling"
+            }
           }
         }
-      }.to_json
+      )
     end
 
     describe ".parse" do
@@ -213,7 +215,7 @@ RSpec.describe Kotoshu::Integrity do
       log.record(url: "https://x/b", status: "unverified", size: 5,
                  sha256: "def", resource_id: "de:spelling")
 
-      lines = File.readlines(log_path).map { |l| JSON.parse(l.strip) }
+      lines = File.readlines(log_path).map { |l| Yeptris::JSON.load(l.strip) }
       expect(lines.length).to eq(2)
       expect(lines[0]["status"]).to eq("verified")
       expect(lines[0]["manifest_sha256"]).to eq("abc")
@@ -279,12 +281,12 @@ RSpec.describe Kotoshu::Integrity do
         # The rotated file contains the entry from before the rotation.
         rotated_lines = File.readlines("#{log_path}.1")
         expect(rotated_lines.length).to eq(1)
-        expect(JSON.parse(rotated_lines.first.strip)["url"]).to include(big)
+        expect(Yeptris::JSON.load(rotated_lines.first.strip)["url"]).to include(big)
 
         # The current file contains only the entry written after rotation.
         current_lines = File.readlines(log_path)
         expect(current_lines.length).to eq(1)
-        expect(JSON.parse(current_lines.first.strip)["url"]).to eq("https://x/fresh")
+        expect(Yeptris::JSON.load(current_lines.first.strip)["url"]).to eq("https://x/fresh")
       end
 
       it "shifts existing rotations up before promoting current" do

@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "kotoshu/grammar"
 
 RSpec.describe Kotoshu::Grammar::ByteBpe do
   let(:vocab_path) { ENV["KOTOSHU_ROBERTA_VOCAB"] || File.expand_path("/tmp/roberta_tok/vocab.json") }
   let(:merges_path) { ENV["KOTOSHU_ROBERTA_MERGES"] || File.expand_path("/tmp/roberta_tok/merges.txt") }
   let(:tokenizer) { described_class.new(vocab_path, merges_path) }
-  let(:fixture) { JSON.parse(File.read(File.expand_path("../../fixtures/grammar/bpe_conformance.json", __dir__))) }
+  let(:fixture) { Yeptris::JSON.load(File.read(File.expand_path("../../fixtures/grammar/bpe_conformance.json", __dir__))) }
 
   before do
     skip "tokenizer files not downloaded" unless File.exist?(vocab_path)

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "yeptris"
 require 'yaml'
 require 'set'
 require 'fileutils'
@@ -57,7 +58,7 @@ module Kotoshu
         def load_from_frequency_file(frequency_path)
           return { tiers: empty_tiers, metadata: {}, full_list: [], ranks: {} } unless File.exist?(frequency_path)
 
-          data = JSON.parse(File.read(frequency_path, encoding: 'UTF-8'))
+          data = Yeptris::JSON.load(File.read(frequency_path, encoding: 'UTF-8'))
           metadata = data['metadata'] || {}
 
           # Kelly format: tiers[tier]['words']. Also accept plain word

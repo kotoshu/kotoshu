@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "json"
+require "yeptris"
 require "kotoshu/keyboard"
 
 # Drift check (plan 84, Track A): the Turkish-Q, Ukrainian-JCUKEN and
@@ -79,7 +79,7 @@ RSpec.describe "keyboard layout sync with the models repo eval grids" do
 
   def fixture_grids
     path = File.expand_path("../../../fixtures/models_eval_grids.json", __dir__)
-    JSON.parse(File.read(path)).fetch("grids")
+    Yeptris::JSON.load(File.read(path)).fetch("grids")
   end
 
   # Grids parsed from the live models repo checkout, or nil when the

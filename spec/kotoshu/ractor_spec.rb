@@ -35,13 +35,15 @@ RSpec.describe "Kotoshu Ractor compatibility", if: ractor_supported do
       fixture_dir = File.expand_path("../fixtures/dictionaries/hunspell", __dir__)
       FileUtils.cp(File.join(fixture_dir, "test.aff"), File.join(cache_dir, "index.aff"))
       FileUtils.cp(File.join(fixture_dir, "test.dic"), File.join(cache_dir, "index.dic"))
-      File.write(File.join(cache_dir, "metadata.json"), {
-        "language" => "en",
-        "type" => "spelling",
-        "version" => "2026-01-01T00:00:00Z",
-        "cached_at" => Time.now.utc.iso8601,
-        "source" => "fixture"
-      }.to_json)
+      File.write(File.join(cache_dir, "metadata.json"), Yeptris::JSON.dump(
+                                                          {
+                                                            "language" => "en",
+                                                            "type" => "spelling",
+                                                            "version" => "2026-01-01T00:00:00Z",
+                                                            "cached_at" => Time.now.utc.iso8601,
+                                                            "source" => "fixture"
+                                                          }
+                                                        ))
 
       prior = %w[KOTOSHU_CACHE_PATH XDG_CONFIG_HOME XDG_DATA_HOME].to_h do |key|
         [key, ENV.fetch(key, nil)]

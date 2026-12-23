@@ -64,7 +64,7 @@ RSpec.describe Kotoshu::Embeddings::Vocabulary do
 
     it "loads vocabulary from JSON file (array format)" do
       data = ["hello", "world", "test", "example"]
-      File.write(vocab_file.path, JSON.generate(data))
+      File.write(vocab_file.path, Yeptris::JSON.dump(data))
 
       vocab = described_class.from_file(vocab_file.path, language_code: "en")
       expect(vocab.size).to eq(4)
@@ -74,7 +74,7 @@ RSpec.describe Kotoshu::Embeddings::Vocabulary do
 
     it "loads vocabulary from JSON file (hash format)" do
       data = { "hello" => 0, "world" => 1, "test" => 2 }
-      File.write(vocab_file.path, JSON.generate(data))
+      File.write(vocab_file.path, Yeptris::JSON.dump(data))
 
       vocab = described_class.from_file(vocab_file.path, language_code: "en")
       expect(vocab.size).to eq(3)
@@ -88,7 +88,7 @@ RSpec.describe Kotoshu::Embeddings::Vocabulary do
         "vocab_size" => 3,
         "word_to_idx" => { "hello" => 0, "world" => 1, "test" => 2 }
       }
-      File.write(vocab_file.path, JSON.generate(data))
+      File.write(vocab_file.path, Yeptris::JSON.dump(data))
 
       vocab = described_class.from_file(vocab_file.path, language_code: "en")
       expect(vocab.size).to eq(3)
@@ -101,7 +101,7 @@ RSpec.describe Kotoshu::Embeddings::Vocabulary do
       data = ["hello", "world"]
       Dir.mktmpdir do |dir|
         lang_path = File.join(dir, "vocab.en.vocab.json")
-        File.write(lang_path, JSON.generate(data))
+        File.write(lang_path, Yeptris::JSON.dump(data))
 
         vocab = described_class.from_file(lang_path)
         expect(vocab.language_code).to eq("en")

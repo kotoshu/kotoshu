@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "yeptris"
+
 # base_cache autoloaded via Kotoshu::Cache
 
 module Kotoshu
@@ -159,7 +161,7 @@ module Kotoshu
         # kelly repo's romanization retrieval keys): fold-normalized
         # Latin key -> native words. Absent for most languages.
         translit_file = File.join(language_dir(language_code), "translit.json")
-        payload[:translit] = JSON.parse(File.read(translit_file)) if File.exist?(translit_file)
+        payload[:translit] = Yeptris::JSON.load(File.read(translit_file)) if File.exist?(translit_file)
         payload
       end
 
@@ -188,7 +190,7 @@ module Kotoshu
                          resource_id: language_code)
 
         # Validate it's valid JSON
-        JSON.parse(response)
+        Yeptris::JSON.load(response)
 
         # Save frequency file
         File.binwrite(frequency_file, response)
@@ -211,7 +213,7 @@ module Kotoshu
         begin
           translit_url = "https://raw.githubusercontent.com/#{GITHUB_REPO}/#{GITHUB_BRANCH}/data/#{language_code}.translit.json"
           translit_response = download_url(translit_url)
-          JSON.parse(translit_response)
+          Yeptris::JSON.load(translit_response)
           File.binwrite(File.join(dest_path, "translit.json"), translit_response)
         rescue StandardError
           nil

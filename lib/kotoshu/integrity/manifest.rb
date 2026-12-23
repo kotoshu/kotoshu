@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 require "digest"
 
 module Kotoshu
@@ -43,7 +43,7 @@ module Kotoshu
       # Parse a manifest JSON string. Returns an empty Manifest if the JSON
       # is parseable but has no resources (caller treats as "no constraints").
       def self.parse(json)
-        data = JSON.parse(json)
+        data = Yeptris::JSON.load(json)
         entries = {}
         (data["resources"] || {}).each do |path, fields|
           entries[path] = Entry.new(
@@ -57,7 +57,7 @@ module Kotoshu
           )
         end
         new(entries, version: data["version"], generated_at: data["generated_at"])
-      rescue JSON::ParserError => e
+      rescue Yeptris::JSON::ParseError => e
         raise Kotoshu::IntegrityError.new(
           "manifest",
           expected: "<valid JSON>",

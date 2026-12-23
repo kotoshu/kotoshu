@@ -5,7 +5,7 @@ require_relative "../support/local_http_server"
 require "fileutils"
 require "tmpdir"
 require "digest"
-require "json"
+require "yeptris"
 
 # Plan 131: the typo-retrieval want item in ResourceManager#setup —
 # the two-stage setup half (KOTOSHU_TYPO_RETRIEVAL resolves cache-only
@@ -33,10 +33,13 @@ RSpec.describe Kotoshu::ResourceManager do
     FileUtils.mkdir_p(dir)
     bytes = File.read(fixture_registry_path)
     File.write(File.join(dir, "registry.json"), bytes)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "url" => "http://127.0.0.1:9/registry.json",
-                                                  "sha256" => Digest::SHA256.hexdigest(bytes),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "url" => "http://127.0.0.1:9/registry.json",
+                                                    "sha256" => Digest::SHA256.hexdigest(bytes),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -46,11 +49,14 @@ RSpec.describe Kotoshu::ResourceManager do
     bytes = "fake-typo-biencoder-bytes"
     File.binwrite(File.join(dir, "typo.biencoder.onnx"), bytes)
     File.binwrite(File.join(dir, "typo.biencoder.vocab.json"), "{}")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest(bytes),
-                                                  "registry_id" => "kotoshu://models/typo/typo-biencoder",
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest(bytes),
+                                                    "registry_id" => "kotoshu://models/typo/typo-biencoder",
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -60,10 +66,13 @@ RSpec.describe Kotoshu::ResourceManager do
     bytes = "fake-full-tier"
     File.binwrite(File.join(dir, "fasttext.#{language}.onnx"), bytes)
     File.binwrite(File.join(dir, "fasttext.#{language}.vocab.json"), "{}")
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "fasttext.#{language}.onnx", "vocab_file" => "fasttext.#{language}.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest(bytes),
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "fasttext.#{language}.onnx", "vocab_file" => "fasttext.#{language}.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest(bytes),
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -104,30 +113,36 @@ RSpec.describe Kotoshu::ResourceManager do
     # one, for a language that gained one) must pick the matrix up on
     # the next setup run — otherwise arming derives (~25s) forever.
     def seed_registry_with_matrix_entry(matrix_bytes:, mirror_url:)
-      payload = JSON.pretty_generate(
-        "spec" => "kotoshu.resources/v1", "registry_version" => 2,
-        "release_tag" => "v1.7.0",
-        "resources" => {
-          "kotoshu://models/en/typo-matrix" => {
-            "type" => "model", "language" => "en",
-            "tier" => { "name" => "typo-matrix", "dims" => 256,
-                        "vocab_size" => 10, "quantization" => "int8-per-row" },
-            "version" => "1.7.0",
-            "urls" => { "primary" => nil, "mirror" => mirror_url },
-            "vocab_url" => nil,
-            "sha256" => Digest::SHA256.hexdigest(matrix_bytes),
-            "size_bytes" => matrix_bytes.bytesize,
-            "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
-            "eval_ref" => nil
+      payload = Yeptris::JSON.dump(
+        {
+          "spec" => "kotoshu.resources/v1", "registry_version" => 2,
+          "release_tag" => "v1.7.0",
+          "resources" => {
+            "kotoshu://models/en/typo-matrix" => {
+              "type" => "model", "language" => "en",
+              "tier" => { "name" => "typo-matrix", "dims" => 256,
+                          "vocab_size" => 10, "quantization" => "int8-per-row" },
+              "version" => "1.7.0",
+              "urls" => { "primary" => nil, "mirror" => mirror_url },
+              "vocab_url" => nil,
+              "sha256" => Digest::SHA256.hexdigest(matrix_bytes),
+              "size_bytes" => matrix_bytes.bytesize,
+              "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
+              "eval_ref" => nil
+            }
           }
-        }
+        },
+        pretty: true
       )
       dir = File.join(temp_cache_dir, "registry")
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "registry.json"), payload)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
-                                                    "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
+                                                      "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
     end
 
@@ -204,29 +219,35 @@ RSpec.describe Kotoshu::ResourceManager do
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "typo.matrix.en.ktm1"), bytes)
       sha = Digest::SHA256.hexdigest(bytes)
-      payload = JSON.pretty_generate(
-        "spec" => "kotoshu.resources/v1", "registry_version" => 2,
-        "release_tag" => "v1.7.0",
-        "resources" => {
-          "kotoshu://models/en/typo-matrix" => {
-            "type" => "model", "language" => "en",
-            "tier" => { "name" => "typo-matrix", "dims" => 256,
-                        "vocab_size" => 10, "quantization" => "int8-per-row" },
-            "version" => "1.7.0",
-            "urls" => { "primary" => nil,
-                        "mirror" => "https://media.example/main/models/en/typo.matrix.en.ktm1" },
-            "vocab_url" => nil, "sha256" => sha, "size_bytes" => bytes.bytesize,
-            "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
-            "eval_ref" => nil
+      payload = Yeptris::JSON.dump(
+        {
+          "spec" => "kotoshu.resources/v1", "registry_version" => 2,
+          "release_tag" => "v1.7.0",
+          "resources" => {
+            "kotoshu://models/en/typo-matrix" => {
+              "type" => "model", "language" => "en",
+              "tier" => { "name" => "typo-matrix", "dims" => 256,
+                          "vocab_size" => 10, "quantization" => "int8-per-row" },
+              "version" => "1.7.0",
+              "urls" => { "primary" => nil,
+                          "mirror" => "https://media.example/main/models/en/typo.matrix.en.ktm1" },
+              "vocab_url" => nil, "sha256" => sha, "size_bytes" => bytes.bytesize,
+              "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
+              "eval_ref" => nil
+            }
           }
-        }
+        },
+        pretty: true
       )
       rdir = File.join(temp_cache_dir, "registry")
       FileUtils.mkdir_p(rdir)
       File.binwrite(File.join(rdir, "registry.json"), payload)
-      File.write(File.join(rdir, "metadata.json"), JSON.pretty_generate(
-                                                     "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
-                                                     "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(rdir, "metadata.json"), Yeptris::JSON.dump(
+                                                     {
+                                                       "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
+                                                       "cached_at" => Time.now.utc.iso8601
+                                                     },
+                                                     pretty: true
                                                    ))
     end
 

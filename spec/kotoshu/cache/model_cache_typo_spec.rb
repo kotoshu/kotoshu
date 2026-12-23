@@ -5,7 +5,7 @@ require_relative "../../support/local_http_server"
 require "fileutils"
 require "tmpdir"
 require "digest"
-require "json"
+require "yeptris"
 
 # Plan 131: the typo bi-encoder pair in ModelCache — resolved through
 # the models registry exactly like the LID pair, plus the cache-only
@@ -30,11 +30,14 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "typo.biencoder.onnx"), onnx_bytes)
     File.binwrite(File.join(dir, "typo.biencoder.vocab.json"), vocab_bytes)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
-                                                  "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
-                                                  "registry_id" => described_class::TYPO_REGISTRY_ID,
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "typo.biencoder.onnx", "vocab_file" => "typo.biencoder.vocab.json",
+                                                    "checksum" => Digest::SHA256.hexdigest(onnx_bytes),
+                                                    "registry_id" => described_class::TYPO_REGISTRY_ID,
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
     dir
   end
@@ -46,11 +49,14 @@ RSpec.describe Kotoshu::Cache::ModelCache do
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "fasttext.en.onnx"), "fake-full-tier")
     File.binwrite(File.join(dir, "fasttext.en.vocab.json"), "{}") if vocab
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "file" => "fasttext.en.onnx",
-                                                  "vocab_file" => vocab ? "fasttext.en.vocab.json" : nil,
-                                                  "checksum" => Digest::SHA256.hexdigest("fake-full-tier"),
-                                                  "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "file" => "fasttext.en.onnx",
+                                                    "vocab_file" => vocab ? "fasttext.en.vocab.json" : nil,
+                                                    "checksum" => Digest::SHA256.hexdigest("fake-full-tier"),
+                                                    "url" => "fixture", "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
     dir
   end
@@ -96,28 +102,31 @@ RSpec.describe Kotoshu::Cache::ModelCache do
   describe "#download_typo_biencoder" do
     def seed_registry_with_empty_resources
       seed_registry_contents(
-        JSON.pretty_generate("spec" => "kotoshu.resources/v1",
+        Yeptris::JSON.dump({ "spec" => "kotoshu.resources/v1",
                              "registry_version" => 1, "release_tag" => "v1.6.0",
-                             "resources" => {})
+                             "resources" => {} }, pretty: true)
       )
     end
 
     def seed_registry(vocab_url)
-      payload = JSON.pretty_generate(
-        "spec" => "kotoshu.resources/v1",
-        "registry_version" => 1,
-        "release_tag" => "v1.6.0",
-        "resources" => {
-          "kotoshu://models/typo/typo-biencoder" => {
-            "type" => "model", "language" => "typo",
-            "tier" => { "name" => "typo-biencoder", "dims" => 256,
-                        "vocab_size" => 1821, "quantization" => "int8-dynamic" },
-            "version" => "1.6.0",
-            "urls" => { "primary" => "http://127.0.0.1:9/typo.onnx", "mirror" => nil },
-            "vocab_url" => vocab_url, "sha256" => "0" * 64, "size_bytes" => 1,
-            "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7", "eval_ref" => nil
+      payload = Yeptris::JSON.dump(
+        {
+          "spec" => "kotoshu.resources/v1",
+          "registry_version" => 1,
+          "release_tag" => "v1.6.0",
+          "resources" => {
+            "kotoshu://models/typo/typo-biencoder" => {
+              "type" => "model", "language" => "typo",
+              "tier" => { "name" => "typo-biencoder", "dims" => 256,
+                          "vocab_size" => 1821, "quantization" => "int8-dynamic" },
+              "version" => "1.6.0",
+              "urls" => { "primary" => "http://127.0.0.1:9/typo.onnx", "mirror" => nil },
+              "vocab_url" => vocab_url, "sha256" => "0" * 64, "size_bytes" => 1,
+              "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7", "eval_ref" => nil
+            }
           }
-        }
+        },
+        pretty: true
       )
       seed_registry_contents(payload)
     end
@@ -126,10 +135,13 @@ RSpec.describe Kotoshu::Cache::ModelCache do
       dir = File.join(temp_dir, "registry")
       FileUtils.mkdir_p(dir)
       File.binwrite(File.join(dir, "registry.json"), payload)
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
-                                                    "sha256" => Digest::SHA256.hexdigest(payload),
-                                                    "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "url" => "#{unreachable_registry.base_url}/models-fasttext-onnx/main/registry.json",
+                                                      "sha256" => Digest::SHA256.hexdigest(payload),
+                                                      "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
     end
 
@@ -184,16 +196,22 @@ RSpec.describe "#download_typo_biencoder miss-driven refresh" do
   after { FileUtils.rm_rf(temp_dir) if File.exist?(temp_dir) }
 
   def seed_stale_registry
-    payload = JSON.pretty_generate(
-      "spec" => "kotoshu.resources/v1", "registry_version" => 1,
-      "release_tag" => "v1.4.0", "resources" => {}
+    payload = Yeptris::JSON.dump(
+      {
+        "spec" => "kotoshu.resources/v1", "registry_version" => 1,
+        "release_tag" => "v1.4.0", "resources" => {}
+      },
+      pretty: true
     )
     dir = File.join(temp_dir, "registry")
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "registry.json"), payload)
-    File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                  "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
-                                                  "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                  {
+                                                    "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
+                                                    "cached_at" => Time.now.utc.iso8601
+                                                  },
+                                                  pretty: true
                                                 ))
   end
 
@@ -208,23 +226,26 @@ RSpec.describe "#download_typo_biencoder miss-driven refresh" do
     File.binwrite(vocab_path, '{"a": 1}')
     sha = Digest::SHA256.hexdigest(onnx)
     base = nil # filled by the server once started
-    File.binwrite(File.join(registry_dir, "registry.json"), JSON.pretty_generate(
-                                                              "spec" => "kotoshu.resources/v1", "registry_version" => 2,
-                                                              "release_tag" => "v1.7.0",
-                                                              "resources" => {
-                                                                "kotoshu://models/typo/typo-biencoder" => {
-                                                                  "type" => "model", "language" => "typo",
-                                                                  "tier" => { "name" => "typo-biencoder", "dims" => 256,
-                                                                              "vocab_size" => 1821, "quantization" => "int8-dynamic" },
-                                                                  "version" => "1.7.0",
-                                                                  "urls" => { "primary" => "@BASE@/models-fasttext-onnx/main/typo.biencoder.onnx",
-                                                                              "mirror" => nil },
-                                                                  "vocab_url" => "@BASE@/models-fasttext-onnx/main/typo.biencoder.vocab.json",
-                                                                  "sha256" => sha, "size_bytes" => onnx.bytesize,
-                                                                  "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7",
-                                                                  "eval_ref" => nil
+    File.binwrite(File.join(registry_dir, "registry.json"), Yeptris::JSON.dump(
+                                                              {
+                                                                "spec" => "kotoshu.resources/v1", "registry_version" => 2,
+                                                                "release_tag" => "v1.7.0",
+                                                                "resources" => {
+                                                                  "kotoshu://models/typo/typo-biencoder" => {
+                                                                    "type" => "model", "language" => "typo",
+                                                                    "tier" => { "name" => "typo-biencoder", "dims" => 256,
+                                                                                "vocab_size" => 1821, "quantization" => "int8-dynamic" },
+                                                                    "version" => "1.7.0",
+                                                                    "urls" => { "primary" => "@BASE@/models-fasttext-onnx/main/typo.biencoder.onnx",
+                                                                                "mirror" => nil },
+                                                                    "vocab_url" => "@BASE@/models-fasttext-onnx/main/typo.biencoder.vocab.json",
+                                                                    "sha256" => sha, "size_bytes" => onnx.bytesize,
+                                                                    "license" => "CC-BY-SA-3.0", "min_engine_version" => "0.7",
+                                                                    "eval_ref" => nil
+                                                                  }
                                                                 }
-                                                              }
+                                                              },
+                                                              pretty: true
                                                             ))
     root
   end
@@ -240,8 +261,8 @@ RSpec.describe "#download_typo_biencoder miss-driven refresh" do
       payload = File.read(registry_file).gsub("@BASE@", server.base_url)
       File.binwrite(registry_file, payload)
       meta = File.join(temp_dir, "registry", "metadata.json")
-      m = JSON.parse(File.read(meta))
-      File.write(meta, JSON.pretty_generate(m.merge("sha256" => Digest::SHA256.hexdigest(payload))))
+      m = Yeptris::JSON.load(File.read(meta))
+      File.write(meta, Yeptris::JSON.dump(m.merge("sha256" => Digest::SHA256.hexdigest(payload)), pretty: true))
       fresh = Kotoshu::Cache::ModelCache.new(
         cache_path: temp_dir, cache_ttl: 3600,
         source_registry: Kotoshu::SourceRegistry.new(base_url: server.base_url),
@@ -282,37 +303,46 @@ RSpec.describe "#load_cached_typo_matrix" do
     FileUtils.mkdir_p(dir)
     File.binwrite(File.join(dir, "typo.matrix.en.ktm1"), bytes)
     sha = Digest::SHA256.hexdigest(bytes)
-    payload = JSON.pretty_generate(
-      "spec" => "kotoshu.resources/v1", "registry_version" => 2,
-      "release_tag" => "v1.7.0",
-      "resources" => {
-        "kotoshu://models/en/typo-matrix" => {
-          "type" => "model", "language" => "en",
-          "tier" => { "name" => "typo-matrix", "dims" => 256,
-                      "vocab_size" => 10, "quantization" => "int8-per-row" },
-          "version" => "1.7.0",
-          "urls" => { "primary" => primary,
-                      "mirror" => mirror },
-          "vocab_url" => nil, "sha256" => sha, "size_bytes" => bytes.bytesize,
-          "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
-          "eval_ref" => nil,
-          "paired_vocab_sha256" => paired_tier_sha
+    payload = Yeptris::JSON.dump(
+      {
+        "spec" => "kotoshu.resources/v1", "registry_version" => 2,
+        "release_tag" => "v1.7.0",
+        "resources" => {
+          "kotoshu://models/en/typo-matrix" => {
+            "type" => "model", "language" => "en",
+            "tier" => { "name" => "typo-matrix", "dims" => 256,
+                        "vocab_size" => 10, "quantization" => "int8-per-row" },
+            "version" => "1.7.0",
+            "urls" => { "primary" => primary,
+                        "mirror" => mirror },
+            "vocab_url" => nil, "sha256" => sha, "size_bytes" => bytes.bytesize,
+            "license" => "CC-BY-SA-3.0", "min_engine_version" => "1.1",
+            "eval_ref" => nil,
+            "paired_vocab_sha256" => paired_tier_sha
+          }
         }
-      }
+      },
+      pretty: true
     )
     rdir = File.join(temp_dir, "registry")
     FileUtils.mkdir_p(rdir)
     File.binwrite(File.join(rdir, "registry.json"), payload)
-    File.write(File.join(rdir, "metadata.json"), JSON.pretty_generate(
-                                                   "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
-                                                   "cached_at" => Time.now.utc.iso8601
+    File.write(File.join(rdir, "metadata.json"), Yeptris::JSON.dump(
+                                                   {
+                                                     "url" => "fixture", "sha256" => Digest::SHA256.hexdigest(payload),
+                                                     "cached_at" => Time.now.utc.iso8601
+                                                   },
+                                                   pretty: true
                                                  ))
     unless paired_tier_sha.nil?
-      File.write(File.join(dir, "metadata.json"), JSON.pretty_generate(
-                                                    "file" => "typo.matrix.en.ktm1", "checksum" => sha,
-                                                    "registry_id" => "kotoshu://models/en/typo-matrix",
-                                                    "paired_tier_sha256" => paired_tier_sha,
-                                                    "cached_at" => Time.now.utc.iso8601
+      File.write(File.join(dir, "metadata.json"), Yeptris::JSON.dump(
+                                                    {
+                                                      "file" => "typo.matrix.en.ktm1", "checksum" => sha,
+                                                      "registry_id" => "kotoshu://models/en/typo-matrix",
+                                                      "paired_tier_sha256" => paired_tier_sha,
+                                                      "cached_at" => Time.now.utc.iso8601
+                                                    },
+                                                    pretty: true
                                                   ))
     end
     sha

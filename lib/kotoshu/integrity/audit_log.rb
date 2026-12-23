@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require "yeptris"
 require "time"
 require "fileutils"
 
@@ -75,7 +75,7 @@ module Kotoshu
         with_exclusive_lock do
           rotate_if_needed!
           File.open(@path, "a", encoding: "UTF-8") do |f|
-            f.write("#{entry.to_json}\n")
+            f.write("#{Yeptris::JSON.dump(entry)}\n")
             f.fsync
           end
         end
@@ -125,7 +125,7 @@ module Kotoshu
         File.readlines(path, encoding: "UTF-8")
           .map(&:strip)
           .reject(&:empty?)
-          .reverse_each { |line| yield JSON.parse(line) }
+          .reverse_each { |line| yield Yeptris::JSON.load(line) }
       end
 
       def clear_rotations

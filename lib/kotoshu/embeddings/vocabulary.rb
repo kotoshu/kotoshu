@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'json'
+require "yeptris"
 
 # Vocabulary - Word to index mapping
 #
@@ -138,14 +138,14 @@ module Kotoshu
       # @return [Vocabulary] New vocabulary instance
       #
       # @raise [ArgumentError] If file doesn't exist
-      # @raise [Json::ParserError] If file is not valid JSON
+      # @raise [Yeptris::JSON::ParseError] If file is not valid JSON
       #
       def self.from_file(path, language_code: nil)
         raise ArgumentError, "File not found: #{path}" unless File.exist?(path)
 
         language_code ||= detect_language_from_path(path)
 
-        data = JSON.parse(File.read(path))
+        data = Yeptris::JSON.load(File.read(path))
 
         case data
         when Hash
@@ -213,7 +213,7 @@ module Kotoshu
           raise ArgumentError, "Unknown format: #{format}"
         end
 
-        File.write(path, JSON.pretty_generate(data))
+        File.write(path, Yeptris::JSON.dump(data, pretty: true))
       end
 
       # Check if vocabulary is empty

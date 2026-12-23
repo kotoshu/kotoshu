@@ -266,8 +266,8 @@ module Kotoshu
         corrections = @navigation.export_corrections
 
         # Write to file
-        require 'json'
-        File.write(filepath, JSON.pretty_generate(corrections))
+        require "yeptris"
+        File.write(filepath, Yeptris::JSON.dump(corrections, pretty: true))
 
         puts @formatter.export_summary(@navigation, filepath)
         puts @formatter.prompt("Press Enter to continue...")
