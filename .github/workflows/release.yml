@@ -165,14 +165,23 @@ jobs:
           ruby-version: '3.4'
       # Ruby 4.1 platform gems are withheld (kotoshu#405): the
       # docker-rake-compiler-dock-1.13 image (built 2026-12-07) carries
-      # 4.1.0-preview1, ABI 5, while 4.1.0 final declares ABI 8. A release
-      # Ruby performs no ABI gate on extension loads, so a preview1-built
-      # 4.1 binary would load silently on 4.1.0 final against a superseded
-      # ABI (lutaml/lutaml#1937, parsanol/parsanol#701). rake-compiler
-      # derives the platform gems' required_ruby_version from this set, so
-      # the cap stays below 4.1 and a Ruby 4.1 install builds the extension
-      # from source through rb-sys 0.9.130's stable-API fallback. Restore
-      # `4.1.0:` once an rbsys/* image carries Ruby 4.1.0 final.
+      # 4.1.0-preview1, ABI 5, while 4.1.0 final declares ABI 8 (the same
+      # ABI as preview2). A release Ruby performs no ABI gate on extension
+      # loads, so a preview1-built 4.1 binary loads on 4.1.0 final and can
+      # abort on a missing symbol (the fleet check on metanorma/ci#608;
+      # lutaml/lutaml#1937 and parsanol/parsanol#701 withdrew the same leg).
+      # rake-compiler derives the platform gems' required_ruby_version from
+      # this set, so the cap stays below 4.1 and a Ruby 4.1 install builds
+      # the extension from source through rb-sys 0.9.130's stable-API
+      # fallback (the smoke-ruby-41-source leg below proves it).
+      #
+      # Upstream: rake-compiler/rake-compiler-dock#222 tracks Ruby 4.1.0
+      # final in the dock (PR #226 updates the image to the 4.1.0 final
+      # tarball; v1.13.0 is unreleased, 1.13.0.rc2 is the newest gem).
+      # When v1.13.0 ships: point `tag:` at the stable image, restore
+      # `4.1.0:` in RUBY_CC_VERSION, and add a smoke leg that loads the 4.1
+      # binary on a Ruby 4.1.0 host.
+      #
       # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
       # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
       # which rb-sys-dock reads directly when --ruby-versions is omitted, and
