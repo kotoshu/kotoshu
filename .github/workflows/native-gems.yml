@@ -63,19 +63,24 @@ jobs:
         with:
           ruby-version: "3.4"
 
-      # Ruby 4.1 platform gems: rb_sys 0.9.130 pins rake-compiler-dock 1.12.0,
-      # whose cross-rubies map and image have no Ruby 4.1. The rc2 dock image
-      # is published in the rbsys/* repositories as
-      # `docker-rake-compiler-dock-1.13` and carries 4.1.0 and the full
-      # 3.1-4.0 line (4.0.7, 3.4.11, 3.3.12, 3.2.11, 3.1.7). Pass that set via
-      # RUBY_CC_VERSION, which rb-sys-dock reads directly when
-      # --ruby-versions is omitted (the --ruby-versions resolver would read
-      # the pinned 1.12.0 map and reject 4.1), and select the image with tag.
-      # Drop this when a stable rb_sys ships a 4.1-capable dock.
+      # Ruby 4.1 platform gems are withheld (kotoshu#405): the
+      # docker-rake-compiler-dock-1.13 image (built 2026-12-07) carries
+      # 4.1.0-preview1, ABI 5, while 4.1.0 final declares ABI 8. A release
+      # Ruby performs no ABI gate on extension loads, so a preview1-built
+      # 4.1 binary would load silently on 4.1.0 final against a superseded
+      # ABI (lutaml/lutaml#1937, parsanol/parsanol#701). rake-compiler
+      # derives the platform gems' required_ruby_version from this set, so
+      # the cap stays below 4.1 and a Ruby 4.1 install builds the extension
+      # from source through rb-sys 0.9.130's stable-API fallback. Restore
+      # `4.1.0:` once an rbsys/* image carries Ruby 4.1.0 final.
+      # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
+      # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
+      # which rb-sys-dock reads directly when --ruby-versions is omitted, and
+      # select the 1.13 image with tag for its newer toolchain.
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
         env:
-          RUBY_CC_VERSION: "4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7"
+          RUBY_CC_VERSION: "4.0.7:3.4.11:3.3.12:3.2.11:3.1.7"
         with:
           platform: ${{ matrix.ruby-platform }}
           tag: "docker-rake-compiler-dock-1.13"
@@ -228,3 +233,24 @@ jobs:
         run: |
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb
+
+  # Ruby 4.1 has no precompiled slice (kotoshu#405): a 4.1 install builds
+  # the extension from source. This leg installs the SOURCE gem on Ruby 4.1
+  # with a Rust toolchain and proves the engine loads — the published-form
+  # path every Ruby 4.1 user takes until an rbsys image carries 4.1.0 final.
+  smoke-ruby-41-source:
+    name: Smoke test source gem on Ruby 4.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and install the source gem
+        run: |
+          gem build kotoshu.gemspec
+          gem install ./kotoshu-*.gem --no-document
+      - name: The native engine loads on Ruby 4.1
+        run: ruby .github/scripts/test_installed_gem.rb
