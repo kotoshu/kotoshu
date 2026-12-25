@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Yeptris::JSON.load` for parsing, `Yeptris::JSON.dump` for compact
   and `pretty: true` output, `Yeptris::JSON::ParseError` for parse
   failures.
+- The platform gems no longer carry a Ruby 4.1 slice (#405): the 1.0.14
+  slice was built against 4.1.0-preview1 (ABI 5) while 4.1.0 final
+  declares ABI 8, and a release Ruby loads it with no ABI gate. The
+  platform gems cap below 4.1 and a Ruby 4.1 install builds the
+  extension from source through the rb-sys stable-API fallback; the
+  slice returns once an rbsys image carries Ruby 4.1.0 final.
 
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,
