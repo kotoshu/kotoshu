@@ -248,8 +248,8 @@ jobs:
   # with a Rust toolchain and proves the engine loads — the published-form
   # path every Ruby 4.1 user takes until rake-compiler-dock ships Ruby 4.1.0
   # final in a stable image (rake-compiler/rake-compiler-dock#222).
-  # ruby/setup-ruby resolves `4.1` to the newest ruby-builder build, which
-  # is 4.1.0-preview2 until ruby-builder ships 4.1.0 (metanorma/ci#608).
+  # ruby/setup-ruby v1.350.1 ships Ruby 4.1.0 final, so `ruby-version: 4.1`
+  # resolves to the final release (keep the action at @v1).
   smoke-ruby-41-source:
     name: Smoke test source gem on Ruby 4.1
     runs-on: ubuntu-24.04
