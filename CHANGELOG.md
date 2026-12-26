@@ -21,6 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   memorization gate for the Urdu POS tagger package (output-alphabet,
   membership-inference, extraction-surface and WordNet-leakage tests;
   aggregate metrics only).
+- `Kotoshu::LutamlCompat`: on Ruby 4.1 with a prebuilt lutaml release
+  before 0.12.48, kotoshu keeps lutaml on its pure-Ruby KV lane
+  (`Lutaml::Model::Config.native_kv_lane = :ruby`). Those lutaml gems
+  carry a Ruby 4.1 slice built against 4.1.0-preview1 (ABI 5), which the
+  4.1.0 final runtime loads with no ABI gate and then segfaults in
+  `register_plan`; the Ruby lane returns before the extension is probed,
+  so the slice never loads. A source-built lutaml and lutaml >= 0.12.48
+  keep the `:auto` default, and a lane the host chose explicitly is left
+  alone (#405). The rake matrix now runs its Ruby 4.1 legs as required.
 
 ### Changed
 - `Kotoshu::Native::LidModel#detect` returns the typed

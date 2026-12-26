@@ -22,5 +22,12 @@ jobs:
       # cascade only ever reds the run. Turn it off until a consumer
       # or a pat_token exists.
       cascade: false
+      # Ruby 4.1 legs are required for this gem: the lane guard in
+      # Kotoshu::LutamlCompat keeps the preview1-built lutaml 4.1 slice
+      # from loading on the 4.1.0 final runtime, so the 4.1 ubuntu and
+      # macOS legs run the final release green (kotoshu#405). A 4.1
+      # regression fails the matrix instead of hiding behind the shared
+      # experimental flag (metanorma/ci#608).
+      required-rubies: '["4.1"]'
     secrets:
       pat_token: ${{ secrets.LUTAML_CI_PAT_TOKEN }}
