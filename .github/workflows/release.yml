@@ -15,6 +15,11 @@ permissions:
   contents: write
   id-token: write
 
+# Platforms whose Ruby 4.1 slice is compiled natively (ruby-builder ships
+# 4.1.0 final for these hosts) and merged into the cross-built gem.
+env:
+  RUBY_41_SLICE_PLATFORMS: '["x86_64-linux", "aarch64-linux", "arm64-darwin", "x86_64-darwin"]'
+
 on:
   workflow_dispatch:
     inputs:
@@ -142,9 +147,54 @@ jobs:
           stable-ruby-versions: |
             only: [3.1, 3.2, 3.3, 3.4, 4.0]
 
+  # Ruby 4.1 slice (kotoshu#405): the cross build cannot produce it yet
+  # (see the native job). ruby-builder ships 4.1.0 final for these four
+  # hosts, so the slice is compiled natively against the final Ruby and
+  # merged into the cross-built platform gem before it is pushed.
+  slice-41:
+    name: Build Ruby 4.1 slice (${{ matrix.ruby-platform }})
+    needs: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby-platform: x86_64-linux
+            runner: ubuntu-22.04
+          - ruby-platform: aarch64-linux
+            runner: ubuntu-22.04-arm
+          - ruby-platform: arm64-darwin
+            runner: macos-15
+          - ruby-platform: x86_64-darwin
+            runner: macos-15-intel
+    env:
+      # Match the floor of the dock darwin images (the MacOSX11.1 SDK) so the
+      # slice loads on older macOS releases; the Linux hosts match the
+      # dock image base (ubuntu:22.04, glibc 2.35).
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.skip_bump == 'true' && github.ref_name || format('v{0}', needs.release.outputs.version) }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the build toolchain
+        run: bundle install --jobs 4
+      # rb_sys defaults the cargo profile to release for rake compile.
+      - name: Compile the Ruby 4.1 extension
+        run: bundle exec rake compile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-41-${{ matrix.ruby-platform }}
+          path: lib/kotoshu/kotoshu_native.*
+          if-no-files-found: error
+
   native:
     name: Build native gem (${{ matrix.ruby-platform }})
-    needs: [release, ci-data]
+    needs: [release, ci-data, slice-41]
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     strategy:
@@ -163,7 +213,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
-      # Ruby 4.1 platform gems are withheld (kotoshu#405): the
+      # Ruby 4.1 is withheld from the cross build (kotoshu#405): the
       # docker-rake-compiler-dock-1.13 image (built 2026-12-07) carries
       # 4.1.0-preview1, ABI 5, while 4.1.0 final declares ABI 8 (the same
       # ABI as preview2). A release Ruby performs no ABI gate on extension
@@ -171,16 +221,15 @@ jobs:
       # abort on a missing symbol (the fleet check on metanorma/ci#608;
       # lutaml/lutaml#1937 and parsanol/parsanol#701 withdrew the same leg).
       # rake-compiler derives the platform gems' required_ruby_version from
-      # this set, so the cap stays below 4.1 and a Ruby 4.1 install builds
-      # the extension from source through rb-sys 0.9.130's stable-API
-      # fallback (the smoke-ruby-41-source leg below proves it).
+      # this set, so the cap stays below 4.1 here; the slice-41 job then
+      # merges a natively compiled 4.1 slice into the four platform gems
+      # that have a Ruby 4.1 host, which lifts their cap to < 4.2.dev.
       #
-      # Upstream: rake-compiler/rake-compiler-dock#222 tracks Ruby 4.1.0
-      # final in the dock (PR #226 updates the image to the 4.1.0 final
-      # tarball; v1.13.0 is unreleased, 1.13.0.rc2 is the newest gem).
-      # When v1.13.0 ships: point `tag:` at the stable image, restore
-      # `4.1.0:` in RUBY_CC_VERSION, and add a smoke leg that loads the 4.1
-      # binary on a Ruby 4.1.0 host.
+      # Upstream: rake-compiler-dock 1.13.0 ships Ruby 4.1.0 final images
+      # (ghcr.io/rake-compiler/rake-compiler-dock-image:1.13.0-mri-*) but
+      # no Rust toolchain; the rbsys images with the Rust layer still
+      # carry preview1 (oxidize-rb/rb-sys#816). When they carry 4.1.0
+      # final: restore `4.1.0:` in RUBY_CC_VERSION and drop slice-41.
       #
       # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
       # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
@@ -193,16 +242,33 @@ jobs:
         with:
           platform: ${{ matrix.ruby-platform }}
           tag: "docker-rake-compiler-dock-1.13"
+
+      - name: Download the Ruby 4.1 slice
+        if: contains(fromJSON(env.RUBY_41_SLICE_PLATFORMS), matrix.ruby-platform)
+        uses: actions/download-artifact@v4
+        with:
+          name: slice-41-${{ matrix.ruby-platform }}
+          path: slice-41
+
+      - name: Merge the Ruby 4.1 slice into the platform gem
+        id: merge
+        if: contains(fromJSON(env.RUBY_41_SLICE_PLATFORMS), matrix.ruby-platform)
+        shell: bash
+        run: |
+          slice=$(find slice-41 -name "kotoshu_native.*" | head -n 1)
+          merged=$(ruby scripts/merge_ruby_slice.rb "${{ steps.cross-gem.outputs.gem-path }}" "$slice" 4.1 pkg/merged | tail -n 1)
+          echo "gem-path=$merged" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v4
         with:
           name: cross-gem-${{ matrix.ruby-platform }}
-          path: ${{ steps.cross-gem.outputs.gem-path }}
+          path: ${{ steps.merge.outputs.gem-path || steps.cross-gem.outputs.gem-path }}
           if-no-files-found: error
       - name: Configure RubyGems credentials (trusted publishing via OIDC)
         uses: rubygems/configure-rubygems-credentials@v1.0.0
       - name: Push the platform gem
         shell: bash
-        run: gem push "${{ steps.cross-gem.outputs.gem-path }}"
+        run: gem push "${{ steps.merge.outputs.gem-path || steps.cross-gem.outputs.gem-path }}"
 
   # Ruby >= 3.1 never shipped a legacy-MinGW build (the newest
   # x64-mingw32 Ruby is 3.0): a native x64-mingw32 gem is unbuildable.
@@ -354,12 +420,107 @@ jobs:
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb
 
+  # Ruby 4.1 on the four hosts with a merged slice: install the platform
+  # gem toolchain-free on Ruby 4.1 and prove the 4.1 slice is the one that
+  # loaded (lib/kotoshu/4.1/kotoshu_native.<dlext>).
+  smoke-41-linux:
+    name: Smoke test Linux x86_64 on Ruby 4.1
+    needs: native
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x86_64-linux
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
+  smoke-41-linux-arm:
+    name: Smoke test Linux ARM64 on Ruby 4.1
+    needs: native
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-aarch64-linux
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
+  smoke-41-macos-arm:
+    name: Smoke test macOS ARM64 on Ruby 4.1
+    needs: native
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-arm64-darwin
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
+  smoke-41-macos-intel:
+    name: Smoke test macOS x86_64 on Ruby 4.1
+    needs: native
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x86_64-darwin
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
   # Plan 134: the release asserts its own completeness. A silently
   # failed platform-gem push would otherwise ship a partial release
   # green. This job queries the RubyGems API for the exact version x
   # platform coverage and fails on anything missing.
   verify:
-    needs: [release, native, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm]
+    needs: [release, native, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm, smoke-41-linux, smoke-41-linux-arm, smoke-41-macos-arm, smoke-41-macos-intel]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -390,6 +551,25 @@ jobs:
             esac
           done
           echo "guard: all twelve artifacts live for ${VERSION}"
+
+          # Ruby 4.1 coverage guard (kotoshu#405): the four platform gems
+          # with a merged 4.1 slice must admit Ruby 4.1 on RubyGems. The
+          # other platform gems cap below 4.1 until the rbsys images carry
+          # 4.1.0 final (no Ruby 4.1 host exists for them either).
+          curl -sf "https://rubygems.org/api/v1/versions/kotoshu.json" \
+            | python3 -c "
+              import json, sys
+              SLICED = {'x86_64-linux', 'aarch64-linux', 'arm64-darwin', 'x86_64-darwin'}
+              seen = {}
+              for v in json.load(sys.stdin):
+                  if v['number'] == '${VERSION}':
+                      seen[v['platform']] = v['ruby_version']
+              bad = {p: seen.get(p) for p in SLICED if '< 4.2.dev' not in (seen.get(p) or '')}
+              if bad:
+                  sys.exit('Ruby 4.1 not admitted on the sliced platform gems: %r' % bad)
+              for p in sorted(SLICED):
+                  print('guard: %s admits Ruby 4.1 (%s)' % (p, seen[p]))
+            "
 
           # Surface guard (plan 138's lesson, learned the hard way on
           # 1.0.4): the platform gems compile the ext from the COMMITTED
