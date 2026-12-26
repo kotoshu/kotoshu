@@ -39,6 +39,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only x86_64-linux and x86_64-linux-musl; 1.0.17 restored the full
   12-artifact set with a 0.12.47 dock pin, and the placeholder keeps the
   dock buildable under the 0.12.48 floor.
+- Precompiled Ruby 4.1 slice for x86_64-linux, aarch64-linux, arm64-darwin
+  and x86_64-darwin (#405): rake-compiler-dock 1.13.0 ships Ruby 4.1.0
+  final images without a Rust toolchain, and the rbsys images that add the
+  Rust layer still carry 4.1.0-preview1 (ABI 5). The slice is therefore
+  compiled natively on the final Ruby (ubuntu-22.04, ubuntu-22.04-arm,
+  macos-15, macos-15-intel; the darwin builds pin the 11.0 deployment
+  target, the Linux hosts match the dock image base) and merged into the
+  cross-built platform gem as `lib/kotoshu/4.1/kotoshu_native.<dlext>` by
+  `scripts/merge_ruby_slice.rb`. Those four platform gems declare Ruby
+  >= 3.1 and < 4.2.dev, and the Ruby 4.1 smoke legs prove the 4.1 slice is
+  the one that loads. musl, arm-linux and both mingw-ucrt gems keep the
+  cap below 4.1 until the rbsys images carry 4.1.0 final; a Ruby 4.1
+  install there builds the extension from source. The release verify job
+  asserts the RubyGems ruby_version bounds of the sliced gems.
 
 ### Changed
 - The `lutaml` runtime dependency is floored at `~> 0.12.48`: earlier
@@ -57,12 +71,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Yeptris::JSON.load` for parsing, `Yeptris::JSON.dump` for compact
   and `pretty: true` output, `Yeptris::JSON::ParseError` for parse
   failures.
-- The platform gems no longer carry a Ruby 4.1 slice (#405): the 1.0.14
-  slice was built against 4.1.0-preview1 (ABI 5) while 4.1.0 final
-  declares ABI 8, and a release Ruby loads it with no ABI gate. The
-  platform gems cap below 4.1 and a Ruby 4.1 install builds the
-  extension from source through the rb-sys stable-API fallback; the
-  slice returns once an rbsys image carries Ruby 4.1.0 final.
+- The cross-built platform gems no longer carry the preview1-built Ruby
+  4.1 slice (#405): the 1.0.14 slice was built against 4.1.0-preview1
+  (ABI 5) while 4.1.0 final declares ABI 8, and a release Ruby loads it
+  with no ABI gate. x86_64-linux, aarch64-linux, arm64-darwin and
+  x86_64-darwin instead ship a natively compiled 4.1 slice; the other
+  platform gems cap below 4.1 and a Ruby 4.1 install there builds the
+  extension from source through the rb-sys stable-API fallback.
 
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,
