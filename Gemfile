@@ -11,7 +11,7 @@ gem "rake", "~> 13.0"
 gem "thor", "~> 1.0"
 
 # The precompiled-gem cross build (rb-sys-dock) runs `bundle install`
-# inside the dock as the dock host Ruby 4.1.0-preview1, for the target
+# inside the dock as the dock host Ruby 4.1.0, for the target
 # platform. lutaml 0.12.48 caps its platform gems below 4.1, so there the
 # resolver falls back to the lutaml SOURCE gem and compiles it under the
 # cross target — rb-sys refuses ("Ruby was built for target_os=linux, but
