@@ -256,7 +256,7 @@ jobs:
         shell: bash
         run: |
           slice=$(find slice-41 -name "kotoshu_native.*" | head -n 1)
-          merged=$(ruby scripts/merge_ruby_slice.rb "${{ steps.cross-gem.outputs.gem-path }}" "$slice" 4.1 pkg/merged)
+          merged=$(ruby scripts/merge_ruby_slice.rb "${{ steps.cross-gem.outputs.gem-path }}" "$slice" 4.1 pkg/merged | tail -n 1)
           echo "gem-path=$merged" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4

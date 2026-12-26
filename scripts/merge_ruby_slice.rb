@@ -43,7 +43,15 @@ Dir.mktmpdir do |tmp|
   spec.files << relative unless spec.files.include?(relative)
   spec.required_ruby_version = Gem::Requirement.new([">= #{lower}", "< #{major}.#{minor + 1}.dev"])
 
-  built = Dir.chdir(tmp) { Gem::Package.build(spec) }
+  built = Dir.chdir(tmp) do
+    original = $stdout
+    $stdout = $stderr
+    begin
+      Gem::Package.build(spec)
+    ensure
+      $stdout = original
+    end
+  end
   FileUtils.mkdir_p(out_dir)
   out = File.join(out_dir, File.basename(built))
   FileUtils.mv(File.join(tmp, File.basename(built)), out)
