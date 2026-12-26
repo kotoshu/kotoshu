@@ -30,6 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the slice never loads. A source-built lutaml and lutaml >= 0.12.48
   keep the `:auto` default, and a lane the host chose explicitly is left
   alone (#405). The rake matrix now runs its Ruby 4.1 legs as required.
+- The cross-build Gemfile pins lutaml 0.12.47 while `RUBY_CC_VERSION` is
+  set: inside the rb-sys-dock, the host Ruby 4.1.0-preview1 cannot
+  install the lutaml 0.12.48 platform gems (capped below 4.1), so the
+  resolver builds the lutaml source gem under the cross target and rb-sys
+  refuses for every platform but the host's own. The 1.0.16 release
+  therefore built only x86_64-linux and x86_64-linux-musl; the full
+  12-artifact set returns in 1.0.17.
 
 ### Changed
 - `Kotoshu::Native::LidModel#detect` returns the typed
