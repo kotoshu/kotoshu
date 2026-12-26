@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "lutaml/model"
+Kotoshu::LutamlCompat.apply!
 require "set"
 
 module Kotoshu
