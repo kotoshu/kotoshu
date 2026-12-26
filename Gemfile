@@ -17,9 +17,10 @@ gem "thor", "~> 1.0"
 # cross target — rb-sys refuses ("Ruby was built for target_os=linux, but
 # Cargo is ...") for every target but the host's own (the 1.0.16 release,
 # run 51886475386: 8 of 10 platform gems failed). The cross build never
-# loads lutaml, so pin the last release whose platform gems still admit
-# the dock host. RUBY_CC_VERSION is only set inside the dock.
-gem "lutaml", "= 0.12.47" if ENV["RUBY_CC_VERSION"]
+# loads lutaml, so resolve it to the local placeholder of the same
+# version (kotoshu.gemspec floors lutaml at ~> 0.12.48).
+# RUBY_CC_VERSION is only set inside the dock.
+gem "lutaml", path: ".github/dock/lutaml-stub" if ENV["RUBY_CC_VERSION"]
 
 # Optional runtime: enables semantic analysis. Declared here so the
 # test suite and local dev exercise both paths; users install it
