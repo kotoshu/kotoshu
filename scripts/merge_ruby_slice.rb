@@ -4,10 +4,14 @@
 # Merge a natively compiled Ruby slice into a cross-built platform gem
 # (kotoshu#405). The rb-sys-dock cross build packs one slice per Ruby in
 # RUBY_CC_VERSION under lib/kotoshu/<api>/kotoshu_native.<dlext>; the 4.1
-# slice cannot be cross-built yet (the Rust-bearing rbsys images still
-# carry 4.1.0-preview1, and its ABI is not the final one), so it is
-# compiled on a hosted runner with the final Ruby and added here. The
-# gem's required_ruby_version upper bound moves to the merged slice.
+# slice could not be cross-built while the Rust-bearing rbsys images still
+# carried 4.1.0-preview1, so it was compiled on a hosted runner and added
+# here. The gem's required_ruby_version upper bound moves to the merged
+# slice.
+#
+# Retired from the workflows: rake-compiler-dock 1.13.0 (stable) carries
+# the Ruby 4.1.0 final cross rubies, so the cross build produces the 4.1
+# slice directly. Kept for reference / hand-merging older gems.
 #
 # Usage: ruby scripts/merge_ruby_slice.rb <platform.gem> <slice> <api> <out_dir>
 

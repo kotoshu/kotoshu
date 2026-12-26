@@ -14,29 +14,47 @@ on:
       - "ext/kotoshu_native/**"
       - "lib/kotoshu/native.rb"
       - "scripts/build_native_gem.rb"
-      - "scripts/merge_ruby_slice.rb"
       - "build_mingw32_stub.rb"
       - ".github/scripts/test_installed_gem.rb"
-      - "Gemfile"
+      - ".github/actions/**"
       - ".github/dock/**"
       - ".github/workflows/native-gems.yml"
+      - "Gemfile"
       - "kotoshu.gemspec"
   workflow_dispatch:
+    inputs:
+      platforms:
+        description: >-
+          Optional comma-separated subset of ruby-platforms to build
+          (targeted validation dispatch); empty builds the full matrix.
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
+# The cross-build image (kotoshu#405): the published rbsys/* images carry
+# Ruby 4.1.0-preview1 (ABI 5), and rake-compiler-dock 1.13.0 (released
+# 2026-12-26) carries the Ruby 4.1.0 final cross rubies but no Rust
+# toolchain. Each build job builds oxidize-rb/rb-sys's image recipe at the
+# pinned commit on the 1.13.0 base (actions/rb-sys-dock-image) and runs
+# cross-gem inside it. The recipe's own FROM still names rc1: the action
+# rewrites only that line, so the recipe stays at its pinned rev. The
+# recipe installs the floating `stable` toolchain; the toolchain the
+# shipped binaries are built with is pinned instead (1.100.1, what the
+# previous dock image shipped) so a new stable cannot move every platform's
+# binary at once.
 env:
-  # Platforms whose Ruby 4.1 slice is compiled natively (ruby-builder
-  # ships 4.1.0 final for these hosts) and merged into the cross-built
-  # gem by the native job.
-  RUBY_41_SLICE_PLATFORMS: '["x86_64-linux", "aarch64-linux", "arm64-darwin", "x86_64-darwin"]'
+  RB_SYS_DOCK_BASE: "1.13.0"
+  RB_SYS_DOCK_RECIPE_REV: "89f7dd964034567155c3dbf9a296402058659a1e"
+  RB_SYS_DOCK_RUST_TOOLCHAIN: "1.100.1"
 
 jobs:
   ci-data:
     runs-on: ubuntu-22.04
     outputs:
       result: ${{ steps.fetch.outputs.result }}
+      platforms: ${{ steps.platforms.outputs.platforms }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,70 +72,36 @@ jobs:
           supported-ruby-platforms: |
             exclude: [x64-mingw32]
           stable-ruby-versions: |
-            only: [3.1, 3.2, 3.3, 3.4, 4.0]
+            only: [3.1, 3.2, 3.3, 3.4, 4.0, 4.1]
 
-  # Ruby 4.1 slice (kotoshu#405): the cross build cannot produce it yet.
-  # rake-compiler-dock 1.13.0 images carry Ruby 4.1.0 final but no Rust
-  # toolchain, and the rbsys images that add the Rust layer still carry
-  # 4.1.0-preview1 (ABI 5), which the 4.1.0 final runtime loads with no ABI
-  # gate and then aborts on. ruby-builder ships 4.1.0 final for these four
-  # hosts, so the slice is compiled natively against the final Ruby (no ABI
-  # hazard) and merged into the cross-built platform gem by the native
-  # job. musl, arm-linux and both mingw-ucrt platforms have no Ruby 4.1
-  # host (RubyInstaller ships no 4.1 yet), so their gems keep the cap below
-  # 4.1 until the rbsys images carry 4.1.0 final; a Ruby 4.1 install there
-  # builds the extension from source (smoke-ruby-41-source).
-  slice-41:
-    name: Build Ruby 4.1 slice (${{ matrix.ruby-platform }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - ruby-platform: x86_64-linux
-            runner: ubuntu-22.04
-          - ruby-platform: aarch64-linux
-            runner: ubuntu-22.04-arm
-          - ruby-platform: arm64-darwin
-            runner: macos-15
-          - ruby-platform: x86_64-darwin
-            runner: macos-15-intel
-    env:
-      # Match the floor of the dock darwin images (the MacOSX11.1 SDK) so the
-      # slice loads on older macOS releases; the Linux hosts match the
-      # dock image base (ubuntu:22.04, glibc 2.35).
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "4.1"
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Install the build toolchain
-        run: bundle install --jobs 4
-
-      # rb_sys defaults the cargo profile to release for rake compile.
-      - name: Compile the Ruby 4.1 extension
-        run: bundle exec rake compile
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: slice-41-${{ matrix.ruby-platform }}
-          path: lib/kotoshu/kotoshu_native.*
-          if-no-files-found: error
+      # The platform matrix, optionally narrowed by the workflow_dispatch
+      # `platforms` input for a targeted validation run.
+      - id: platforms
+        env:
+          RESULT: ${{ steps.fetch.outputs.result }}
+          SUBSET: ${{ github.event.inputs.platforms }}
+        run: |
+          selected=$(jq -c --arg subset "$SUBSET" '
+            ."supported-ruby-platforms" as $all
+            | ($subset | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))) as $want
+            | if ($want | length) == 0 then $all
+              else
+                if (($want - ($want - $all)) | length) != ($want | length) then
+                  error("unknown platform(s) in platforms input: \(($want - $all) | join(", "))")
+                else $all | map(select(. as $p | $want | index($p)))
+                end
+              end
+          ' <<< "$RESULT")
+          echo "platforms=$selected" >> "$GITHUB_OUTPUT"
 
   native:
     name: Build native gem (${{ matrix.ruby-platform }})
-    needs: [ci-data, slice-41]
+    needs: ci-data
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        ruby-platform: ${{ fromJSON(needs.ci-data.outputs.result).supported-ruby-platforms }}
+        ruby-platform: ${{ fromJSON(needs.ci-data.outputs.platforms) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -125,56 +109,50 @@ jobs:
         with:
           ruby-version: "3.4"
 
-      # Ruby 4.1 is withheld from the cross build (kotoshu#405): the
-      # docker-rake-compiler-dock-1.13 image (built 2026-12-07) carries
-      # 4.1.0-preview1, ABI 5, while 4.1.0 final declares ABI 8 (the same
-      # ABI as preview2). A release Ruby performs no ABI gate on extension
-      # loads, so a preview1-built 4.1 binary loads on 4.1.0 final and can
-      # abort on a missing symbol (the fleet check on metanorma/ci#608;
-      # lutaml/lutaml#1937 and parsanol/parsanol#701 withdrew the same leg).
-      # rake-compiler derives the platform gems' required_ruby_version from
-      # this set, so the cap stays below 4.1 here; the slice-41 job then
-      # merges a natively compiled 4.1 slice into the four platform gems
-      # that have a Ruby 4.1 host, which lifts their cap to < 4.2.dev.
-      #
-      # Upstream: rake-compiler-dock 1.13.0 ships Ruby 4.1.0 final images
-      # (ghcr.io/rake-compiler/rake-compiler-dock-image:1.13.0-mri-*) but
-      # no Rust toolchain; the rbsys images with the Rust layer still
-      # carry preview1 (oxidize-rb/rb-sys#816). When they carry 4.1.0
-      # final: restore `4.1.0:` in RUBY_CC_VERSION and drop slice-41.
+      # Build the Ruby 4.1-capable dock image for this platform (the
+      # workflow-level RB_SYS_DOCK_* comment) and point rb-sys-dock at it
+      # through RCD_IMAGE.
+      - uses: ./.github/actions/rb-sys-dock-image
+        with:
+          platform: ${{ matrix.ruby-platform }}
+          base: ${{ env.RB_SYS_DOCK_BASE }}
+          recipe-rev: ${{ env.RB_SYS_DOCK_RECIPE_REV }}
+          rust-toolchain: ${{ env.RB_SYS_DOCK_RUST_TOOLCHAIN }}
+
+      # The cross ruby set (kotoshu#405): 4.1.0 on every platform except
+      # mingw-ucrt. Ruby 4.1 makes rb_len_t 64-bit on 64-bit Windows (NEWS
+      # Feature #22400), so the dock builds the mingw cross rubies with
+      # SIZEOF_RB_LEN_T=8; magnus 0.9 passes c_long (32-bit there) for every
+      # length argument and does not compile against that ABI. The Windows
+      # platform gems keep the 3.1-4.0 binaries and a Ruby 4.1 install there
+      # builds the extension from source through rb-sys 0.9.130's stable-API
+      # fallback. Restore 4.1.0 for mingw once magnus carries rb_len_t.
       #
       # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
       # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
-      # which rb-sys-dock reads directly when --ruby-versions is omitted, and
-      # select the 1.13 image with tag for its newer toolchain.
+      # which rb-sys-dock reads directly when --ruby-versions is omitted.
+      - name: Name the cross ruby set for this platform
+        id: rubies
+        env:
+          PLATFORM: ${{ matrix.ruby-platform }}
+        run: |
+          if [[ "$PLATFORM" == *mingw* ]]; then
+            echo "ruby_cc_version=4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
+          else
+            echo "ruby_cc_version=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
         env:
-          RUBY_CC_VERSION: "4.0.7:3.4.11:3.3.12:3.2.11:3.1.7"
+          RUBY_CC_VERSION: ${{ steps.rubies.outputs.ruby_cc_version }}
         with:
           platform: ${{ matrix.ruby-platform }}
-          tag: "docker-rake-compiler-dock-1.13"
-
-      - name: Download the Ruby 4.1 slice
-        if: contains(fromJSON(env.RUBY_41_SLICE_PLATFORMS), matrix.ruby-platform)
-        uses: actions/download-artifact@v4
-        with:
-          name: slice-41-${{ matrix.ruby-platform }}
-          path: slice-41
-
-      - name: Merge the Ruby 4.1 slice into the platform gem
-        id: merge
-        if: contains(fromJSON(env.RUBY_41_SLICE_PLATFORMS), matrix.ruby-platform)
-        shell: bash
-        run: |
-          slice=$(find slice-41 -name "kotoshu_native.*" | head -n 1)
-          merged=$(ruby scripts/merge_ruby_slice.rb "${{ steps.cross-gem.outputs.gem-path }}" "$slice" 4.1 pkg/merged | tail -n 1)
-          echo "gem-path=$merged" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: cross-gem-${{ matrix.ruby-platform }}
-          path: ${{ steps.merge.outputs.gem-path || steps.cross-gem.outputs.gem-path }}
+          path: ${{ steps.cross-gem.outputs.gem-path }}
           if-no-files-found: error
 
   # Ruby >= 3.1 never shipped a legacy-MinGW build (the newest
@@ -183,6 +161,7 @@ jobs:
   # complete for resolvers; it installs the pure-Ruby engine.
   stub-x64-mingw32:
     name: Build stub gem (x64-mingw32)
+    if: github.event.inputs.platforms == '' || contains(github.event.inputs.platforms, 'x64-mingw32')
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -208,7 +187,8 @@ jobs:
   # gate; release.yml runs the same legs before verify).
   smoke-linux:
     name: Smoke test Linux x86_64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x86_64-linux')
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -227,7 +207,8 @@ jobs:
 
   smoke-linux-arm:
     name: Smoke test Linux ARM64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'aarch64-linux')
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
@@ -246,7 +227,8 @@ jobs:
 
   smoke-macos-arm:
     name: Smoke test macOS ARM64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'arm64-darwin')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -265,7 +247,8 @@ jobs:
 
   smoke-macos-intel:
     name: Smoke test macOS x86_64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x86_64-darwin')
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -284,7 +267,8 @@ jobs:
 
   smoke-windows:
     name: Smoke test Windows x64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x64-mingw-ucrt')
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
@@ -303,7 +287,8 @@ jobs:
 
   smoke-windows-arm:
     name: Smoke test Windows ARM64
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'aarch64-mingw-ucrt')
     runs-on: windows-11-arm
     steps:
       - uses: actions/checkout@v4
@@ -320,12 +305,13 @@ jobs:
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb
 
-  # Ruby 4.1 on the four hosts with a merged slice: install the platform
-  # gem toolchain-free on Ruby 4.1 and prove the 4.1 slice is the one that
-  # loaded (lib/kotoshu/4.1/kotoshu_native.<dlext>).
+  # Ruby 4.1 on the four hosts with a precompiled 4.1 binary: install the
+  # platform gem toolchain-free on Ruby 4.1 and prove the 4.1 slice is the
+  # one that loaded (lib/kotoshu/4.1/kotoshu_native.<dlext>).
   smoke-41-linux:
     name: Smoke test Linux x86_64 on Ruby 4.1
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x86_64-linux')
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -334,7 +320,7 @@ jobs:
           ruby-version: "4.1"
       # lutaml has no Ruby 4.1 platform gem yet, so the install builds
       # lutaml from source; kotoshu itself installs the precompiled
-      # slice (--slice 4.1 proves it).
+      # 4.1 binary (--slice 4.1 proves it).
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
@@ -348,7 +334,8 @@ jobs:
 
   smoke-41-linux-arm:
     name: Smoke test Linux ARM64 on Ruby 4.1
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'aarch64-linux')
     runs-on: ubuntu-22.04-arm
     steps:
       - uses: actions/checkout@v4
@@ -357,7 +344,7 @@ jobs:
           ruby-version: "4.1"
       # lutaml has no Ruby 4.1 platform gem yet, so the install builds
       # lutaml from source; kotoshu itself installs the precompiled
-      # slice (--slice 4.1 proves it).
+      # 4.1 binary (--slice 4.1 proves it).
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
@@ -371,7 +358,8 @@ jobs:
 
   smoke-41-macos-arm:
     name: Smoke test macOS ARM64 on Ruby 4.1
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'arm64-darwin')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -380,7 +368,7 @@ jobs:
           ruby-version: "4.1"
       # lutaml has no Ruby 4.1 platform gem yet, so the install builds
       # lutaml from source; kotoshu itself installs the precompiled
-      # slice (--slice 4.1 proves it).
+      # 4.1 binary (--slice 4.1 proves it).
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
@@ -394,7 +382,8 @@ jobs:
 
   smoke-41-macos-intel:
     name: Smoke test macOS x86_64 on Ruby 4.1
-    needs: native
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x86_64-darwin')
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -403,7 +392,7 @@ jobs:
           ruby-version: "4.1"
       # lutaml has no Ruby 4.1 platform gem yet, so the install builds
       # lutaml from source; kotoshu itself installs the precompiled
-      # slice (--slice 4.1 proves it).
+      # 4.1 binary (--slice 4.1 proves it).
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
@@ -415,15 +404,15 @@ jobs:
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb --slice 4.1
 
-  # Platforms without a Ruby 4.1 host (musl, arm-linux, both mingw-ucrt)
-  # keep no precompiled 4.1 slice: a Ruby 4.1 install there builds the
-  # extension from source. This leg installs the SOURCE gem on Ruby 4.1
-  # with a Rust toolchain and proves the engine loads — the path those
-  # installs take until the rbsys images carry Ruby 4.1.0 final.
+  # Source install on Ruby 4.1: the fallback path a Ruby 4.1 install takes
+  # where no precompiled 4.1 binary exists (both mingw-ucrt gems cap below
+  # 4.1; RubyInstaller has no 4.1 build yet). This leg installs the SOURCE
+  # gem on Ruby 4.1 with a Rust toolchain and proves the engine loads.
   # ruby/setup-ruby v1.350.1 ships Ruby 4.1.0 final, so `ruby-version: 4.1`
   # resolves to the final release (keep the action at @v1).
   smoke-ruby-41-source:
     name: Smoke test source gem on Ruby 4.1
+    if: github.event.inputs.platforms == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
