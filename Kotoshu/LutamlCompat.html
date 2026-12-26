@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>
+  Module: Kotoshu::LutamlCompat
+  
+    &mdash; Kotoshu API Reference
+  
+</title>
+
+  <link rel="stylesheet" href="../css/style.css" type="text/css">
+
+  <link rel="stylesheet" href="../css/common.css" type="text/css">
+
+<script type="text/javascript">
+  pathId = "Kotoshu::LutamlCompat";
+  relpath = '../';
+</script>
+
+
+  <script type="text/javascript" charset="utf-8" src="../js/jquery.js"></script>
+
+  <script type="text/javascript" charset="utf-8" src="../js/app.js"></script>
+
+
+  </head>
+  <body>
+    <div id="main_progress" aria-hidden="true"></div>
+
+    <div class="nav_wrap">
+      <iframe id="nav" src="../class_list.html?1"></iframe>
+      <div id="resizer"></div>
+    </div>
+
+    <div id="main" tabindex="-1">
+      <div id="header">
+        <div id="menu">
+  
+    <a href="../_index.html">Index (L)</a> &raquo;
+    <span class='title'><span class='object_link'><a href="../Kotoshu.html" title="Kotoshu (module)">Kotoshu</a></span></span>
+     &raquo; 
+    <span class="title">LutamlCompat</span>
+  
+</div>
+
+        <div id="search">
+  
+    <a class="full_list_link" id="class_list_link"
+        href="../class_list.html">
+
+        <svg width="24" height="24">
+          <rect x="0" y="4" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="12" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="20" width="24" height="4" rx="1" ry="1"></rect>
+        </svg>
+    </a>
+  
+</div>
+        <div class="clear"></div>
+      </div>
+
+      <div id="content"><h1>Module: Kotoshu::LutamlCompat
+  
+  
+  
+</h1>
+<div class="box_info">
+  
+
+  
+  
+  
+  
+  
+
+  
+
+  
+  <dl>
+    <dt>Defined in:</dt>
+    <dd>lib/kotoshu/lutaml_compat.rb
+</dd>
+  </dl>
+  
+</div>
+
+<h2>Overview</h2><div class="docstring">
+  <div class="discussion">
+    <p>Keeps lutaml off its native KV lane on the one combination that
+crashes: a Ruby 4.1 runtime with a prebuilt lutaml gem released before
+0.12.48. Those platform gems carry a Ruby 4.1 slice built against
+4.1.0-preview1 (ABI 5); Ruby 4.1.0 final declares ABI 8, and a release
+Ruby performs no ABI gate, so the slice loads and segfaults in
+register_plan (kotoshu#405, lutaml/lutaml#1937). The :ruby lane
+returns before the extension is probed, so the slice is never loaded.
+A source-built lutaml (platform &quot;ruby&quot;) is compiled against the
+running Ruby and keeps lutaml's :auto default.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div>
+  
+    <h2>
+      Constant Summary
+      <small><a href="#" class="constants_summary_toggle">collapse</a></small>
+    </h2>
+
+    <dl class="constants">
+      
+        <dt id="FIXED_LUTAML_VERSION-constant" class="">FIXED_LUTAML_VERSION =
+          <div class="docstring">
+  <div class="discussion">
+    <p>The first lutaml release that withholds the preview1-built 4.1 slice
+(its platform gems cap below 4.1, so Ruby 4.1 builds from source).</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div>
+        </dt>
+        <dd><pre class="code"><span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>0.12.48</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span></pre></dd>
+      
+        <dt id="BROKEN_RUBY_VERSION-constant" class="">BROKEN_RUBY_VERSION =
+          <div class="docstring">
+  <div class="discussion">
+    <p>The Ruby line whose final release moved the ABI past preview1.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div>
+        </dt>
+        <dd><pre class="code"><span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>4.1</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span></pre></dd>
+      
+    </dl>
+  
+
+
+
+
+
+
+
+  
+    <h2>
+      Class Method Summary
+      <small><a href="#" class="summary_toggle">collapse</a></small>
+    </h2>
+
+    <ul class="summary">
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#apply!-class_method" title="apply! (class method)">.<strong>apply!</strong>  &#x21d2; Symbol<sup>?</sup> </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Forces the pure-Ruby KV lane when the running process carries the broken slice.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#broken_slice%3F-class_method" title="broken_slice? (class method)">.<strong>broken_slice?</strong>(ruby_version:, lutaml_version:, lutaml_platform:)  &#x21d2; Boolean </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Whether the combination carries the preview1-built Ruby 4.1 slice.</p></div></span>
+  
+</li>
+
+      
+    </ul>
+    
+  
+
+
+
+  <div id="class_method_details" class="method_details_list">
+    <h2>Class Method Details</h2>
+
+    
+      <div class="method_details first">
+  <h3 class="signature first" id="apply!-class_method">
+  
+    .<strong>apply!</strong>  &#x21d2; <tt>Symbol</tt><sup>?</sup> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Forces the pure-Ruby KV lane when the running process carries the
+broken slice. An explicit lane the host chose (:native) is left
+alone; the :auto default becomes :ruby. Main Ractor only —
+lutaml's Config is global state, and a worker never takes the
+native lane anyway.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>Symbol</tt>, <tt>nil</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the lane in effect after the call, nil in a
+non-main Ractor</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/lutaml_compat.rb', line 45</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_apply!'>apply!</span>
+  <span class='kw'>return</span> <span class='kw'>unless</span> <span class='id identifier rubyid_main_ractor?'>main_ractor?</span>
+  <span class='kw'>return</span> <span class='kw'>unless</span> <span class='kw'>defined?</span><span class='lparen'>(</span><span class='const'>Lutaml</span><span class='op'>::</span><span class='const'>Model</span><span class='op'>::</span><span class='const'>Config</span><span class='rparen'>)</span>
+
+  <span class='id identifier rubyid_config'>config</span> <span class='op'>=</span> <span class='const'>Lutaml</span><span class='op'>::</span><span class='const'>Model</span><span class='op'>::</span><span class='const'>Config</span>
+  <span class='id identifier rubyid_spec'>spec</span> <span class='op'>=</span> <span class='const'>Gem</span><span class='period'>.</span><span class='id identifier rubyid_loaded_specs'>loaded_specs</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>lutaml</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span>
+  <span class='kw'>return</span> <span class='id identifier rubyid_config'>config</span><span class='period'>.</span><span class='id identifier rubyid_native_kv_lane'>native_kv_lane</span> <span class='kw'>unless</span> <span class='id identifier rubyid_spec'>spec</span>
+  <span class='kw'>return</span> <span class='id identifier rubyid_config'>config</span><span class='period'>.</span><span class='id identifier rubyid_native_kv_lane'>native_kv_lane</span> <span class='kw'>unless</span> <span class='id identifier rubyid_broken_slice?'>broken_slice?</span><span class='lparen'>(</span>
+    <span class='label'>ruby_version:</span> <span class='const'>RUBY_VERSION</span><span class='comma'>,</span>
+    <span class='label'>lutaml_version:</span> <span class='id identifier rubyid_spec'>spec</span><span class='period'>.</span><span class='id identifier rubyid_version'>version</span><span class='comma'>,</span>
+    <span class='label'>lutaml_platform:</span> <span class='id identifier rubyid_spec'>spec</span><span class='period'>.</span><span class='id identifier rubyid_platform'>platform</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span>
+  <span class='rparen'>)</span>
+
+  <span class='id identifier rubyid_config'>config</span><span class='period'>.</span><span class='id identifier rubyid_native_kv_lane'>native_kv_lane</span> <span class='op'>=</span> <span class='symbol'>:ruby</span> <span class='kw'>if</span> <span class='id identifier rubyid_config'>config</span><span class='period'>.</span><span class='id identifier rubyid_native_kv_lane'>native_kv_lane</span> <span class='op'>==</span> <span class='symbol'>:auto</span>
+  <span class='id identifier rubyid_config'>config</span><span class='period'>.</span><span class='id identifier rubyid_native_kv_lane'>native_kv_lane</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="broken_slice?-class_method">
+  
+    .<strong>broken_slice?</strong>(ruby_version:, lutaml_version:, lutaml_platform:)  &#x21d2; <tt>Boolean</tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Whether the combination carries the preview1-built Ruby 4.1 slice.</p>
+
+  </div>
+</div>
+<div class="tags">
+  <p class="tag_title">Parameters:</p>
+<ul class="param">
+  
+    <li>
+      
+        <span class='name'>ruby_version</span>
+      
+      
+        <span class='type'>(<tt>String</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the running Ruby, e.g. &quot;4.1.0&quot;</p></div>
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>lutaml_version</span>
+      
+      
+        <span class='type'>(<tt>Gem::Version</tt>, <tt>String</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the loaded lutaml gem</p></div>
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>lutaml_platform</span>
+      
+      
+        <span class='type'>(<tt>String</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the loaded gem's platform; &quot;ruby&quot;
+for a source build</p></div>
+      
+    </li>
+  
+</ul>
+
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>Boolean</tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+28
+29
+30
+31
+32
+33
+34
+35</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/lutaml_compat.rb', line 28</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_broken_slice?'>broken_slice?</span><span class='lparen'>(</span><span class='label'>ruby_version:</span><span class='comma'>,</span> <span class='label'>lutaml_version:</span><span class='comma'>,</span> <span class='label'>lutaml_platform:</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_platform'>platform</span> <span class='op'>=</span> <span class='id identifier rubyid_lutaml_platform'>lutaml_platform</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span>
+  <span class='kw'>return</span> <span class='kw'>false</span> <span class='kw'>if</span> <span class='id identifier rubyid_platform'>platform</span><span class='period'>.</span><span class='id identifier rubyid_empty?'>empty?</span> <span class='op'>||</span> <span class='id identifier rubyid_platform'>platform</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>ruby</span><span class='tstring_end'>&quot;</span></span>
+  <span class='kw'>return</span> <span class='kw'>false</span> <span class='kw'>if</span> <span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='id identifier rubyid_ruby_version'>ruby_version</span><span class='rparen'>)</span> <span class='op'>&lt;</span> <span class='const'><span class='object_link'><a href="#BROKEN_RUBY_VERSION-constant" title="Kotoshu::LutamlCompat::BROKEN_RUBY_VERSION (constant)">BROKEN_RUBY_VERSION</a></span></span>
+  <span class='kw'>return</span> <span class='kw'>false</span> <span class='kw'>if</span> <span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='id identifier rubyid_lutaml_version'>lutaml_version</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='rparen'>)</span> <span class='op'>&gt;=</span> <span class='const'><span class='object_link'><a href="#FIXED_LUTAML_VERSION-constant" title="Kotoshu::LutamlCompat::FIXED_LUTAML_VERSION (constant)">FIXED_LUTAML_VERSION</a></span></span>
+
+  <span class='kw'>true</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+  </div>
+
+</div>
+
+      <div id="footer">
+  Generated on Sat Dec 26 12:19:36 2026 by
+  <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
+  0.9.47 (ruby-3.3.14).
+</div>
+
+    </div>
+  </body>
+</html>

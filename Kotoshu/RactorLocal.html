@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>
+  Module: Kotoshu::RactorLocal
+  
+    &mdash; Kotoshu API Reference
+  
+</title>
+
+  <link rel="stylesheet" href="../css/style.css" type="text/css">
+
+  <link rel="stylesheet" href="../css/common.css" type="text/css">
+
+<script type="text/javascript">
+  pathId = "Kotoshu::RactorLocal";
+  relpath = '../';
+</script>
+
+
+  <script type="text/javascript" charset="utf-8" src="../js/jquery.js"></script>
+
+  <script type="text/javascript" charset="utf-8" src="../js/app.js"></script>
+
+
+  </head>
+  <body>
+    <div id="main_progress" aria-hidden="true"></div>
+
+    <div class="nav_wrap">
+      <iframe id="nav" src="../class_list.html?1"></iframe>
+      <div id="resizer"></div>
+    </div>
+
+    <div id="main" tabindex="-1">
+      <div id="header">
+        <div id="menu">
+  
+    <a href="../_index.html">Index (R)</a> &raquo;
+    <span class='title'><span class='object_link'><a href="../Kotoshu.html" title="Kotoshu (module)">Kotoshu</a></span></span>
+     &raquo; 
+    <span class="title">RactorLocal</span>
+  
+</div>
+
+        <div id="search">
+  
+    <a class="full_list_link" id="class_list_link"
+        href="../class_list.html">
+
+        <svg width="24" height="24">
+          <rect x="0" y="4" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="12" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="20" width="24" height="4" rx="1" ry="1"></rect>
+        </svg>
+    </a>
+  
+</div>
+        <div class="clear"></div>
+      </div>
+
+      <div id="content"><h1>Module: Kotoshu::RactorLocal
+  
+  
+  
+</h1>
+<div class="box_info">
+  
+
+  
+  
+  
+  
+  
+
+  
+
+  
+  <dl>
+    <dt>Defined in:</dt>
+    <dd>lib/kotoshu/ractor_local.rb
+</dd>
+  </dl>
+  
+</div>
+
+<h2>Overview</h2><div class="docstring">
+  <div class="discussion">
+    <p>Per-Ractor storage for the lazily-built caches kotoshu keeps on its
+modules.</p>
+<p>Ruby's Ractor isolation forbids a non-main Ractor from reading a
+mutable class or module instance variable (Ractor::IsolationError).
+Those caches — the default Spellchecker, the per-language
+spellcheckers, the Configuration singleton — are per-Ractor state:
+every Ractor builds and owns its own. On CRuby every Ractor
+(including the main one) has its own local storage through
+Ractor.<a href="">current</a>; on engines without Ractor the storage is the
+process-level hash it always was.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div>
+  
+    <h2>
+      Constant Summary
+      <small><a href="#" class="constants_summary_toggle">collapse</a></small>
+    </h2>
+
+    <dl class="constants">
+      
+        <dt id="SPELLCHECKER-constant" class="">SPELLCHECKER =
+          <div class="docstring">
+  <div class="discussion">
+    <p>Keys into the per-Ractor storage. Symbols, so they are shareable
+across Ractors.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div>
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_spellchecker</span></pre></dd>
+      
+        <dt id="SPELLCHECKERS-constant" class="">SPELLCHECKERS =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_spellcheckers</span></pre></dd>
+      
+        <dt id="CONFIGURATION-constant" class="">CONFIGURATION =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_configuration</span></pre></dd>
+      
+        <dt id="DICTIONARY_REGISTRY-constant" class="">DICTIONARY_REGISTRY =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_dictionary_registry</span></pre></dd>
+      
+        <dt id="DICTIONARY_BASE_REGISTRY-constant" class="">DICTIONARY_BASE_REGISTRY =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_dictionary_base_registry</span></pre></dd>
+      
+        <dt id="CONFUSION_SETS-constant" class="">CONFUSION_SETS =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_confusion_sets</span></pre></dd>
+      
+        <dt id="LANGUAGE_REGISTRY-constant" class="">LANGUAGE_REGISTRY =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_language_registry</span></pre></dd>
+      
+        <dt id="LANGUAGE_DETECTORS-constant" class="">LANGUAGE_DETECTORS =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_language_detectors</span></pre></dd>
+      
+        <dt id="LANGUAGES_LOADED-constant" class="">LANGUAGES_LOADED =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_languages_loaded</span></pre></dd>
+      
+        <dt id="LANGUAGES_REPLAYING-constant" class="">LANGUAGES_REPLAYING =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_languages_replaying</span></pre></dd>
+      
+        <dt id="UNICODE_MEMO-constant" class="">UNICODE_MEMO =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_unicode_memo</span></pre></dd>
+      
+        <dt id="LID_NATIVE_MODEL-constant" class="">LID_NATIVE_MODEL =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_lid_native_model</span></pre></dd>
+      
+        <dt id="FROZEN_TIERS-constant" class="">FROZEN_TIERS =
+          
+        </dt>
+        <dd><pre class="code"><span class='symbol'>:kotoshu_frozen_tiers</span></pre></dd>
+      
+    </dl>
+  
+
+
+
+
+
+
+
+  
+    <h2>
+      Class Method Summary
+      <small><a href="#" class="summary_toggle">collapse</a></small>
+    </h2>
+
+    <ul class="summary">
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#shareable-class_method" title="shareable (class method)">.<strong>shareable</strong>(obj)  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Deep-freeze a literal structure so a non-main Ractor may read it.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#storage-class_method" title="storage (class method)">.<strong>storage</strong>  &#x21d2; #[], #[]= </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>The current Ractor's local storage.</p></div></span>
+  
+</li>
+
+      
+    </ul>
+    
+  
+
+
+
+  <div id="class_method_details" class="method_details_list">
+    <h2>Class Method Details</h2>
+
+    
+      <div class="method_details first">
+  <h3 class="signature first" id="shareable-class_method">
+  
+    .<strong>shareable</strong>(obj)  &#x21d2; <tt>Object</tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Deep-freeze a literal structure so a non-main Ractor may read it.
+On CRuby Ractor.make_shareable performs the recursive freeze;
+engines without Ractor have no isolation to satisfy.</p>
+
+  </div>
+</div>
+<div class="tags">
+  <p class="tag_title">Parameters:</p>
+<ul class="param">
+  
+    <li>
+      
+        <span class='name'>obj</span>
+      
+      
+        <span class='type'>(<tt>Object</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>a literal constant (Hash/Array/String graph)</p></div>
+      
+    </li>
+  
+</ul>
+
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>Object</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the same object, deep-frozen</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+50
+51
+52</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/ractor_local.rb', line 50</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_shareable'>shareable</span><span class='lparen'>(</span><span class='id identifier rubyid_obj'>obj</span><span class='rparen'>)</span>
+  <span class='kw'>defined?</span><span class='lparen'>(</span><span class='const'>Ractor</span><span class='rparen'>)</span> <span class='op'>?</span> <span class='const'>Ractor</span><span class='period'>.</span><span class='id identifier rubyid_make_shareable'>make_shareable</span><span class='lparen'>(</span><span class='id identifier rubyid_obj'>obj</span><span class='rparen'>)</span> <span class='op'>:</span> <span class='id identifier rubyid_obj'>obj</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="storage-class_method">
+  
+    .<strong>storage</strong>  &#x21d2; <tt>#[]</tt>, <tt>#[]=</tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>The current Ractor's local storage.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt>#[]</tt>, <tt>#[]=</tt>)</span>
+      
+      
+      
+        &mdash;
+        <div class='inline'><p>the storage (Ractor.current on CRuby)</p></div>
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+36
+37
+38
+39
+40
+41
+42</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/ractor_local.rb', line 36</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_storage'>storage</span>
+  <span class='kw'>if</span> <span class='kw'>defined?</span><span class='lparen'>(</span><span class='const'>Ractor</span><span class='rparen'>)</span>
+    <span class='const'>Ractor</span><span class='period'>.</span><span class='id identifier rubyid_current'>current</span>
+  <span class='kw'>else</span>
+    <span class='ivar'>@storage</span> <span class='op'>||=</span> <span class='lbrace'>{</span><span class='rbrace'>}</span>
+  <span class='kw'>end</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+  </div>
+
+</div>
+
+      <div id="footer">
+  Generated on Sat Dec 26 12:19:36 2026 by
+  <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
+  0.9.47 (ruby-3.3.14).
+</div>
+
+    </div>
+  </body>
+</html>
