@@ -432,6 +432,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: cross-gem-x86_64-linux
@@ -451,6 +455,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: cross-gem-aarch64-linux
@@ -470,6 +478,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: cross-gem-arm64-darwin
@@ -489,6 +501,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.1"
+      # lutaml has no Ruby 4.1 platform gem yet, so the install builds
+      # lutaml from source; kotoshu itself installs the precompiled
+      # slice (--slice 4.1 proves it).
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: cross-gem-x86_64-darwin
