@@ -17,6 +17,7 @@ on:
       - "build_mingw32_stub.rb"
       - ".github/scripts/test_installed_gem.rb"
       - "Gemfile"
+      - ".github/dock/**"
       - ".github/workflows/native-gems.yml"
       - "kotoshu.gemspec"
   workflow_dispatch:
