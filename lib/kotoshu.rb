@@ -324,6 +324,10 @@ module Kotoshu
   #
   # @param text [String] The text to check
   # @param language [String, Symbol, nil] Language code; if nil, uses configured default
+  # @param suggestions_filter [Proc, nil] per-word filter for suggestion generation
+  # @param code [Boolean] code-aware mode: split source-code identifiers
+  #   (camelCase, snake_case, acronyms, digits) into word parts and check
+  #   each part at its source offset
   # @param _options [Hash] Accepted and ignored — kept so call sites can
   #   pass extra options without breaking
   # @return [Models::Result::DocumentResult] The check result
@@ -333,9 +337,11 @@ module Kotoshu
   #   Kotoshu.setup(:en)
   #   result = Kotoshu.check("Hello wrold")
   #   result.errors.map(&:word)  # => ["wrold"]
-  def self.check(text, language: nil, suggestions_filter: nil, **_options)
+  #   result = Kotoshu.check("def fetchWroldData; end", code: true)
+  #   result.errors.map(&:word)  # => ["Wrold"]
+  def self.check(text, language: nil, suggestions_filter: nil, code: false, **_options)
     checker = language ? spellchecker_for(language) : spellchecker
-    checker.check(text, suggestions_filter: suggestions_filter)
+    checker.check(text, suggestions_filter: suggestions_filter, code: code)
   end
 
   # Check text for grammar errors (TODO.grammar/1). Independent of the
@@ -359,6 +365,7 @@ module Kotoshu
   #
   # @param path [String] The file path
   # @param language [String, Symbol, nil] Language code
+  # @param code [Boolean] code-aware mode (see {.check})
   # @param _options [Hash] Accepted and ignored — kept so call sites can
   #   pass extra options without breaking
   # @return [Models::Result::DocumentResult] The check result
@@ -368,9 +375,9 @@ module Kotoshu
   #   Kotoshu.setup(:en)
   #   result = Kotoshu.check_file("README.md")
   #   result.success?  # => false
-  def self.check_file(path, language: nil, **_options)
+  def self.check_file(path, language: nil, code: false, **_options)
     checker = language ? spellchecker_for(language) : spellchecker
-    checker.check_file(path)
+    checker.check_file(path, code: code)
   end
 
   # Check multiple files for spelling errors.

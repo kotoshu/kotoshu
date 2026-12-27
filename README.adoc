@@ -659,6 +659,10 @@ kotoshu check README.md --format json
 # Offline mode — use only cached dictionaries, never download
 kotoshu check README.md --offline
 
+# Code-aware mode — split identifiers (camelCase, snake_case, acronyms)
+# and check each part; keywords, hex literals, hashes and URLs are skipped
+kotoshu check lib/kotoshu/spellchecker.rb --code
+
 # Check stdin
 echo "helo wrld" | kotoshu check
 ----
@@ -685,6 +689,11 @@ Kotoshu.suggest("helo").to_words  # => ["hello", "help", "held", ...]
 # Check a document
 result = Kotoshu.check("Hello wrold")
 result.errors.map(&:word)  # => ["wrold"]
+
+# Code-aware: identifiers are split into word parts, each checked at
+# its own offset (also Kotoshu.check_file(path, code: true))
+result = Kotoshu.check("helloWroldWorld", code: true)
+result.errors.map(&:word)  # => ["Wrold"]
 
 # Each error carries position + suggestions
 result = Kotoshu.check_file("README.md")

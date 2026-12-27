@@ -110,6 +110,11 @@ module Kotoshu
                     type: :boolean,
                     default: true,
                     desc: "Accept words from the personal dictionary (personal.dic); --no-personal flags them again"
+      method_option :code,
+                    type: :boolean,
+                    default: false,
+                    desc: "Code-aware mode: split identifiers (camelCase, snake_case, acronyms, digits) into words and check each part; " \
+                          "acronyms, hex literals, hashes and URLs are skipped"
       # Check spelling in files, directories, or stdin. Cache-only —
       # never downloads; run `kotoshu setup LANG` first. See the
       # command long description (kotoshu help check) for flags,
@@ -499,7 +504,7 @@ module Kotoshu
       def run_check(text, suggestions_filter: nil)
         language = resolve_language(text)
         spellchecker = Kotoshu.spellchecker_for(language)
-        spellchecker.check(text, suggestions_filter: suggestions_filter)
+        spellchecker.check(text, suggestions_filter: suggestions_filter, code: options[:code])
       rescue Kotoshu::DictionaryNotFoundError => e
         raise Errors::ResourceUnavailable, e.message
       end

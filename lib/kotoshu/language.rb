@@ -42,6 +42,7 @@ module Kotoshu
       autoload :ScriptTokenizer, "kotoshu/language/tokenizer/script_tokenizer"
       autoload :HangulTokenizer, "kotoshu/language/tokenizer/hangul_tokenizer"
       autoload :DevanagariTokenizer, "kotoshu/language/tokenizer/devanagari_tokenizer"
+      autoload :CodeTokenizer, "kotoshu/language/tokenizer/code_tokenizer"
     end
 
     module Normalizer
