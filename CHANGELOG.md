@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Code-aware checking: `Kotoshu.check(text, code: true)`,
+  `Kotoshu.check_file(path, code: true)` and `kotoshu check --code`
+  split source-code identifiers into their word parts
+  (`Language::Tokenizer::CodeTokenizer`: camelCase and PascalCase
+  boundaries, acronym runs, underscores in every case style,
+  letter/digit boundaries) and check each part at its own source
+  offset, so a misspelling inside `helloWroldWorld` or `wrold_hello`
+  is reported as `Wrold` / `wrold` where it sits. Prose in comments
+  and string literals is covered by the same walk; digits, single
+  letters, letter runs glued to digits (`utf8`, `sha256`), short
+  all-caps acronyms, hex literals, hash-like runs, language keywords
+  and URL/email contents are skipped.
 - Ractor support: the public API (`Kotoshu.correct?`, `.suggest`,
   `.check`, `grammar_check`, `detect_language`, the language and
   dictionary registries, the native engine) runs from non-main Ractors.

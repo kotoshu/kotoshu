@@ -231,14 +231,18 @@ module Kotoshu
     #   result = spellchecker.check("Hello wrold")
     #   result.success?    # => false
     #   result.errors.map(&:word)  # => ["wrold"]
-    def check(text, suggestions: true, suggestions_filter: nil)
+    # @param code [Boolean] code-aware mode: split source-code
+    #   identifiers (camelCase, snake_case, acronyms) into word parts
+    #   and check each part at its source offset (see
+    #   {Language::Tokenizer::CodeTokenizer})
+    def check(text, suggestions: true, suggestions_filter: nil, code: false)
       return Models::Result::DocumentResult.success if text.nil? || text.empty?
 
       # Inline ignore directives (plan 82): suppressed errors move into
       # suppressed_errors instead of failing the check. The :auto profile
       # recognizes bare, Markdown HTML-comment, and AsciiDoc // directives
       # because the facade sees raw text without a format parser.
-      words = tokenize(text)
+      words = tokenize(text, code: code)
       suppressions = Documents::Suppressions.scan(text, format: :auto)
       personal = personal_words
       errors = []
@@ -274,16 +278,17 @@ module Kotoshu
     # Check a file for spelling errors.
     #
     # @param path [String] The file path
+    # @param code [Boolean] code-aware mode (see {#check})
     # @return [Models::Result::DocumentResult] The check result
     #
     # @example
     #   result = spellchecker.check_file("README.md")
     #   result.to_s  # => "File 'README.md': 3 spelling error(s) found"
-    def check_file(path)
+    def check_file(path, code: false)
       raise InputFileNotFoundError, path unless File.exist?(path)
 
       text = File.read(path, encoding: @config.encoding)
-      result = check(text)
+      result = check(text, code: code)
 
       # Create a new result with the file path
       Models::Result::DocumentResult.new(
@@ -312,13 +317,19 @@ module Kotoshu
     # Tokenize text into words.
     #
     # @param text [String] The text to tokenize
+    # @param code [Boolean] code-aware mode: split identifiers into
+    #   word parts (see {Language::Tokenizer::CodeTokenizer})
     # @return [Array<Array>] Array of [word, position] pairs
     #
     # @example
     #   spellchecker.tokenize("Hello world!")
     #   # => [["Hello", 0], ["world", 6]]
-    def tokenize(text)
+    def tokenize(text, code: false)
       return [] if text.nil? || text.empty?
+      if code
+        return Language::Tokenizer::CodeTokenizer.new.tokenize_with_positions(text)
+          .map { |token| [token[:token], token[:start]] }
+      end
 
       words = []
       position = 0
