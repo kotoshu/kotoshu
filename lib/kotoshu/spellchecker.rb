@@ -326,9 +326,10 @@ module Kotoshu
     #   # => [["Hello", 0], ["world", 6]]
     def tokenize(text, code: false)
       return [] if text.nil? || text.empty?
+
       if code
-        return Language::Tokenizer::CodeTokenizer.new.tokenize_with_positions(text)
-          .map { |token| [token[:token], token[:start]] }
+        tokens = Language::Tokenizer::CodeTokenizer.new.tokenize_with_positions(text)
+        return tokens.map { |token| [token[:token], token[:start]] }
       end
 
       words = []
