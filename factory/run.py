@@ -365,8 +365,13 @@ def eval_stage(lang):
             "~/.cache/kotoshu-gec/cjk/zh_dict.txt"),
             os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}segdict"))
         mounts.append(f"{hold}:/seg:ro")
+    # the gem's runtime dependency set (kotoshu.gemspec): precompiled
+    # platform gems exist for x86_64-linux-gnu
+    gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
+                   "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
+                   "'yeptris:~> 0.6' && ")
     if reg.get("eval", {}).get("official") or lang == "en":
-        bash = ("gem install -q onnxruntime thor --no-document && ROUNDS=4 ruby -I/app/lib "
+        bash = (gem_install + "ROUNDS=4 ruby -I/app/lib "
                 "-rkotoshu /app/scripts/grammar_gector_decode.rb "
                 f"{model_dir} /code/data/conll14_sources.txt /tmp/out.txt && "
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
@@ -396,8 +401,7 @@ def eval_stage(lang):
                 f"path_in_repo='{lang}_{slc}_decoded.txt', repo_type='dataset', "
                 "repo_id='kotoshu/kotoshu-code', commit_message='" + lang + " decode'); "
                 "print('UPLOADED " + slc + "')\"")
-        bash = ("gem install -q onnxruntime thor --no-document && "
-                + " && ".join(steps))
+        bash = (gem_install + " && ".join(steps))
     _hf_job(f"eval-{lang}", bash, mounts=mounts, image="ruby:3.4")
 
 
