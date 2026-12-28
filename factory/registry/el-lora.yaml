@@ -30,3 +30,4 @@ lora:
 eval:
   slices:
     - el_heldout_eval_sources.txt
+  min_confidence: 0.0

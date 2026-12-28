@@ -370,8 +370,13 @@ def eval_stage(lang):
     gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
                    "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
                    "'yeptris:~> 0.6' && ")
+    # optional per-registry decode confidence floor (the decoder's default
+    # is 0.5; large replacement vocabularies rarely reach it, the el gate
+    # chain decoded at 0.0)
+    mc = reg.get("eval", {}).get("min_confidence")
+    mc_env = f"MIN_CONFIDENCE={mc} " if mc is not None else ""
     if reg.get("eval", {}).get("official") or lang == "en":
-        bash = (gem_install + "ROUNDS=4 ruby -I/app/lib "
+        bash = (gem_install + mc_env + "ROUNDS=4 ruby -I/app/lib "
                 "-rkotoshu /app/scripts/grammar_gector_decode.rb "
                 f"{model_dir} /code/data/conll14_sources.txt /tmp/out.txt && "
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
@@ -390,7 +395,7 @@ def eval_stage(lang):
                     f"/seg/zh_dict.txt {src} /tmp/{slc}.seg")
                 src = f"/tmp/{slc}.seg"
             steps.append(
-                "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb "
+                mc_env + "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb "
                 f"{model_dir} {src} /tmp/{slc}.out")
             steps.append(
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
