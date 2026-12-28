@@ -286,13 +286,30 @@ def train(lang):
     base = reg.get("encoder", "roberta-base")
     bf16 = "--bf16" if reg.get("bf16", base.startswith(("mdeberta", "xlm"))) else ""
     rounds = reg.get("rounds", 1)
+    lora = reg.get("lora") or {}
+    lora_flags = ""
+    if lora:
+        lora_flags = (f"--lora-r {lora['r']} "
+                      f"--lora-alpha {lora.get('alpha', 2 * lora['r'])} "
+                      f"--lora-dropout {lora.get('dropout', 0.05)}")
+        if lora.get("target_modules"):
+            tm = lora["target_modules"]
+            lora_flags += " --lora-target-modules " + (
+                tm if isinstance(tm, str) else ",".join(tm))
+    peft_pip = " peft" if lora else ""
     mounts = [f"{hold}:/{'d2'}:ro", f"{REPO}/scripts:/app:ro"]
+    vol_flags = ""
+    ckpt_vol = reg.get("ckpt_vol", "")
+    if ckpt_vol:
+        # bucket-vol ckpt flow (storage law): weights stay on the rw bucket
+        mounts.append("hf://buckets/rhtse/jobs-artifacts:/ckvol:rw")
+        vol_flags = f"--ckpt-vol /ckvol/{ckpt_vol}"
     bash = (f"pip install -q torch --index-url https://download.pytorch.org/whl/cu124 && "
             f"pip install -q 'transformers==4.50.3' accelerate onnx onnxruntime onnxscript "
-            f"sentencepiece protobuf && python /app/train_gector_hf.py "
+            f"sentencepiece protobuf{peft_pip} && GEC_CKPT_DIR=/tmp/ckpt python /app/train_gector_hf.py "
             f"--data /d2/{os.path.basename(data)} --base-model {base} --rounds {rounds} "
             f"--keep {reg.get('keep', 0.8)} --enc-lr {enc} --head-lr {head} "
-            f"--grad-clip 1.0 {bf16} {s1w} {tl} {ep} "
+            f"--grad-clip 1.0 {bf16} {s1w} {tl} {ep} {lora_flags} {vol_flags} "
             f"--ckpt-repo {reg.get('ckpt_repo', f'kotoshu/gec-ckpt-{lang}')} "
             f"--out-repo {reg.get('ckpt_repo', f'kotoshu/gec-ckpt-{lang}')}")
     _hf_job(f"train-{lang}", bash, flavor=reg.get("flavor", "h200"), mounts=mounts)
@@ -301,7 +318,8 @@ def train(lang):
 def package(lang):
     """HUB-FLOW packaging (durability law): hub ckpt -> prune -> int8 ->
     parity gate -> upload to kotoshu/gec-artifacts (dataset repo)."""
-    prune_corpus = registry(lang).get("base", {}).get(
+    reg = registry(lang)
+    prune_corpus = reg.get("base", {}).get(
         "prune_corpus", f"base_{lang}.txt")
     hold = stage_hold(os.path.join(CORP, prune_corpus),
                       os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}pkg"))
@@ -309,9 +327,18 @@ def package(lang):
               "hf://datasets/kotoshu/kotoshu-code:/code:ro",
               f"{REPO}/scripts:/app/scripts:ro",
               f"{HERE}:/app/factory:ro"]
+    vol = reg.get("ckpt_vol", "")
+    env = ""
+    if vol:
+        # bucket-vol ckpt flow: package from the mounted bucket checkpoint dir
+        rounds = reg.get("rounds", 1)
+        mounts.append("hf://buckets/rhtse/jobs-artifacts:/ckvol:rw")
+        env = (f"CKPT_DIR=/ckvol/{vol}/r{rounds}s2/final "
+               f"LABELS=/ckvol/{vol}/export/labels.json ")
     bash = ("pip install -q torch --index-url https://download.pytorch.org/whl/cpu && "
             "pip install -q transformers sentencepiece protobuf onnx onnxruntime "
-            "huggingface_hub && python /app/factory/package_job.py --lang " + lang)
+            "huggingface_hub pyyaml && " + env +
+            "python /app/factory/package_job.py --lang " + lang)
     _hf_job(f"package-{lang}", bash, flavor="cpu-performance", mounts=mounts)
 
 
@@ -338,8 +365,18 @@ def eval_stage(lang):
             "~/.cache/kotoshu-gec/cjk/zh_dict.txt"),
             os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}segdict"))
         mounts.append(f"{hold}:/seg:ro")
+    # the gem's runtime dependency set (kotoshu.gemspec): precompiled
+    # platform gems exist for x86_64-linux-gnu
+    gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
+                   "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
+                   "'yeptris:~> 0.6' && ")
+    # optional per-registry decode confidence floor (the decoder's default
+    # is 0.5; large replacement vocabularies rarely reach it, the el gate
+    # chain decoded at 0.0)
+    mc = reg.get("eval", {}).get("min_confidence")
+    mc_env = f"MIN_CONFIDENCE={mc} " if mc is not None else ""
     if reg.get("eval", {}).get("official") or lang == "en":
-        bash = ("gem install -q onnxruntime thor --no-document && ROUNDS=4 ruby -I/app/lib "
+        bash = (gem_install + mc_env + "ROUNDS=4 ruby -I/app/lib "
                 "-rkotoshu /app/scripts/grammar_gector_decode.rb "
                 f"{model_dir} /code/data/conll14_sources.txt /tmp/out.txt && "
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
@@ -358,7 +395,7 @@ def eval_stage(lang):
                     f"/seg/zh_dict.txt {src} /tmp/{slc}.seg")
                 src = f"/tmp/{slc}.seg"
             steps.append(
-                "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb "
+                mc_env + "ROUNDS=4 ruby -I/app/lib -rkotoshu /app/scripts/grammar_gector_decode.rb "
                 f"{model_dir} {src} /tmp/{slc}.out")
             steps.append(
                 "apt-get update -qq && apt-get install -y -qq python3-minimal "
@@ -369,8 +406,7 @@ def eval_stage(lang):
                 f"path_in_repo='{lang}_{slc}_decoded.txt', repo_type='dataset', "
                 "repo_id='kotoshu/kotoshu-code', commit_message='" + lang + " decode'); "
                 "print('UPLOADED " + slc + "')\"")
-        bash = ("gem install -q onnxruntime thor --no-document && "
-                + " && ".join(steps))
+        bash = (gem_install + " && ".join(steps))
     _hf_job(f"eval-{lang}", bash, mounts=mounts, image="ruby:3.4")
 
 

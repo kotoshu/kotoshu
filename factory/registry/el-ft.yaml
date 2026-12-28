@@ -1,0 +1,26 @@
+# LoRA A/B — full fine-tune arm (kotoshu/kotoshu#435).
+# Same base, data and schedule as el-lora.yaml; only difference: no adapters.
+lang: el-ft
+script: greek
+segmentation: whitespace
+prompt_lang: el
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: l4x1
+rounds: 3
+enc_lr: 1e-5
+head_lr: 1e-4
+base:
+  source: wikisource
+  config: latest-dump
+  prune_corpus: base_el.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-el-ft
+ckpt_vol: gec/el-ft
+tokenizer: microsoft/mdeberta-v3-base
+
+eval:
+  slices:
+    - el_heldout_eval_sources.txt
+  min_confidence: 0.0

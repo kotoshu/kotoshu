@@ -1,0 +1,96 @@
+# Rule-configurable learner-error pack — English (kotoshu/kotoshu#437).
+# Consumed by factory/corrupt.py. Tables come from the error classes the
+# legacy engine (scripts/corrupt_and_distill.py) was built on; `weight`
+# sets each rule's share of the mixture; --only <class> runs one rule.
+lang: en-rules
+script: latin
+segmentation: whitespace
+prompt_lang: en
+base:
+  source: wikipedia
+  config: 20231101.en
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+classes:
+  articles:
+    op: vowel_article
+    forms: [a, an]
+  the_drop:
+    op: drop
+    table: {the: []}
+  prepositions:
+    op: swap
+    table:
+      in: ["on", at]
+      "on": [in, at]
+      at: [in, "on"]
+      for: [to]
+      to: [for]
+      of: [for]
+      with: [by]
+      by: [with]
+      from: [of]
+      about: ["on"]
+      into: [in]
+      over: [above]
+      above: [over]
+      under: [below]
+      below: [under]
+  noun_number:
+    op: suffix_toggle
+    suffix: s
+    min_len: 4
+    only_any: [dog, cat, car, book, house, day, man, woman, child, people,
+      year, time, work, word, way, thing, life, world, hand, part, place,
+      case, week, company, system, program, question, government, number,
+      point, home, water, room, mother, father, area, money, story, fact,
+      month, lot, right, study, eye, job, business, issue, side, kind, head,
+      service, friend, power, hour, game, line, end, member, law, city,
+      community, president, team, minute, idea, kid, body, information,
+      back, parent, face, others, level, office, door, health, person, art,
+      war, history, party, result, change, morning, reason, research, girl,
+      guy, moment, air, teacher, force, education]
+  sva_verb:
+    op: swap
+    table:
+      is: [are]
+      are: [is]
+      was: [were]
+      were: [was]
+      has: [have]
+      have: [has]
+      does: [do]
+      do: [does]
+  sva_suffix:
+    op: suffix_toggle
+    suffix: s
+    min_len: 3
+    after_any: [he, she, it, this, that, everyone, somebody, nobody]
+    skip_any: [and, or, but, the, a, an, of, to, in, "on", at, for, with, by,
+      from, is, are, was, were, has, have, had, will, would, can, could,
+      should, not, "no", also, then]
+  word_order:
+    op: adjacent_swap
+    min_len: 3
+  punctuation:
+    op: punct_drop
+    punct: [".", ","]
+  confusables:
+    op: swap
+    table:
+      their: [there]
+      there: [their]
+      lose: [loose]
+      loose: [lose]
+      effect: [affect]
+      affect: [effect]
+      then: [than]
+      than: [then]
+      accept: [except]
+      except: [accept]
+      quiet: [quite]
+      advice: [advise]
+      principal: [principle]
+      principle: [principal]
+      beside: [besides]
+      besides: [beside]

@@ -52,7 +52,8 @@ def fetch_latest_checkpoint(ckpt_repo: str, local: str, run_prefix: str,
             if ckpts:
                 return os.path.join(base, ckpts[-1])
             for sub in ("latest", "final"):
-                if os.path.isfile(os.path.join(base, sub, "model.safetensors")):
+                if os.path.isfile(os.path.join(base, sub, "model.safetensors")) or \
+                        os.path.isfile(os.path.join(base, sub, "adapter_model.safetensors")):
                     return os.path.join(base, sub)
         # hub READS are quota-free — pre-quota-wall anchors stay resumable
         return fetch_latest_checkpoint(ckpt_repo, local, run_prefix, ckpt_vol="")
@@ -74,7 +75,8 @@ def fetch_latest_checkpoint(ckpt_repo: str, local: str, run_prefix: str,
                               local_dir=local)
             return os.path.join(local, run_prefix, "latest")
         # true-final weights banked by the post-stage final-save
-        if any(f == f"{run_prefix}/final/model.safetensors" for f in files):
+        if any(f in files for f in (f"{run_prefix}/final/model.safetensors",
+                                    f"{run_prefix}/final/adapter_model.safetensors")):
             snapshot_download(ckpt_repo, repo_type=REPO_TYPE_CKPT,
                               allow_patterns=f"{run_prefix}/final/*",
                               local_dir=local)
@@ -166,6 +168,13 @@ def main() -> None:
                     help="mdeberta-family: fp32 forward overflows (pretrained fp16)")
     ap.add_argument("--ckpt-vol", default="",
                     help="rw bucket mount dir — checkpoints+export go here, no hub commits")
+    ap.add_argument("--lora-r", type=int, default=0,
+                    help="LoRA rank (0 = full fine-tune); adapters are merged before export")
+    ap.add_argument("--lora-alpha", type=float, default=0.0,
+                    help="LoRA alpha (default: 2*r)")
+    ap.add_argument("--lora-dropout", type=float, default=0.05)
+    ap.add_argument("--lora-target-modules", default="all-linear",
+                    help="comma list of module names, or 'all-linear' (peft default)")
     args = ap.parse_args()
 
     from collections import Counter
@@ -201,6 +210,22 @@ def main() -> None:
     model = AutoModelForTokenClassification.from_pretrained(
         args.base_model, num_labels=len(labels), torch_dtype=torch.float32,
         id2label={i: l for l, i in labels.items()}, label2id=labels)
+    if args.lora_r > 0:
+        from peft import LoraConfig, TaskType, get_peft_model
+        lcfg = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha or 2 * args.lora_r,
+            lora_dropout=args.lora_dropout,
+            target_modules=args.lora_target_modules,
+            modules_to_save=["classifier"],
+            bias="none",
+            task_type=TaskType.TOKEN_CLS)
+        model = get_peft_model(model, lcfg)
+        trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+        total = sum(p.numel() for p in model.parameters())
+        print(f"lora r={args.lora_r} alpha={lcfg.lora_alpha:.0f} "
+              f"target={args.lora_target_modules} dropout={args.lora_dropout} "
+              f"trainable {trainable}/{total} ({100 * trainable / total:.2f}%)", flush=True)
 
     examples = []
     for r in rows:
@@ -298,8 +323,13 @@ def main() -> None:
                 # load the banked weights instead so the NEXT stage continues
                 # from them, and skip.
                 from safetensors.torch import load_file
-                sd = load_file(os.path.join(resume, "model.safetensors"))
-                model.load_state_dict(sd, strict=True)
+                adapter = os.path.join(resume, "adapter_model.safetensors")
+                if os.path.isfile(adapter):
+                    from peft import set_peft_model_state_dict
+                    set_peft_model_state_dict(model, load_file(adapter))
+                else:
+                    sd = load_file(os.path.join(resume, "model.safetensors"))
+                    model.load_state_dict(sd, strict=True)
                 print(f"{run_name}: final banked (transients housekept) — "
                       f"weights loaded, stage skipped", flush=True)
                 continue
@@ -316,8 +346,10 @@ def main() -> None:
                                       save_total_limit=1, report_to=[],
                                       save_only_model=True,  # private-storage law: 1/3 size
                                       bf16=args.bf16)
-            head = [p for n, p in model.named_parameters() if "classifier" in n]
-            body = [p for n, p in model.named_parameters() if "classifier" not in n]
+            head = [p for n, p in model.named_parameters()
+                    if "classifier" in n and p.requires_grad]
+            body = [p for n, p in model.named_parameters()
+                    if "classifier" not in n and p.requires_grad]
             opt = torch.optim.AdamW([
                 {"params": body, "lr": enc_lr},
                 {"params": head, "lr": head_lr},
@@ -340,6 +372,17 @@ def main() -> None:
             push_checkpoint(args.ckpt_repo, local_ckpt, run_name, ckpt_vol=args.ckpt_vol)
             housekeep_stage(args.ckpt_repo, run_name)
 
+    if args.lora_r > 0:
+        # merge the adapter into the base so the ONNX export path is unchanged
+        model = model.merge_and_unload()
+        print("lora merged into base for export", flush=True)
+        # bank the merged weights as the last stage's final so package_job
+        # and the eval path read a standard model.safetensors (the adapter
+        # files stay alongside it — resume anchors on those first)
+        last_final = os.path.join(local_ckpt, run_name, "final")
+        model.save_pretrained(last_final)
+        push_checkpoint(args.ckpt_repo, local_ckpt, f"{run_name}/final",
+                        ckpt_vol=args.ckpt_vol)
     model.eval()
     # ro-mount law (2026-11-19): fires with scripts:/app:ro have a ro cwd —
     # relative export/ writes must land in the rw per-run ckpt dir. A lane
