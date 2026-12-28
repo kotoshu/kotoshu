@@ -10,7 +10,7 @@ encoder: microsoft/mdeberta-v3-base
 bf16: true
 keep: 0.3
 flavor: l4x1
-rounds: 1
+rounds: 3
 enc_lr: 1e-4
 head_lr: 1e-4
 base:
