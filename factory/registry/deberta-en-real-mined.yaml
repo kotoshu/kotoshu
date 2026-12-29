@@ -1,0 +1,29 @@
+# English real-error mining candidate (#458, R1): the learner mix
+# (deberta-en-real-wi: real-mix 2,754,934 + W&I+LOCNESS learner 34,067 =
+# 2,789,001 rows) plus 6,004 mined single-edit pairs from the GitHub Typo
+# Corpus (3,553) and English Wikipedia revision diffs (2,451) = 2,795,005
+# rows (sha256 fa768477451acb6e…; label-density gate PASS, 1.14 edits/sent,
+# DELETE share 0.219). Mined rows exclude CoNLL-14 sources and the frozen
+# real-word eval (eval/realword/en.json + en.clean.jsonl). Built by
+# models-fasttext-onnx scripts/mine_real_errors.py (docs/real-error-mining.md).
+# Recipe identical to deberta-en-real-mix.
+lang: deberta-en-real-mined
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-real-mined
+ckpt_vol: gec/deberta-en-real-mined
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
