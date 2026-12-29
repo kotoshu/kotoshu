@@ -82,6 +82,71 @@ RSpec.describe Kotoshu::Grammar::GectorDecoder do
     end
   end
 
+  describe "detect_with_confidence softmax" do
+    # Real tokenizer/model/label shapes via Structs: two words encode to
+    # [CLS] word0 word1 [SEP]; three labels per position ($KEEP, x, y).
+    let(:tokenizer_stub) do
+      Struct.new(:unused) do
+        def encode_words(words)
+          [1] + Array.new(words.length) { |i| i + 2 } + [2]
+        end
+
+        def alignment(words)
+          [nil] + words.each_index.to_a + [nil]
+        end
+
+        def mask_for(ids)
+          ids.map { 1 }
+        end
+      end.new(nil)
+    end
+
+    let(:labels) { { "0" => "$KEEP", "1" => "$REPLACE_x", "2" => "$REPLACE_y" } }
+
+    let(:rows) do
+      [
+        [0.0, 0.0, 0.0],  # [CLS]
+        [0.0, 2.0, 1.0],  # word 0: $REPLACE_x best
+        [0.0, 0.5, 1.5],  # word 1: $REPLACE_y best
+        [0.0, 0.0, 0.0]   # [SEP]
+      ]
+    end
+
+    let(:model_stub) do
+      Struct.new(:rows) do
+        def predict(_feed)
+          { "logits" => [rows] }
+        end
+      end.new(rows)
+    end
+
+    let(:tagger) do
+      Struct.new(:labels, :serving_config, :tokenizer, :model)
+        .new(labels, {}, tokenizer_stub, model_stub)
+    end
+
+    it "computes softmax confidence over the full label row" do
+      decoder = described_class.new(tagger: tagger, rounds: 1, min_confidence: 0.0)
+      result = decoder.correct(%w[alpha beta])
+
+      expect(result[:corrected]).to eq(%w[x y])
+      expect(result[:applied].map { |f| f[:index] }).to eq([1, 0])
+      expected = lambda do |row, id|
+        max = row.max
+        exps = row.map { |v| Math.exp(v - max) }
+        (exps[id] / exps.sum).round(4)
+      end
+      word1 = result[:applied].find { |f| f[:index] == 1 }
+      word0 = result[:applied].find { |f| f[:index] == 0 }
+      expect(word0[:label]).to eq("$REPLACE_x")
+      expect(word0[:confidence]).to eq(expected.call(rows[1], 1))
+      expect(word0[:keep_confidence]).to eq(expected.call(rows[1], 0))
+      expect(word1[:label]).to eq("$REPLACE_y")
+      expect(word1[:confidence]).to eq(expected.call(rows[2], 2))
+      expect(word1[:keep_confidence]).to eq(expected.call(rows[2], 0))
+    end
+  end
+
   describe "margin gate" do
     it "fires an edit whose confidence clears margin * p(KEEP)" do
       d = scripted_decoder.new(tagger: Struct.new(:labels, :serving_config).new({}, {}), rounds: 1, margin: 0.5)

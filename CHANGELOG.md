@@ -99,6 +99,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platform gems cap below 4.1 and a Ruby 4.1 install there builds the
   extension from source through the rb-sys stable-API fallback.
 
+### Fixed
+- `lib/kotoshu/grammar/spm_bpe.rb` and `lib/kotoshu/grammar/zh_segmenter.rb`
+  were missing from the repository and from the released gem although
+  `lib/kotoshu/grammar.rb` autoloads both constants: loading a deberta
+  SPM-layout grammar artifact through `Kotoshu::Grammar::Tagger.from_dir`
+  raised `LoadError: cannot load such file -- kotoshu/grammar/spm_bpe`.
+  Both tokenizers, their specs and the zh segmentation fixture are now
+  tracked, and a guard spec asserts every `autoload` target under `lib/`
+  resolves to a file (#467).
+- `GectorDecoder` computes the softmax row maximum once per word instead
+  of once per label (`detect_with_confidence` rescanned the 5,000-label
+  row for every element, quadratic in the label count): the greedy decode
+  on the CoNLL-14 set drops from about 6.9 s to about 0.18 s per sentence
+  with identical output (#468).
+
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,
   published at huggingface.co/kotoshu/pos-ur); the acknowledgments scope
