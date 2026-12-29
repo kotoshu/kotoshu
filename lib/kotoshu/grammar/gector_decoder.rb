@@ -330,7 +330,8 @@ module Kotoshu
           row = logits[pos]
           next if row.nil? # beyond the returned window: no prediction exists
 
-          exps = row.map { |v| Math.exp(v - row.max) }
+          max = row.max
+          exps = row.map { |v| Math.exp(v - max) }
           sum = exps.sum
           best = row.each_with_index.max_by { |v, _| v }[1]
           per_word[word_index] = { label_id: best, confidence: exps[best] / sum,
