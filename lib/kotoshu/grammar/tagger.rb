@@ -48,10 +48,13 @@ module Kotoshu
       # @param merges_path [String] distilroberta merges.txt (roberta layout)
       # @param pieces_path [String] pieces.json (deberta spm layout)
       # @param charsmap_path [String] charsmap.json (deberta spm layout)
+      # @param session_options [Hash] forwarded to OnnxRuntime::Model.new
+      #   (e.g. intra_op_num_threads for sharded decode)
       def initialize(model_path:, labels_path:, vocab_path: nil, merges_path: nil,
-                     pieces_path: nil, charsmap_path: nil, prefix_space: false)
+                     pieces_path: nil, charsmap_path: nil, prefix_space: false,
+                     session_options: {})
         require "onnxruntime"
-        @model = OnnxRuntime::Model.new(model_path)
+        @model = OnnxRuntime::Model.new(model_path, **session_options)
         @labels = Yeptris::JSON.load(File.read(labels_path))
         @serving_config = {}
         @tokenizer =
@@ -76,7 +79,7 @@ module Kotoshu
         File.exist?(path) ? Yeptris::JSON.load(File.read(path)) : {}
       end
 
-      def self.from_dir(dir)
+      def self.from_dir(dir, session_options: {})
         prefix_space = File.exist?(File.join(dir, "prefix_space"))
         pieces = File.join(dir, "pieces.json")
         serving = load_serving_config(dir)
@@ -85,7 +88,8 @@ module Kotoshu
                 model_path: File.join(dir, "gec-tagger.int8.onnx"),
                 labels_path: File.join(dir, "labels.json"),
                 pieces_path: pieces,
-                charsmap_path: File.join(dir, "charsmap.json")
+                charsmap_path: File.join(dir, "charsmap.json"),
+                session_options: session_options
               )
             else
               new(
@@ -93,7 +97,8 @@ module Kotoshu
                 labels_path: File.join(dir, "labels.json"),
                 vocab_path: File.join(dir, "vocab.json"),
                 merges_path: File.join(dir, "merges.txt"),
-                prefix_space: prefix_space
+                prefix_space: prefix_space,
+                session_options: session_options
               )
             end
         t.serving_config = serving
@@ -105,14 +110,7 @@ module Kotoshu
       # @param words [Array<String>] the sentence's words
       # @return [Array<Hash>] [{ index:, label: }] for non-$KEEP words
       def detect(words)
-        ids = @tokenizer.encode_words(words)
-        align = @tokenizer.alignment(words)
-        # Braces are load-bearing: the gem's Model#predict takes **run_options,
-        # and a brace-less trailing hash is captured as keywords, not input_feed.
-        logits = @model.predict({
-                                  "input_ids" => [ids],
-                                  "attention_mask" => [@tokenizer.mask_for(ids)]
-                                })["logits"][0]
+        logits, align = forward_logits(words)
         per_word = {}
         align.each_with_index do |word_index, pos|
           next if word_index.nil?
@@ -125,6 +123,37 @@ module Kotoshu
           next if label.nil? || label == "$KEEP"
 
           { index: index, label: label }
+        end
+      end
+
+      # Per-word label distributions from one forward pass: the top-k
+      # non-$KEEP labels with their softmax probabilities plus the
+      # $KEEP probability. Feeds the decoder's n-best path without
+      # extra tagger passes.
+      #
+      # @param words [Array<String>] the sentence's words
+      # @param top_k [Integer] non-$KEEP labels kept per word
+      # @return [Array<Hash>] [{ index:, top: [{label:, confidence:}],
+      #   keep_confidence: }] — words beyond the model's position window
+      #   are omitted
+      def label_distributions(words, top_k: 3)
+        # roberta learned positions cap at 514 incl BOS/EOS; beyond the
+        # window ORT returns short logits (see GectorDecoder)
+        logits, align = forward_logits(words, max_tokens: 512)
+        keep_id = @labels.key("$KEEP")&.to_i
+        per_word = {}
+        align.each_with_index do |word_index, pos|
+          next if word_index.nil?
+          next if per_word.key?(word_index)
+
+          row = logits[pos]
+          next if row.nil?
+
+          per_word[word_index] = top_distribution(row, keep_id, top_k)
+        end
+        per_word.map do |index, summary|
+          { index: index, top: summary[:top],
+            keep_confidence: summary[:keep_confidence] }
         end
       end
 
@@ -161,6 +190,47 @@ module Kotoshu
       end
 
       private
+
+      # Braces are load-bearing: the gem's Model#predict takes **run_options,
+      # and a brace-less trailing hash is captured as keywords, not input_feed.
+      def forward_logits(words, max_tokens: nil)
+        ids = @tokenizer.encode_words(words)
+        align = @tokenizer.alignment(words)
+        if max_tokens && @tokenizer.is_a?(ByteBpe) && ids.length > max_tokens
+          ids = ids.take(max_tokens)
+          align = align.take(max_tokens)
+        end
+        logits = @model.predict({
+                                  "input_ids" => [ids],
+                                  "attention_mask" => [@tokenizer.mask_for(ids)]
+                                })["logits"][0]
+        [logits, align]
+      end
+
+      def top_distribution(row, keep_id, top_k)
+        max = row.max
+        exps = row.map { |value| Math.exp(value - max) }
+        sum = exps.sum
+        top = []
+        exps.each_with_index do |mass, id|
+          next if id == keep_id
+
+          insert_top(top, [mass / sum, id], top_k)
+        end
+        entries = top.filter_map do |confidence, id|
+          label = @labels[id.to_s]
+          label && { label: label, confidence: confidence }
+        end
+        { top: entries, keep_confidence: keep_id ? exps[keep_id] / sum : 0.0 }
+      end
+
+      def insert_top(list, entry, limit)
+        return if limit <= 0
+
+        slot = list.index { |confidence, _| confidence < entry[0] } || list.length
+        list.insert(slot, entry)
+        list.pop if list.length > limit
+      end
 
       def argmax(row)
         row.each_with_index.max_by { |value, _| value }[1]

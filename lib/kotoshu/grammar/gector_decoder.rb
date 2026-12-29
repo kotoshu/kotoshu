@@ -70,7 +70,241 @@ module Kotoshu
         { corrected: tokens, applied: applied }
       end
 
+      # Deduplicated candidate list keyed by the token sequence.
+      class CandidateSet
+        def initialize
+          @entries = []
+          @seen = {}
+        end
+
+        attr_reader :entries
+
+        def add(kind, tokens, delta_channel, changes, extra = {})
+          key = tokens.join("\u0000")
+          return if @seen.key?(key)
+
+          @seen[key] = true
+          @entries << { kind: kind.to_s, tokens: tokens,
+                        delta_channel: delta_channel.round(6),
+                        changes: changes }.merge(extra)
+        end
+      end
+
+      # N-best decode: runs the same iterative greedy decode while
+      # retaining the tagger's per-word label distributions, then emits
+      # the greedy output plus single-decision edit variants — revert a
+      # fired edit, take a runner-up label, promote a rejected edit —
+      # and the earlier round snapshots.
+      #
+      # Every candidate carries `delta_channel`, the log-probability of
+      # its edit decisions relative to the greedy decode (0 for the
+      # baseline). Later-round decisions are replayed onto a variant by
+      # aligning tokens; a recorded decision whose token was changed by
+      # the variant is dropped.
+      #
+      # @param words [Array<String>]
+      # @param top_k [Integer] non-$KEEP labels retained per word
+      # @param gray_floor [Float] minimum label probability for promoting
+      #   a non-fired edit to a candidate
+      # @param max_promote [Integer] max promoted edits per round
+      # @return [Hash] { baseline:, candidates:, rounds_executed: }
+      def correct_nbest(words, top_k: 3, gray_floor: 0.05, max_promote: 2)
+        trace, snapshots = trace_rounds(words, top_k)
+        builder = CandidateSet.new
+        builder.add("baseline", snapshots.last, 0.0, [], { rounds: trace.length })
+        add_round_stops(builder, trace, snapshots)
+        add_edit_flips(builder, words, trace, top_k)
+        add_promotions(builder, words, trace, gray_floor, max_promote)
+        { baseline: snapshots.last, candidates: builder.entries,
+          rounds_executed: trace.length }
+      end
+
       private
+
+      # Run the greedy round loop, keeping each round's token state, the
+      # gated findings it applied, and the tagger's per-word label
+      # distributions. Decisions match #correct exactly (same gating,
+      # same right-to-left application).
+      def trace_rounds(words, top_k)
+        tokens = words.dup
+        trace = []
+        snapshots = [words.dup]
+        @rounds.times do |round|
+          dists = detect_distributions(tokens, top_k)
+          findings = dists.filter_map do |d|
+            best = d[:top].first
+            next if best.nil? || d[:keep_confidence] >= best[:confidence]
+
+            { index: d[:index], label: best[:label],
+              confidence: best[:confidence].round(4),
+              keep_confidence: d[:keep_confidence].round(4) }
+          end
+          gated = findings.select do |f|
+            gate = f[:confidence] >= threshold_for(f[:label])
+            gate &&= f[:confidence] >= @margin * f[:keep_confidence] if @margin
+            gate && f[:index] < tokens.length
+          end.sort_by { |f| -f[:index] }
+          before = tokens.dup
+          fired = []
+          gated.each do |f|
+            result = apply(f[:label], tokens, f[:index])
+            next if result.nil?
+
+            tokens = result
+            fired << f
+          end
+          trace << { round: round, before: before, fired: fired,
+                     dists: dists, after: tokens.dup }
+          snapshots << tokens.dup
+          break if fired.empty?
+        end
+        [trace, snapshots]
+      end
+
+      def detect_distributions(words, top_k)
+        @tagger.label_distributions(words, top_k: top_k)
+      end
+
+      # Earlier round outputs: every fired edit from round `stop` on is
+      # reverted (its channel mass folds into $KEEP).
+      def add_round_stops(builder, trace, snapshots)
+        trace.each_index do |stop|
+          delta = 0.0
+          changes = []
+          trace[stop..].each do |rd|
+            rd[:fired].each do |f|
+              delta += log_prob(1.0 - f[:confidence]) - log_prob(f[:confidence])
+              changes << change_entry(rd[:round], f[:index], f[:label], "$KEEP",
+                                      f[:confidence], 1.0 - f[:confidence])
+            end
+          end
+          builder.add("round_stop", snapshots[stop], delta, changes,
+                      { rounds: stop })
+        end
+      end
+
+      # One fired edit reverted to $KEEP, or swapped for a runner-up label.
+      def add_edit_flips(builder, words, trace, top_k)
+        trace.each do |rd|
+          rd[:fired].each_with_index do |f, slot|
+            delta = log_prob(1.0 - f[:confidence]) - log_prob(f[:confidence])
+            builder.add("flip_keep",
+                        replay_rounds(words, trace, { [rd[:round], slot] => :keep }),
+                        delta,
+                        [change_entry(rd[:round], f[:index], f[:label], "$KEEP",
+                                      f[:confidence], 1.0 - f[:confidence])])
+            dist = rd[:dists].find { |d| d[:index] == f[:index] }
+            next if dist.nil?
+
+            alternatives = dist[:top].reject do |t|
+              t[:label] == f[:label] || t[:confidence] <= 0.0
+            end.first(top_k - 1)
+            alternatives.each do |alt|
+              delta = log_prob(alt[:confidence]) - log_prob(f[:confidence])
+              builder.add("flip_label",
+                          replay_rounds(words, trace,
+                                        { [rd[:round], slot] => alt[:label] }),
+                          delta,
+                          [change_entry(rd[:round], f[:index], f[:label],
+                                        alt[:label], f[:confidence], alt[:confidence])])
+            end
+          end
+        end
+      end
+
+      # The most probable gated-out / KEEP decisions promoted to edits.
+      def add_promotions(builder, words, trace, gray_floor, max_promote)
+        trace.each do |rd|
+          fired = rd[:fired].map { |f| f[:index] }
+          promoted = rd[:dists].filter_map do |d|
+            next if fired.include?(d[:index])
+
+            best = d[:top].first
+            next if best.nil? || best[:confidence] < gray_floor ||
+              best[:confidence] <= 0.0
+
+            [best[:confidence], d[:index], best[:label]]
+          end
+          promoted.sort_by { |confidence, index, _| [-confidence, index] }
+            .first(max_promote).each do |confidence, index, label|
+            tokens = replay_rounds(words, trace, {},
+                                   { rd[:round] => [{ index: index,
+                                                      label: label }] })
+            builder.add("promote", tokens, log_prob(confidence),
+                        [change_entry(rd[:round], index, "$KEEP", label,
+                                      1.0, confidence)])
+          end
+        end
+      end
+
+      # Re-apply the recorded round decisions onto a variant of the
+      # sentence, with optional per-decision overrides and additions.
+      def replay_rounds(words, trace, mods = {}, additions = {})
+        tokens = words.dup
+        trace.each do |rd|
+          map = align_tokens(rd[:before], tokens)
+          actions = rd[:fired].each_with_index.filter_map do |f, slot|
+            mod = mods[[rd[:round], slot]]
+            next if mod == :keep
+
+            [f[:index], mod || f[:label]]
+          end
+          (additions[rd[:round]] || []).each do |a|
+            actions << [a[:index], a[:label]]
+          end
+          actions.filter_map do |orig_index, label|
+            index = map[orig_index]
+            next if index.nil? || index >= tokens.length
+
+            [index, label]
+          end.sort_by { |index, _| -index }.each do |index, label|
+            result = apply(label, tokens, index)
+            tokens = result unless result.nil?
+          end
+        end
+        tokens
+      end
+
+      # Longest-common-subsequence mapping: each index of `orig` to its
+      # index in `cur`, or nil when the token has no counterpart.
+      def align_tokens(orig, cur)
+        n = orig.length
+        m = cur.length
+        dp = Array.new(n + 1) { Array.new(m + 1, 0) }
+        (n - 1).downto(0) do |i|
+          (m - 1).downto(0) do |j|
+            dp[i][j] = if orig[i] == cur[j]
+                         dp[i + 1][j + 1] + 1
+                       else
+                         [dp[i + 1][j], dp[i][j + 1]].max
+                       end
+          end
+        end
+        map = Array.new(n)
+        i = 0
+        j = 0
+        while i < n && j < m
+          if orig[i] == cur[j]
+            map[i] = j
+            i += 1
+            j += 1
+          elsif dp[i + 1][j] >= dp[i][j + 1]
+            i += 1
+          else
+            j += 1
+          end
+        end
+        map
+      end
+
+      def log_prob(value)
+        Math.log(value.clamp(1e-9, 1.0))
+      end
+
+      def change_entry(round, index, from, to, from_prob, to_prob)
+        { round: round, index: index, from: from, to: to,
+          p_from: from_prob.round(6), p_to: to_prob.round(6) }
+      end
 
       # detect() plus softmax confidence per finding.
       def detect_with_confidence(words)

@@ -101,4 +101,145 @@ RSpec.describe Kotoshu::Grammar::GectorDecoder do
       expect(d.correct(%w[a])[:corrected]).to eq(%w[z])
     end
   end
+
+  describe "#correct_nbest" do
+    # Feeds fixed per-round label distributions; #detect_with_confidence is
+    # derived from the same script so #correct and #correct_nbest can be
+    # compared on identical input.
+    let(:distribution_decoder_class) do
+      Class.new(described_class) do
+        attr_accessor :dist_script
+
+        def detect_distributions(_words, _top_k)
+          @dist_script.shift || []
+        end
+
+        def detect_with_confidence(_words)
+          (@dist_script.shift || []).filter_map do |d|
+            best = d[:top].first
+            next if best.nil? || d[:keep_confidence] >= best[:confidence]
+
+            { index: d[:index], label: best[:label],
+              confidence: best[:confidence].round(4),
+              keep_confidence: d[:keep_confidence].round(4) }
+          end
+        end
+      end
+    end
+
+    let(:tagger_stub) { Struct.new(:serving_config).new({}) }
+
+    # Round 0 fires $REPLACE_were at 1 (alt $REPLACE_was2 at 0.2) and
+    # leaves two promotable decisions ($REPLACE_We 0.1, $REPLACE_early 0.05);
+    # round 1 fires $REPLACE_later at 2 (alt $REPLACE_latest 0.1);
+    # round 2 converges.
+    let(:script) do
+      [
+        [
+          { index: 0, top: [{ label: "$REPLACE_We", confidence: 0.1 }],
+            keep_confidence: 0.9 },
+          { index: 1, top: [{ label: "$REPLACE_were", confidence: 0.7 },
+                            { label: "$REPLACE_was2", confidence: 0.2 }],
+            keep_confidence: 0.1 },
+          { index: 2, top: [{ label: "$REPLACE_early", confidence: 0.05 }],
+            keep_confidence: 0.95 }
+        ],
+        [
+          { index: 0, top: [{ label: "$REPLACE_They2", confidence: 0.02 }],
+            keep_confidence: 0.98 },
+          { index: 1, top: [{ label: "$REPLACE_be", confidence: 0.02 }],
+            keep_confidence: 0.98 },
+          { index: 2, top: [{ label: "$REPLACE_later", confidence: 0.6 },
+                            { label: "$REPLACE_latest", confidence: 0.1 }],
+            keep_confidence: 0.2 }
+        ],
+        []
+      ]
+    end
+
+    def nbest(script_steps, words: %w[They was late], **options)
+      options = { top_k: 3, gray_floor: 0.05, max_promote: 2 }.merge(options)
+      d = distribution_decoder_class.new(
+        tagger: tagger_stub, rounds: options.delete(:rounds) || 4,
+        min_confidence: options.delete(:min_confidence) || 0.5,
+        margin: options.delete(:margin)
+      )
+      d.dist_script = script_steps.map(&:dup)
+      d.correct_nbest(words, **options)
+    end
+
+    it "returns the same baseline as #correct" do
+      correct_decoder = distribution_decoder_class.new(tagger: tagger_stub, rounds: 4,
+                                                       min_confidence: 0.5)
+      correct_decoder.dist_script = script.map(&:dup)
+      expect(correct_decoder.correct(%w[They was late])[:corrected]).to eq(%w[They were later])
+      expect(nbest(script)[:baseline]).to eq(%w[They were later])
+    end
+
+    it "emits unique candidates tagged with their kind" do
+      result = nbest(script)
+      tokens = result[:candidates].map { |c| c[:tokens] }
+      expect(tokens.uniq.length).to eq(tokens.length)
+      expect(result[:candidates].map { |c| c[:kind] }.uniq)
+        .to include("baseline", "round_stop", "flip_keep", "flip_label", "promote")
+      expect(result[:candidates].first[:kind]).to eq("baseline")
+      expect(result[:rounds_executed]).to eq(3)
+    end
+
+    it "carries the later-round edit when an earlier edit is reverted" do
+      result = nbest(script)
+      reverted = result[:candidates].find { |c| c[:tokens] == %w[They was later] }
+      expect(reverted).not_to be_nil
+      expect(reverted[:kind]).to eq("flip_keep")
+      expect(reverted[:delta_channel]).to be_within(1e-4).of(Math.log(0.3 / 0.7))
+    end
+
+    it "drops a later decision whose token the variant replaced" do
+      result = nbest(script)
+      early = result[:candidates].find { |c| c[:tokens] == %w[They were early] }
+      expect(early).not_to be_nil
+      expect(early[:kind]).to eq("promote")
+      expect(early[:delta_channel]).to be_within(1e-4).of(Math.log(0.05))
+    end
+
+    it "swaps a fired edit for its runner-up label" do
+      result = nbest(script)
+      alt = result[:candidates].find { |c| c[:tokens] == %w[They was2 later] }
+      expect(alt).not_to be_nil
+      expect(alt[:kind]).to eq("flip_label")
+      expect(alt[:delta_channel]).to be_within(1e-4).of(Math.log(0.2 / 0.7))
+    end
+
+    it "promotes a KEEP decision above the gray floor" do
+      result = nbest(script)
+      promoted = result[:candidates].find { |c| c[:tokens] == %w[We were later] }
+      expect(promoted).not_to be_nil
+      expect(promoted[:kind]).to eq("promote")
+      expect(promoted[:delta_channel]).to be_within(1e-4).of(Math.log(0.1))
+    end
+
+    it "emits earlier round snapshots as round_stop candidates" do
+      result = nbest(script)
+      stop0 = result[:candidates].find { |c| c[:tokens] == %w[They was late] }
+      stop1 = result[:candidates].find { |c| c[:tokens] == %w[They were late] }
+      expect(stop0[:kind]).to eq("round_stop")
+      expect(stop0[:rounds]).to eq(0)
+      expect(stop0[:delta_channel]).to be_within(1e-4)
+        .of(Math.log(0.3 / 0.7) + Math.log(0.4 / 0.6))
+      expect(stop1[:kind]).to eq("round_stop")
+      expect(stop1[:delta_channel]).to be_within(1e-4).of(Math.log(0.4 / 0.6))
+    end
+
+    it "applies the margin gate when tracing rounds" do
+      dist = [[{ index: 1, top: [{ label: "$REPLACE_were", confidence: 0.3 }],
+                 keep_confidence: 0.2 }]]
+      fired = nbest(dist, rounds: 1, min_confidence: 0.0, margin: 1.0)
+      expect(fired[:baseline]).to eq(%w[They were late])
+      gated = nbest(dist, rounds: 1, min_confidence: 0.0, margin: 2.0)
+      expect(gated[:baseline]).to eq(%w[They was late])
+      promoted = gated[:candidates].find { |c| c[:tokens] == %w[They were late] }
+      expect(promoted[:kind]).to eq("promote")
+      expect(promoted[:delta_channel]).to be_within(1e-4).of(Math.log(0.3))
+    end
+  end
 end
