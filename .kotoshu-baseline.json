@@ -1259,7 +1259,7 @@
       "file": "CHANGELOG.md",
       "line": 54,
       "word": "aarch",
-      "count": 3
+      "count": 4
     },
     {
       "file": "CHANGELOG.md",
@@ -1517,7 +1517,7 @@
       "file": "CHANGELOG.md",
       "line": 48,
       "word": "dev",
-      "count": 3
+      "count": 5
     },
     {
       "file": "CHANGELOG.md",
@@ -1863,6 +1863,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 71,
+      "word": "len",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 415,
       "word": "lenis",
       "count": 1
@@ -1925,7 +1931,7 @@
       "file": "CHANGELOG.md",
       "line": 252,
       "word": "magnus",
-      "count": 2
+      "count": 4
     },
     {
       "file": "CHANGELOG.md",
@@ -1979,7 +1985,7 @@
       "file": "CHANGELOG.md",
       "line": 64,
       "word": "mingw",
-      "count": 1
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",
@@ -2177,7 +2183,7 @@
       "file": "CHANGELOG.md",
       "line": 28,
       "word": "rb",
-      "count": 18
+      "count": 19
     },
     {
       "file": "CHANGELOG.md",
@@ -2519,7 +2525,7 @@
       "file": "CHANGELOG.md",
       "line": 64,
       "word": "ucrt",
-      "count": 1
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",

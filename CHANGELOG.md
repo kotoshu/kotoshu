@@ -67,6 +67,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   asserts the RubyGems ruby_version bounds of the sliced gems.
 
 ### Changed
+- The native extension upgrades `magnus` from 0.9.0 to 0.9.5 (with
+  `magnus-macros` 0.9.1). 0.9.5 carries `rb_len_t`, the 64-bit length
+  type Ruby 4.1 introduced on 64-bit Windows, so the two mingw-ucrt
+  platform gems now ship the Ruby 4.1 slice too (`>= 3.1, < 4.2.dev`;
+  aarch64-mingw-ucrt `>= 3.4, < 4.2.dev`): all ten native platform gems
+  admit Ruby 4.1, and the release verify job's 4.1 coverage guard
+  covers every one of them. 0.9.3 also keeps `$!` intact when Rust
+  rescues a Ruby exception (Ruby bug #22240).
 - The `lutaml` runtime dependency is floored at `~> 0.12.48`: earlier
   0.12.x releases carry a Ruby 4.1 platform slice built against
   4.1.0-preview1 (ABI 5), and 0.12.48 is the first release without it
