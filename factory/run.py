@@ -1,6 +1,7 @@
 """KLF orchestrator — all seven stages, laws encoded.
 
-Stages: make-corpus | teach | verify | train | package | eval | publish
+Stages: make-corpus | teach | verify | train | package | eval |
+        calibrate | publish
 
 Registry-driven: segmentation dispatch, data sources, and routes come
 from factory/registry/<lang>.yaml. Per-language SOTA techniques are
@@ -410,6 +411,55 @@ def eval_stage(lang):
     _hf_job(f"eval-{lang}", bash, mounts=mounts, image="ruby:3.4")
 
 
+def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
+              workers="4", limit=None, precision_floor=0.0,
+              no_write_serving=False, no_upload=False):
+    """Per-language calibration sweep (issue #462): decode the held-out
+    slice at a grid of MIN_CONFIDENCE values through the Ruby serving
+    path on an HF Job, score each point with the gate scorer (official
+    M2 for en, gold_score for the corruption-gold slices), and select
+    the operating point (max F0.5; tie-break higher precision). The
+    in-job body (factory/calibrate_job.py) uploads the sweep table
+    (calibration.json) and, when it differs, the chosen serving.json to
+    kotoshu/gec-artifacts/<artifact>."""
+    reg = registry(lang)
+    ev = reg.get("eval", {})
+    artifact = artifact or lang
+    official = bool(ev.get("official") or lang == "en")
+    slices = ev.get("slices") or []
+    if slice_name is None:
+        slice_name = "conll14_sources.txt" if official else (
+            slices[0] if slices else f"{lang}_heldout_sources.txt")
+    grid = grid or "0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9"
+    mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
+              f"{HERE}:/app/factory:ro",
+              f"hf://datasets/kotoshu/gec-artifacts/{artifact}:/model:ro",
+              "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
+    gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
+                   "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
+                   "'yeptris:~> 0.6' && ")
+    py_install = ("apt-get update -qq && apt-get install -y -qq "
+                  "python3-minimal python3-pip >/dev/null 2>&1 && "
+                  "python3 -m pip install -q --break-system-packages numpy "
+                  "huggingface_hub && ")
+    args = (f"python3 /app/factory/calibrate_job.py --lang {lang} "
+            f"--artifact {artifact} --slice {slice_name} --grid {grid} "
+            f"--rounds 4 --workers {workers} "
+            f"--precision-floor {precision_floor}")
+    if official:
+        args += " --official"
+    if gold:
+        args += f" --gold {gold}"
+    if limit:
+        args += f" --limit {limit}"
+    if no_write_serving:
+        args += " --no-write-serving"
+    if no_upload:
+        args += " --no-upload"
+    _hf_job(f"calibrate-{lang}", gem_install + py_install + args,
+            mounts=mounts, image="ruby:3.4")
+
+
 def publish(lang):
     """HUB-FLOW publish: copy packaged artifacts (kotoshu/gec-artifacts)
     into the public model repo kotoshu/grammar-{short}. No mounts."""
@@ -434,7 +484,7 @@ print('PUBLISHED')
 
 STAGES = {"make-corpus": make_corpus, "teach": teach, "verify": verify,
           "train": train, "package": package, "eval": eval_stage,
-          "publish": publish}
+          "calibrate": calibrate, "publish": publish}
 
 
 def main():
@@ -442,8 +492,22 @@ def main():
     ap.add_argument("stage", choices=sorted(STAGES))
     ap.add_argument("lang")
     ap.add_argument("--conc", default="8")
+    ap.add_argument("--artifact")
+    ap.add_argument("--slice", dest="slice_name")
+    ap.add_argument("--gold")
+    ap.add_argument("--grid")
+    ap.add_argument("--workers", default="4")
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--precision-floor", type=float, default=0.0)
+    ap.add_argument("--no-write-serving", action="store_true")
+    ap.add_argument("--no-upload", action="store_true")
     a = ap.parse_args()
     kw = {"conc": a.conc} if a.stage == "teach" else {}
+    if a.stage == "calibrate":
+        kw = {k: getattr(a, k) for k in
+              ("artifact", "slice_name", "gold", "grid", "workers", "limit",
+               "precision_floor", "no_write_serving", "no_upload")
+              if getattr(a, k) not in (None, False)}
     STAGES[a.stage](a.lang, **kw)
 
 

@@ -17,8 +17,12 @@ output = ARGV[2]
 thresholds_path = ARGV[3]
 abort "usage: gector_decode MODEL_DIR IN OUT [THRESHOLDS.json]" unless model_dir && input && output
 
-label_thresholds = {}
-label_thresholds = JSON.parse(File.read(thresholds_path))["thresholds"] if thresholds_path
+# nil (no thresholds file) lets the decoder defer to the artifact's
+# serving.json label_thresholds (issue #462) before falling back to
+# min_confidence.
+label_thresholds = if thresholds_path
+                     JSON.parse(File.read(thresholds_path))["thresholds"]
+                   end
 
 rounds = (ENV["ROUNDS"] || "2").to_i
 # Without dev-tuned per-label thresholds, a 0.0 floor lets every non-KEEP

@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Per-label serving thresholds in `serving.json` (`label_thresholds`,
+  alongside `min_confidence`): `GectorDecoder` defers to the artifact's
+  per-label thresholds when the caller does not pass them explicitly;
+  explicit caller values win and unlisted labels fall back to
+  `min_confidence` (#462).
+- The `calibrate` factory stage (`factory/run.py calibrate <lang>`,
+  `factory/calibrate_job.py`): decodes a held-out slice over a grid of
+  `MIN_CONFIDENCE` values through the Ruby serving path on an HF Job,
+  scores each point with the gate scorer (official M² for en,
+  `gold_score` otherwise), and records the sweep table
+  (`calibration.json`) with the chosen operating point (max F0.5,
+  tie-break higher precision) and its `serving.json` (#462).
 - Code-aware checking: `Kotoshu.check(text, code: true)`,
   `Kotoshu.check_file(path, code: true)` and `kotoshu check --code`
   split source-code identifiers into their word parts
