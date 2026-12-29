@@ -1,0 +1,23 @@
+# English large-encoder candidate (#419 direction 2, owner-approved 350 MB
+# English exception): same real-mix data and recipe as deberta-en-real-mix
+# with a deberta-v3-large class encoder.
+lang: deberta-en-large
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-large
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-large
+ckpt_vol: gec/deberta-en-large
+tokenizer: microsoft/deberta-v3-large
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
