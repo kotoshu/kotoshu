@@ -225,6 +225,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 114,
+      "word": "CoNLL",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 14,
       "word": "CodeTokenizer",
       "count": 1
@@ -401,7 +407,7 @@
       "file": "CHANGELOG.md",
       "line": 201,
       "word": "GectorDecoder",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -521,7 +527,7 @@
       "file": "CHANGELOG.md",
       "line": 11,
       "word": "Kotoshu",
-      "count": 58
+      "count": 59
     },
     {
       "file": "CHANGELOG.md",
@@ -599,7 +605,7 @@
       "file": "CHANGELOG.md",
       "line": 932,
       "word": "LoadError",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -971,7 +977,7 @@
       "file": "CHANGELOG.md",
       "line": 141,
       "word": "SPM",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1313,13 +1319,13 @@
       "file": "CHANGELOG.md",
       "line": 802,
       "word": "autoload",
-      "count": 7
+      "count": 8
     },
     {
       "file": "CHANGELOG.md",
       "line": 938,
       "word": "autoloads",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1386,6 +1392,12 @@
       "line": 365,
       "word": "bindgen",
       "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 103,
+      "word": "bpe",
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1499,7 +1511,7 @@
       "file": "CHANGELOG.md",
       "line": 167,
       "word": "deberta",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1535,7 +1547,7 @@
       "file": "CHANGELOG.md",
       "line": 145,
       "word": "dir",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1835,7 +1847,7 @@
       "file": "CHANGELOG.md",
       "line": 12,
       "word": "kotoshu",
-      "count": 97
+      "count": 101
     },
     {
       "file": "CHANGELOG.md",
@@ -2183,7 +2195,7 @@
       "file": "CHANGELOG.md",
       "line": 28,
       "word": "rb",
-      "count": 19
+      "count": 22
     },
     {
       "file": "CHANGELOG.md",
@@ -2231,6 +2243,12 @@
       "file": "CHANGELOG.md",
       "line": 1201,
       "word": "reranking",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 112,
+      "word": "rescanned",
       "count": 1
     },
     {
@@ -2307,6 +2325,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 103,
+      "word": "segmenter",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 6,
       "word": "semver",
       "count": 1
@@ -2343,9 +2367,21 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 111,
+      "word": "softmax",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 460,
       "word": "spellcheckable",
       "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 103,
+      "word": "spm",
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -2495,7 +2531,7 @@
       "file": "CHANGELOG.md",
       "line": 433,
       "word": "tokenizers",
-      "count": 4
+      "count": 5
     },
     {
       "file": "CHANGELOG.md",
@@ -2669,7 +2705,7 @@
       "file": "CHANGELOG.md",
       "line": 105,
       "word": "zh",
-      "count": 5
+      "count": 7
     },
     {
       "file": "CHANGELOG.md",
