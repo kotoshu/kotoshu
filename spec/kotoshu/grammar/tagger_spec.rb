@@ -87,6 +87,28 @@ RSpec.describe "hybrid grammar checking (ONNX-gated)", :onnx do
     expect(hybrid.check("The quick brown fox jumps over the lazy dog.")).to be_empty
   end
 
+  it "exposes per-word top-k label distributions consistent with detect" do
+    words = "They was late for the meeting".split
+    dists = tagger.label_distributions(words, top_k: 3)
+    expect(dists.map { |d| d[:index] }).to eq((0...words.length).to_a)
+    dists.each do |d|
+      expect(d[:top].length).to be <= 3
+      confidences = d[:top].map { |t| t[:confidence] }
+      expect(confidences).to eq(confidences.sort.reverse)
+      expect(d[:keep_confidence]).to be_between(0.0, 1.0)
+    end
+    detected = tagger.detect(words).to_h { |f| [f[:index], f[:label]] }
+    dists.each do |d|
+      best = d[:top].first
+      predicted = if best.nil? || d[:keep_confidence] >= best[:confidence]
+                    nil
+                  else
+                    best[:label]
+                  end
+      expect(detected[d[:index]]).to eq(predicted)
+    end
+  end
+
   it "byte-BPE tokenization matches the reference fixture" do
     fixture = Yeptris::JSON.load(File.read(File.expand_path("../../fixtures/grammar/bpe_conformance.json", __dir__)))
     tokenizer = Kotoshu::Grammar::ByteBpe.new(
