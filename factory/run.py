@@ -413,7 +413,7 @@ def eval_stage(lang):
 
 def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
               workers="4", limit=None, precision_floor=0.0,
-              no_write_serving=False, no_upload=False):
+              no_write_serving=False, no_upload=False, pair_gold=None):
     """Per-language calibration sweep (issue #462): decode the held-out
     slice at a grid of MIN_CONFIDENCE values through the Ruby serving
     path on an HF Job, score each point with the gate scorer (official
@@ -450,6 +450,8 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
         args += " --official"
     if gold:
         args += f" --gold {gold}"
+    if pair_gold:
+        args += f" --pair-gold {pair_gold}"
     if limit:
         args += f" --limit {limit}"
     if no_write_serving:
@@ -495,6 +497,7 @@ def main():
     ap.add_argument("--artifact")
     ap.add_argument("--slice", dest="slice_name")
     ap.add_argument("--gold")
+    ap.add_argument("--pair-gold")
     ap.add_argument("--grid")
     ap.add_argument("--workers", default="4")
     ap.add_argument("--limit", type=int)
@@ -505,9 +508,9 @@ def main():
     kw = {"conc": a.conc} if a.stage == "teach" else {}
     if a.stage == "calibrate":
         kw = {k: getattr(a, k) for k in
-              ("artifact", "slice_name", "gold", "grid", "workers", "limit",
-               "precision_floor", "no_write_serving", "no_upload")
-              if getattr(a, k) not in (None, False)}
+              ("artifact", "slice_name", "gold", "pair_gold", "grid",
+               "workers", "limit", "precision_floor", "no_write_serving",
+               "no_upload") if getattr(a, k) not in (None, False)}
     STAGES[a.stage](a.lang, **kw)
 
 

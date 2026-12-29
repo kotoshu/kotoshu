@@ -55,14 +55,53 @@ def slice_lines(path, limit):
     return lines[:limit] if limit else lines
 
 
-def build_gold_tsv(src_path, slice_name, gold_arg, limit):
+def build_paired_gold_tsv(src_lines, clean_path, min_sim=0.6):
+    """Pair corrupted sources to an unaligned clean-gold corpus by best
+    token alignment (es probe slices: probe sources are corrupted copies
+    of a subset of the clean corpus). Requires a unique best match per
+    source above min_sim; builds /tmp/calib/gold.tsv."""
+    import difflib
+    clean = slice_lines(clean_path, 0)
+    clean_toks = [c.split() for c in clean]
+    used = set()
+    gold_tsv = os.path.join(OUT_DIR, "gold.tsv")
+    with open(gold_tsv, "w", encoding="utf-8") as f:
+        for s in src_lines:
+            st = s.split()
+            best, best_j, second = -1.0, -1, -1.0
+            for j, ct in enumerate(clean_toks):
+                sim = difflib.SequenceMatcher(None, st, ct,
+                                              autojunk=False).ratio()
+                if sim > best:
+                    second, best, best_j = best, sim, j
+                elif sim > second:
+                    second = sim
+            if best < min_sim:
+                raise SystemExit(f"gold pairing weak ({best:.3f} < {min_sim}): {s[:120]}")
+            if best_j in used:
+                raise SystemExit(f"gold pairing ambiguous: {s[:120]}")
+            if best - second < 0.1:
+                raise SystemExit(f"gold pairing not unique ({best:.3f} vs "
+                                 f"{second:.3f}): {s[:120]}")
+            used.add(best_j)
+            f.write(f"{s}\t{clean[best_j]}\n")
+    return gold_tsv
+
+
+def build_gold_tsv(src_path, slice_name, gold_arg, limit, pair_gold=""):
     """Write /tmp/calib/gold.tsv for a corruption-gold slice.
 
     A gold file is either a tab-separated "corrupted<TAB>clean" TSV or a
     clean-sentences file aligned 1:1 with the sources; the latter is
     paired into a TSV. The slice file name (not a --limit temp copy)
-    selects the gold candidate."""
+    selects the gold candidate. pair_gold names an unaligned clean
+    corpus to align against the sources."""
     src_lines = slice_lines(src_path, limit)
+    if pair_gold:
+        path = pair_gold if os.path.isabs(pair_gold) else f"/code/data/{pair_gold}"
+        if not os.path.exists(path):
+            raise SystemExit(f"clean gold missing: {path}")
+        return build_paired_gold_tsv(src_lines, path), []
     if not gold_arg:
         base = os.path.basename(slice_name)
         for suffix in ("_sources.txt", ".txt"):
@@ -165,6 +204,7 @@ def main():
     ap.add_argument("--artifact", required=True)
     ap.add_argument("--slice", dest="slice_name", required=True)
     ap.add_argument("--gold", default="")
+    ap.add_argument("--pair-gold", default="")
     ap.add_argument("--official", action="store_true")
     ap.add_argument("--grid", default=DEFAULT_GRID)
     ap.add_argument("--rounds", type=int, default=4)
@@ -195,7 +235,7 @@ def main():
     else:
         scorer = "gold_score"
         gold_tsv, _ = build_gold_tsv(src_path, args.slice_name, args.gold,
-                                     args.limit)
+                                     args.limit, args.pair_gold)
 
     rows = []
     errors = []
