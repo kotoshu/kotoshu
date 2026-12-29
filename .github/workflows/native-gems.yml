@@ -119,28 +119,19 @@ jobs:
           recipe-rev: ${{ env.RB_SYS_DOCK_RECIPE_REV }}
           rust-toolchain: ${{ env.RB_SYS_DOCK_RUST_TOOLCHAIN }}
 
-      # The cross ruby set (kotoshu#405): 4.1.0 on every platform except
-      # mingw-ucrt. Ruby 4.1 makes rb_len_t 64-bit on 64-bit Windows (NEWS
-      # Feature #22400), so the dock builds the mingw cross rubies with
-      # SIZEOF_RB_LEN_T=8; magnus 0.9 passes c_long (32-bit there) for every
-      # length argument and does not compile against that ABI. The Windows
-      # platform gems keep the 3.1-4.0 binaries and a Ruby 4.1 install there
-      # builds the extension from source through rb-sys 0.9.130's stable-API
-      # fallback. Restore 4.1.0 for mingw once magnus carries rb_len_t.
+      # The cross ruby set (kotoshu#405): 4.1.0 on every platform, mingw-ucrt
+      # included. Ruby 4.1 makes rb_len_t 64-bit on 64-bit Windows (NEWS
+      # Feature #22400) and the dock builds the mingw cross rubies with
+      # SIZEOF_RB_LEN_T=8; magnus 0.9.5 carries rb_len_t (0.9.0 passed the
+      # 32-bit c_long and did not compile against that ABI).
       #
       # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
       # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
       # which rb-sys-dock reads directly when --ruby-versions is omitted.
       - name: Name the cross ruby set for this platform
         id: rubies
-        env:
-          PLATFORM: ${{ matrix.ruby-platform }}
         run: |
-          if [[ "$PLATFORM" == *mingw* ]]; then
-            echo "ruby_cc_version=4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
-          else
-            echo "ruby_cc_version=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
-          fi
+          echo "ruby_cc_version=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
 
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
@@ -404,12 +395,54 @@ jobs:
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb --slice 4.1
 
+  smoke-41-windows:
+    name: Smoke test Windows x64 on Ruby 4.1
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'x64-mingw-ucrt')
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
+  smoke-41-windows-arm:
+    name: Smoke test Windows ARM64 on Ruby 4.1
+    needs: [native, ci-data]
+    if: contains(fromJSON(needs.ci-data.outputs.platforms), 'aarch64-mingw-ucrt')
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-aarch64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
   # Source install on Ruby 4.1: the fallback path a Ruby 4.1 install takes
-  # where no precompiled 4.1 binary exists (both mingw-ucrt gems cap below
-  # 4.1; RubyInstaller has no 4.1 build yet). This leg installs the SOURCE
-  # gem on Ruby 4.1 with a Rust toolchain and proves the engine loads.
-  # ruby/setup-ruby v1.350.1 ships Ruby 4.1.0 final, so `ruby-version: 4.1`
-  # resolves to the final release (keep the action at @v1).
+  # where no precompiled binary exists (the source gem on any other host).
+  # This leg installs the SOURCE gem on Ruby 4.1 with a Rust toolchain and
+  # proves the engine loads. ruby/setup-ruby v1.350.1 ships Ruby 4.1.0
+  # final, so `ruby-version: 4.1` resolves to the final release (keep the
+  # action at @v1).
   smoke-ruby-41-source:
     name: Smoke test source gem on Ruby 4.1
     if: github.event.inputs.platforms == ''

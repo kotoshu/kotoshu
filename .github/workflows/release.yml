@@ -190,28 +190,19 @@ jobs:
           recipe-rev: ${{ env.RB_SYS_DOCK_RECIPE_REV }}
           rust-toolchain: ${{ env.RB_SYS_DOCK_RUST_TOOLCHAIN }}
 
-      # The cross ruby set (kotoshu#405): 4.1.0 on every platform except
-      # mingw-ucrt. Ruby 4.1 makes rb_len_t 64-bit on 64-bit Windows (NEWS
-      # Feature #22400), so the dock builds the mingw cross rubies with
-      # SIZEOF_RB_LEN_T=8; magnus 0.9 passes c_long (32-bit there) for every
-      # length argument and does not compile against that ABI. The Windows
-      # platform gems keep the 3.1-4.0 binaries and a Ruby 4.1 install there
-      # builds the extension from source through rb-sys 0.9.130's stable-API
-      # fallback. Restore 4.1.0 for mingw once magnus carries rb_len_t.
+      # The cross ruby set (kotoshu#405): 4.1.0 on every platform, mingw-ucrt
+      # included. Ruby 4.1 makes rb_len_t 64-bit on 64-bit Windows (NEWS
+      # Feature #22400) and the dock builds the mingw cross rubies with
+      # SIZEOF_RB_LEN_T=8; magnus 0.9.5 carries rb_len_t (0.9.0 passed the
+      # 32-bit c_long and did not compile against that ABI).
       #
       # rb_sys 0.9.130 pins rake-compiler-dock 1.12.0, whose cross-rubies map
       # and image have no Ruby 4.1: pass the ruby set via RUBY_CC_VERSION,
       # which rb-sys-dock reads directly when --ruby-versions is omitted.
       - name: Name the cross ruby set for this platform
         id: rubies
-        env:
-          PLATFORM: ${{ matrix.ruby-platform }}
         run: |
-          if [[ "$PLATFORM" == *mingw* ]]; then
-            echo "ruby_cc_version=4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
-          else
-            echo "ruby_cc_version=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
-          fi
+          echo "ruby_cc_version=4.1.0:4.0.7:3.4.11:3.3.12:3.2.11:3.1.7" >> "$GITHUB_OUTPUT"
 
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
@@ -476,12 +467,52 @@ jobs:
           gem install pkg/kotoshu-*.gem --no-document
           ruby .github/scripts/test_installed_gem.rb --slice 4.1
 
+  smoke-41-windows:
+    name: Smoke test Windows x64 on Ruby 4.1
+    needs: native
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-x64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
+  smoke-41-windows-arm:
+    name: Smoke test Windows ARM64 on Ruby 4.1
+    needs: native
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: cross-gem-aarch64-mingw-ucrt
+          path: pkg/
+      - name: Install and test gem
+        shell: bash
+        run: |
+          gem install pkg/kotoshu-*.gem --no-document
+          ruby .github/scripts/test_installed_gem.rb --slice 4.1
+
   # Plan 134: the release asserts its own completeness. A silently
   # failed platform-gem push would otherwise ship a partial release
   # green. This job queries the RubyGems API for the exact version x
   # platform coverage and fails on anything missing.
   verify:
-    needs: [release, native, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm, smoke-41-linux, smoke-41-linux-arm, smoke-41-macos-arm, smoke-41-macos-intel]
+    needs: [release, native, stub-x64-mingw32, smoke-linux, smoke-linux-arm, smoke-macos-arm, smoke-macos-intel, smoke-windows, smoke-windows-arm, smoke-41-linux, smoke-41-linux-arm, smoke-41-macos-arm, smoke-41-macos-intel, smoke-41-windows, smoke-41-windows-arm]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -514,17 +545,17 @@ jobs:
           echo "guard: all twelve artifacts live for ${VERSION}"
 
           # Ruby 4.1 coverage guard (kotoshu#405): every platform gem
-          # with a precompiled 4.1 binary must admit Ruby 4.1 on RubyGems.
-          # The two mingw-ucrt gems cap below 4.1 (Ruby 4.1's 64-bit
-          # rb_len_t on 64-bit Windows does not compile with magnus 0.9),
-          # where a Ruby 4.1 install builds the extension from source.
+          # carries a precompiled 4.1 binary (magnus 0.9.5 supplies the
+          # rb_len_t the 64-bit Windows ABI needs) and must admit Ruby 4.1
+          # on RubyGems. The x64-mingw32 stub is the one lib-only platform
+          # gem and is not part of the set.
           curl -sf "https://rubygems.org/api/v1/versions/kotoshu.json" \
             | python3 -c "
               import json, sys
               RUBY41 = {'x86_64-linux', 'aarch64-linux', 'arm-linux',
                         'x86_64-linux-musl', 'aarch64-linux-musl', 'arm-linux-musl',
-                        'arm64-darwin', 'x86_64-darwin'}
-              CAPPED = {'x64-mingw-ucrt', 'aarch64-mingw-ucrt'}
+                        'arm64-darwin', 'x86_64-darwin',
+                        'x64-mingw-ucrt', 'aarch64-mingw-ucrt'}
               seen = {}
               for v in json.load(sys.stdin):
                   if v['number'] == '${VERSION}':
@@ -532,13 +563,8 @@ jobs:
               bad = {p: seen.get(p) for p in sorted(RUBY41) if '< 4.2.dev' not in (seen.get(p) or '')}
               if bad:
                   sys.exit('Ruby 4.1 not admitted on the platform gems: %r' % bad)
-              cap = {p: seen.get(p) for p in sorted(CAPPED) if '< 4.1.dev' not in (seen.get(p) or '')}
-              if cap:
-                  sys.exit('Ruby 4.1 must stay capped on the mingw gems: %r' % cap)
               for p in sorted(RUBY41):
                   print('guard: %s admits Ruby 4.1 (%s)' % (p, seen[p]))
-              for p in sorted(CAPPED):
-                  print('guard: %s caps below Ruby 4.1 (%s)' % (p, seen[p]))
             "
 
           # Surface guard (plan 138's lesson, learned the hard way on
