@@ -9,9 +9,11 @@ module Kotoshu
       # @param tagger [Tagger] the trained label tagger
       # @param rounds [Integer] apply-and-retag iterations
       # @param min_confidence [Float] skip labels below this softmax
-      # @param label_thresholds [Hash{String=>Float}] per-label minimum
+      # @param label_thresholds [Hash{String=>Float}, nil] per-label minimum
       #   confidence (GECToR's dev-tuned thresholds); labels absent
-      #   fall back to min_confidence
+      #   fall back to min_confidence. nil defers to the artifact's
+      #   serving.json label_thresholds (issue #462); an explicit hash
+      #   wins over the artifact.
       # @param margin [Float, nil] when set, fire an edit only if
       #   p(edit) >= margin * p($KEEP). Keeps mid-confidence models
       #   honest where the KEEP prior crushes absolute softmax mass
@@ -20,7 +22,7 @@ module Kotoshu
       # min_confidence: nil defers to the artifact's serving.json
       # calibration (issue #292) before falling back to 0.0.
       def initialize(tagger:, rounds: 2, min_confidence: nil,
-                     label_thresholds: {}, margin: nil)
+                     label_thresholds: nil, margin: nil)
         @tagger = tagger
         @rounds = rounds
         @min_confidence = if min_confidence.nil?
@@ -28,7 +30,11 @@ module Kotoshu
                           else
                             min_confidence
                           end
-        @label_thresholds = label_thresholds
+        @label_thresholds = if label_thresholds.nil?
+                              tagger.serving_config&.fetch("label_thresholds", {}) || {}
+                            else
+                              label_thresholds
+                            end
         @margin = margin
       end
 

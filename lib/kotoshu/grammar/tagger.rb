@@ -38,8 +38,9 @@ module Kotoshu
       attr_reader :labels, :model, :tokenizer
 
       # Per-model serving calibration from the artifact's serving.json
-      # (issue #292): { "min_confidence" => 0.7 } and friends. Empty when
-      # the artifact carries no calibration.
+      # (issues #292, #462): { "min_confidence" => 0.7, "label_thresholds" =>
+      # { "$REPLACE_foo" => 0.5 } } and friends. Empty when the artifact
+      # carries no calibration.
       attr_accessor :serving_config
 
       # @param model_path [String] int8 ONNX tagger
@@ -72,8 +73,9 @@ module Kotoshu
       #
       # @param dir [String]
       # @return [Tagger]
-      # The artifact's serving.json calibration (issue #292): per-model
-      # serving defaults such as min_confidence. Empty hash when absent.
+      # The artifact's serving.json calibration (issues #292, #462):
+      # per-model serving defaults such as min_confidence and
+      # label_thresholds. Empty hash when absent.
       def self.load_serving_config(dir)
         path = File.join(dir, "serving.json")
         File.exist?(path) ? Yeptris::JSON.load(File.read(path)) : {}

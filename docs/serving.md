@@ -51,6 +51,16 @@ model lands, these apply without re-litigating.
 - **MIN_CONFIDENCE is per-model** (issue #292): the 0.3 default
   over-fires; mc0.5 lifted both slices on the cjk v9 line. Calibrate on
   the gate slice and record the default on the card.
+- **`serving.json` carries the calibration, including optional
+  `label_thresholds`** (issue #462): `GectorDecoder` defers both
+  `min_confidence` and `label_thresholds` to the artifact when the
+  caller passes `nil`; explicit caller values win and labels absent
+  from `label_thresholds` fall back to `min_confidence`. Run
+  `factory/run.py calibrate <lang>` (an HF Job) to sweep
+  `MIN_CONFIDENCE` over the held-out slice, score each point (official
+  M² for en, `gold_score` otherwise), and upload the sweep table
+  (`calibration.json`) plus the chosen `serving.json` (max F0.5,
+  tie-break higher precision) to `kotoshu/gec-artifacts/<artifact>/`.
 - ROUNDS>1 compounds argmax noise in uncalibrated decoders — R4 scored
   below R1 on the deberta-ur gate until calibration exists.
 
