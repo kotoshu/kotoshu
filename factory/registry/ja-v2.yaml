@@ -1,0 +1,28 @@
+# ja-v2 — the Japanese lane rebuilt on the DeepSeek teacher output (#446,
+# owner decision 2026-12-28: switch the ja lane to the DeepSeek teacher).
+# Corpus: scripts/ja_v2_ds_prep.py replays the factory verify gate on
+# teacher/ja_v2/ds_out.jsonl — 64,755 unique inputs, 19,245 exact (29.7%),
+# 38,948 near-length variants kept, 6,562 dropped -> 58,193 gector rows
+# (label-density gate: 1.00 edits/sent, DELETE share 0.000; sha256
+# 51d7d6f9c4296c5709d2aadf05a2454ce3c9be43c5e3e5343ccd5b4650f73a79).
+# Same recipe as ja-v1 (mdeberta-v3-base, 3 rounds, top_labels 8000); the
+# eval slice is JWTD, decoded through suika.
+lang: ja-v2
+script: han
+segmentation: pre_segmented
+prompt_lang: ja
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 3
+base:
+  prune_corpus: base_ja.txt
+rate: 0.8
+top_labels: 8000
+ckpt_repo: kotoshu/gec-ckpt-ja-v2
+ckpt_vol: gec/ja-v2
+tokenizer: microsoft/mdeberta-v3-base
+eval:
+  slices:
+    - ja_jwtd_heldout_eval_sources.txt
