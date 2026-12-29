@@ -401,7 +401,7 @@
       "file": "CHANGELOG.md",
       "line": 201,
       "word": "GectorDecoder",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -1805,7 +1805,7 @@
       "file": "CHANGELOG.md",
       "line": 82,
       "word": "json",
-      "count": 15
+      "count": 18
     },
     {
       "file": "CHANGELOG.md",
@@ -1859,7 +1859,7 @@
       "file": "CHANGELOG.md",
       "line": 593,
       "word": "lang",
-      "count": 4
+      "count": 5
     },
     {
       "file": "CHANGELOG.md",
@@ -2153,7 +2153,7 @@
       "file": "CHANGELOG.md",
       "line": 32,
       "word": "py",
-      "count": 2
+      "count": 4
     },
     {
       "file": "CHANGELOG.md",
@@ -12591,6 +12591,12 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 55,
+      "word": "GectorDecoder",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
       "line": 100,
       "word": "JSON",
       "count": 1
@@ -12725,7 +12731,7 @@
       "file": "docs/serving.md",
       "line": 100,
       "word": "gec",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/serving.md",
@@ -12749,7 +12755,7 @@
       "file": "docs/serving.md",
       "line": 41,
       "word": "json",
-      "count": 3
+      "count": 6
     },
     {
       "file": "docs/serving.md",
@@ -12761,7 +12767,13 @@
       "file": "docs/serving.md",
       "line": 94,
       "word": "kotoshu",
-      "count": 2
+      "count": 3
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 59,
+      "word": "lang",
+      "count": 1
     },
     {
       "file": "docs/serving.md",
@@ -12851,7 +12863,7 @@
       "file": "docs/serving.md",
       "line": 10,
       "word": "py",
-      "count": 4
+      "count": 5
     },
     {
       "file": "docs/serving.md",
