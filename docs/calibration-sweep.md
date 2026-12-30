@@ -63,3 +63,9 @@ the same two files at the root of `kotoshu/grammar-ur`.
   zh-Hans and zh-Hant; the Japanese and Korean slices of the shared
   cjk artifact were not part of this sweep — Korean has its dedicated
   model, and Japanese needs the suika segmenter).
+- Propagation (issue #474): the public model repos `grammar-fr`
+  (0.999), `grammar-es` (1.0), `grammar-ru` (0.9), `grammar-cjk` (0.95)
+  and `grammar-ko` (1.0) carry the chosen `serving.json` and the sweep
+  table `calibration.json` next to the weights, and their model cards
+  point to this document. `factory/run.py publish` copies both files
+  when the artifact carries them.

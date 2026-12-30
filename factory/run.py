@@ -474,16 +474,27 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
 
 def publish(lang):
     """HUB-FLOW publish: copy packaged artifacts (kotoshu/gec-artifacts)
-    into the public model repo kotoshu/grammar-{short}. No mounts."""
+    into the public model repo kotoshu/grammar-{short}. No mounts.
+
+    Serving files travel with the weights (issue #474): serving.json is
+    the calibrated operating point written by the calibrate stage, and
+    calibration.json is the sweep table behind it. Both are copied when
+    the artifact carries them."""
     short = lang.split("_")[0]
     repo = f"kotoshu/grammar-{short}"
     inner = f"""
 from huggingface_hub import HfApi
 api = HfApi()
 api.create_repo({repo!r}, private=True, exist_ok=True)
+src = 'kotoshu/gec-artifacts'
+present = set(api.list_repo_files(src, repo_type='dataset'))
 for f in ('gec-tagger.int8.onnx', 'labels.json', 'pieces.json',
-          'charsmap.json', 'parity.json'):
-    api.copy_file(src_repo_type='dataset', src_repo_id='kotoshu/gec-artifacts',
+          'charsmap.json', 'parity.json', 'serving.json',
+          'calibration.json'):
+    if f in ('serving.json', 'calibration.json') and '{lang}/' + f not in present:
+        print('skip (absent in artifact)', f)
+        continue
+    api.copy_file(src_repo_type='dataset', src_repo_id=src,
                   src_path_in_repo='{lang}/' + f, repo_id={repo!r},
                   commit_message='v0.1.0 ' + f)
     print('published', f)
