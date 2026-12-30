@@ -19,7 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scores each point with the gate scorer (official M² for en,
   `gold_score` otherwise), and records the sweep table
   (`calibration.json`) with the chosen operating point (max F0.5,
-  tie-break higher precision) and its `serving.json` (#462).
+  tie-break higher precision) and its `serving.json` (#462). `--seg zh`
+  word-segments Chinese slices 1:1 before decoding (as the eval stage
+  does), comma-separated `--slice` values aggregate multi-slice sweeps
+  (zh-Hans + zh-Hant) weighted by sentence count, and `--model-repo` /
+  `--upload-repo` / `--upload-type model` calibrate weights held in a
+  private model repo (ur). The full per-language table is in
+  `docs/calibration-sweep.md`.
 - Code-aware checking: `Kotoshu.check(text, code: true)`,
   `Kotoshu.check_file(path, code: true)` and `kotoshu check --code`
   split source-code identifiers into their word parts

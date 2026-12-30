@@ -407,7 +407,7 @@
       "file": "CHANGELOG.md",
       "line": 201,
       "word": "GectorDecoder",
-      "count": 2
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",
@@ -425,7 +425,7 @@
       "file": "CHANGELOG.md",
       "line": 246,
       "word": "Hant",
-      "count": 3
+      "count": 4
     },
     {
       "file": "CHANGELOG.md",
@@ -1613,7 +1613,7 @@
       "file": "CHANGELOG.md",
       "line": 113,
       "word": "eval",
-      "count": 9
+      "count": 10
     },
     {
       "file": "CHANGELOG.md",
@@ -1967,7 +1967,7 @@
       "file": "CHANGELOG.md",
       "line": 111,
       "word": "md",
-      "count": 24
+      "count": 25
     },
     {
       "file": "CHANGELOG.md",
@@ -2219,7 +2219,7 @@
       "file": "CHANGELOG.md",
       "line": 108,
       "word": "repo",
-      "count": 11
+      "count": 14
     },
     {
       "file": "CHANGELOG.md",
@@ -2321,6 +2321,12 @@
       "file": "CHANGELOG.md",
       "line": 215,
       "word": "seeked",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 22,
+      "word": "seg",
       "count": 1
     },
     {
@@ -2603,7 +2609,7 @@
       "file": "CHANGELOG.md",
       "line": 96,
       "word": "ur",
-      "count": 7
+      "count": 8
     },
     {
       "file": "CHANGELOG.md",
@@ -2705,7 +2711,7 @@
       "file": "CHANGELOG.md",
       "line": 105,
       "word": "zh",
-      "count": 7
+      "count": 10
     },
     {
       "file": "CHANGELOG.md",
@@ -10688,6 +10694,210 @@
       "count": 2
     },
     {
+      "file": "docs/calibration-sweep.md",
+      "line": 58,
+      "word": "CLE",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 14,
+      "word": "CoNLL",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 4,
+      "word": "GectorDecoder",
+      "count": 2
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 35,
+      "word": "Hant",
+      "count": 2
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 6,
+      "word": "argmax",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 19,
+      "word": "cjk",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 4,
+      "word": "cpu",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 15,
+      "word": "de",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 14,
+      "word": "deberta",
+      "count": 11
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 29,
+      "word": "el",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 15,
+      "word": "eval",
+      "count": 14
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 8,
+      "word": "gec",
+      "count": 2
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 19,
+      "word": "hans",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 19,
+      "word": "hant",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 15,
+      "word": "heldout",
+      "count": 20
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 8,
+      "word": "json",
+      "count": 6
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 20,
+      "word": "ko",
+      "count": 4
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 8,
+      "word": "kotoshu",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 35,
+      "word": "mc",
+      "count": 5
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 23,
+      "word": "nl",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 45,
+      "word": "onnx",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 16,
+      "word": "perf",
+      "count": 5
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 3,
+      "word": "py",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 37,
+      "word": "rb",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 21,
+      "word": "repo",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 18,
+      "word": "ru",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 65,
+      "word": "segmenter",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 39,
+      "word": "softmax",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 28,
+      "word": "sr",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 65,
+      "word": "suika",
+      "count": 1
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 15,
+      "word": "txt",
+      "count": 21
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 26,
+      "word": "uk",
+      "count": 3
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 10,
+      "word": "ur",
+      "count": 6
+    },
+    {
+      "file": "docs/calibration-sweep.md",
+      "line": 19,
+      "word": "zh",
+      "count": 9
+    },
+    {
       "file": "docs/embeddings_architecture_v2_plan.md",
       "line": 730,
       "word": "'custom'",
@@ -12833,7 +13043,7 @@
       "file": "docs/serving.md",
       "line": 60,
       "word": "md",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/serving.md",
@@ -12915,6 +13125,12 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 65,
+      "word": "repo",
+      "count": 2
+    },
+    {
+      "file": "docs/serving.md",
       "line": 12,
       "word": "roberta",
       "count": 1
@@ -12923,6 +13139,12 @@
       "file": "docs/serving.md",
       "line": 31,
       "word": "ru",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 64,
+      "word": "seg",
       "count": 1
     },
     {
@@ -12989,7 +13211,7 @@
       "file": "docs/serving.md",
       "line": 106,
       "word": "zh",
-      "count": 2
+      "count": 3
     },
     {
       "file": "docs/source-registry.md",

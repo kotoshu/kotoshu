@@ -413,7 +413,8 @@ def eval_stage(lang):
 
 def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
               workers="4", limit=None, precision_floor=0.0,
-              no_write_serving=False, no_upload=False, pair_gold=None):
+              no_write_serving=False, no_upload=False, pair_gold=None,
+              seg=None, model_repo=None, upload_repo=None, upload_type=None):
     """Per-language calibration sweep (issue #462): decode the held-out
     slice at a grid of MIN_CONFIDENCE values through the Ruby serving
     path on an HF Job, score each point with the gate scorer (official
@@ -421,7 +422,8 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
     the operating point (max F0.5; tie-break higher precision). The
     in-job body (factory/calibrate_job.py) uploads the sweep table
     (calibration.json) and, when it differs, the chosen serving.json to
-    kotoshu/gec-artifacts/<artifact>."""
+    kotoshu/gec-artifacts/<artifact> (or the model repo for private
+    weights via --model-repo/--upload-repo/--upload-type model)."""
     reg = registry(lang)
     ev = reg.get("eval", {})
     artifact = artifact or lang
@@ -431,9 +433,14 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
         slice_name = "conll14_sources.txt" if official else (
             slices[0] if slices else f"{lang}_heldout_sources.txt")
     grid = grid or "0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9"
+    upload_repo = upload_repo or "kotoshu/gec-artifacts"
+    upload_type = upload_type or "dataset"
+    if model_repo:
+        model_mount = f"hf://models/{model_repo}:/model:ro"
+    else:
+        model_mount = f"hf://datasets/{upload_repo}/{artifact}:/model:ro"
     mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
-              f"{HERE}:/app/factory:ro",
-              f"hf://datasets/kotoshu/gec-artifacts/{artifact}:/model:ro",
+              f"{HERE}:/app/factory:ro", model_mount,
               "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
     gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
                    "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
@@ -445,13 +452,16 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
     args = (f"python3 /app/factory/calibrate_job.py --lang {lang} "
             f"--artifact {artifact} --slice {slice_name} --grid {grid} "
             f"--rounds 4 --workers {workers} "
-            f"--precision-floor {precision_floor}")
+            f"--precision-floor {precision_floor} "
+            f"--upload-repo {upload_repo} --upload-type {upload_type}")
     if official:
         args += " --official"
     if gold:
         args += f" --gold {gold}"
     if pair_gold:
         args += f" --pair-gold {pair_gold}"
+    if seg:
+        args += f" --seg {seg}"
     if limit:
         args += f" --limit {limit}"
     if no_write_serving:
@@ -498,6 +508,10 @@ def main():
     ap.add_argument("--slice", dest="slice_name")
     ap.add_argument("--gold")
     ap.add_argument("--pair-gold")
+    ap.add_argument("--seg")
+    ap.add_argument("--model-repo")
+    ap.add_argument("--upload-repo")
+    ap.add_argument("--upload-type")
     ap.add_argument("--grid")
     ap.add_argument("--workers", default="4")
     ap.add_argument("--limit", type=int)
@@ -508,7 +522,8 @@ def main():
     kw = {"conc": a.conc} if a.stage == "teach" else {}
     if a.stage == "calibrate":
         kw = {k: getattr(a, k) for k in
-              ("artifact", "slice_name", "gold", "pair_gold", "grid",
+              ("artifact", "slice_name", "gold", "pair_gold", "seg",
+               "model_repo", "upload_repo", "upload_type", "grid",
                "workers", "limit", "precision_floor", "no_write_serving",
                "no_upload") if getattr(a, k) not in (None, False)}
     STAGES[a.stage](a.lang, **kw)
