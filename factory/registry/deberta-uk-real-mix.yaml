@@ -2,8 +2,8 @@
 # (kotoshu/kotoshu#482): the deberta-uk corruption pack (54,823 single-
 # token-substitution rows) plus the UA-GEC gec-only train split
 # (CC BY 4.0; scripts/build_uagec_gector.py → 14,496 rows, 27,410 edits:
-# REPLACE 16,578 / APPEND 4,584 / DELETE 4,819 / MERGE 752 /
-# TRANSFORM 677; 1.89 edits/sentence, $DELETE share 0.176; the 48 source
+# REPLACE 16,580 / APPEND 4,584 / DELETE 4,819 / MERGE 752 /
+# TRANSFORM 675; 1.89 edits/sentence, $DELETE share 0.176; the 48 source
 # sentences that also occur in the test split are dropped).  Same recipe
 # as deberta-uk.  The published deberta-uk alphabet is $KEEP + 4,999
 # $REPLACE labels only — it cannot delete, insert or merge.
