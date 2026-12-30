@@ -180,6 +180,7 @@ family.
 | prepositions | prepositions | 0.5967 | 0.3397 | 0.5183 | +0.0010 | -0.0059 |
 | capitalization | capitalization | 0.5960 | 0.3375 | 0.5168 | -0.0005 | -0.0074 |
 | best | verb_form 30k + det_number 30k + verb_tense 30k + noun_number 30k (120k) | 0.5956 | 0.3501 | 0.5224 | +0.0051 | -0.0018 |
+| best-full | same 120k rows on the full real-mix (2,874,934 rows) | 0.6322 | 0.4482 | 0.5842 | -0.0012 vs 0.5854 baseline | — |
 
 Reading of the table:
 
@@ -199,10 +200,14 @@ Reading of the table:
   four times the pack rows still lose to a quarter of that in real-mix
   rows. The `best-full` arm (`deberta-en-synth-best-full`, 2,874,934
   rows) folds the same 120k rows into the full real-mix for the direct
-  comparison with the 0.5854 baseline; its train job runs detached and
-  the result is recorded on #483 when it lands.
+  comparison with the 0.5854 ROUNDS=4 baseline: F0.5 0.5842
+  (P 0.6322, R 0.4482) — -0.0012 against the real-mix baseline (recall
+  +0.0026 at precision -0.0030), inside gate noise. On the full recipe
+  the winning-rule mix is a null: it does not improve the published
+  real-mix line.
 - Caveats: the screening base is 11% of the real-mix and reaches F0.5
   0.5173, far from the converged 0.5854 model; a pack's marginal value
   can differ at full scale. Each arm is one training run (no seed
   averaging); deltas below ~0.003 are not distinguishable from gate
-  noise.
+  noise. The full-recipe result (0.5842 vs 0.5854) shows the screening
+  null holds at scale.
