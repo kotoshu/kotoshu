@@ -1,0 +1,36 @@
+# ja-v3 — ja-v2's corpus re-segmented with suika (the serving/eval
+# segmenter, #446). ja-v2 trained on the old scripts/ja_segment_corpus.rb
+# chunks (mean 8.84 tokens/sentence, 16.0% of tokens > 20 chars) while
+# serving and the JWTD eval pre-segment raw text through suika (JWTD
+# slice: mean 36.7 tokens/sentence, 0.04% long), so it copy-through at
+# decode (JWTD F0.5 0.0077). scripts/ja_v3_reseg_prep.rb joins the same
+# 58,193 DeepSeek-teacher pairs to raw text and re-parses them with
+# suika (same fix as scripts/ja_v3_reseg.rb, the 2026-11-17 gate 0.0039);
+# scripts/ja_v3_reseg_prep.py runs gector_prep + the label-density gate:
+# 58,193 pairs -> 47,358 gector rows (10,835 over the 90-token row
+# filter; label-density gate: 1.11 edits/sent, DELETE share 0.095; 44.83
+# tokens/sent, 0.26% tokens > 20 chars, 1.95 chars/token; sha256
+# 49268f44e75d786efb7044eb0901266113de7da64d3ded9da5a2f354f2420ffd).
+# The teacher exact/variant gate is unchanged (19,245 verified + 38,948
+# variant kept: it adjudicated teacher agreement in the pre-resegmentation
+# token space). Same recipe as ja-v2 (mdeberta-v3-base, 3 rounds,
+# top_labels 8000); the eval slice is JWTD, decoded through suika.
+lang: ja-v3
+script: han
+segmentation: pre_segmented
+prompt_lang: ja
+encoder: microsoft/mdeberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 3
+base:
+  prune_corpus: base_ja.txt
+rate: 0.8
+top_labels: 8000
+ckpt_repo: kotoshu/gec-ckpt-ja-v3
+ckpt_vol: gec/ja-v3
+tokenizer: microsoft/mdeberta-v3-base
+eval:
+  slices:
+    - ja_jwtd_heldout_eval_sources.txt
