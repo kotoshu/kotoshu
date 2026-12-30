@@ -1,0 +1,30 @@
+# English merged-recipe large-encoder candidate (#476, parent #419/#425):
+# the merged corpus — real-mix (cLang-8 2,354,934 + MEGA 400,000) +
+# W&I+LOCNESS learner 34,067 + real-error strict mined rows 6,004 =
+# 2,795,005 rows (sha256
+# fa768477451acb6ec931a3bbcb51aec51456661739089f230cee11e613a0d345; the
+# deberta-en-real-mined corpus: mined rows deduplicated by (before, after)
+# and excluded against the frozen real-word eval and CoNLL-14, label-density
+# gate PASS 1.14 edits/sent, DELETE share 0.219) — on the deberta-v3-large
+# encoder with the deberta-en-large recipe (1 round, keep 0.3, bf16;
+# 350 MB English exception).
+lang: deberta-en-large-merged
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-large
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-large-merged
+ckpt_vol: gec/deberta-en-large-merged
+tokenizer: microsoft/deberta-v3-large
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
