@@ -13799,7 +13799,7 @@
       "file": "docs/synthetic-rule-pack.md",
       "line": 66,
       "word": "confusables",
-      "count": 1
+      "count": 3
     },
     {
       "file": "docs/synthetic-rule-pack.md",
@@ -13811,19 +13811,19 @@
       "file": "docs/synthetic-rule-pack.md",
       "line": 9,
       "word": "deberta",
-      "count": 8
+      "count": 12
     },
     {
       "file": "docs/synthetic-rule-pack.md",
       "line": 57,
       "word": "det",
-      "count": 2
+      "count": 4
     },
     {
       "file": "docs/synthetic-rule-pack.md",
       "line": 69,
       "word": "dup",
-      "count": 2
+      "count": 3
     },
     {
       "file": "docs/synthetic-rule-pack.md",
@@ -13901,7 +13901,7 @@
       "file": "docs/synthetic-rule-pack.md",
       "line": 65,
       "word": "punct",
-      "count": 4
+      "count": 6
     },
     {
       "file": "docs/synthetic-rule-pack.md",
@@ -13925,7 +13925,7 @@
       "file": "docs/synthetic-rule-pack.md",
       "line": 60,
       "word": "sva",
-      "count": 2
+      "count": 5
     },
     {
       "file": "docs/synthetic-rule-pack.md",

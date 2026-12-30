@@ -151,5 +151,52 @@ real-mix plus the winning packs).
 
 ## Results
 
-See the issue #483 comment for the per-rule table and the best-mix
-candidate.
+Reference on the same evaluation pipeline (factory package -> artifact ->
+Ruby decode ROUNDS=4, MIN_CONFIDENCE default -> m2scorer
+`--max_unchanged_words 2`, fixed lib from origin/main): the published
+`deberta-en-real-mix` artifact scores **F0.5 0.5854** (P 0.6352,
+R 0.4456), the ROUNDS=4 baseline.
+
+Screening grid: 15 arms, each trained with the `deberta-en-real-mix`
+recipe on the 300k-row base sample (base F0.5 0.5173), the more-data
+control (+30k further real-mix rows), and one 30k-row rule pack per
+family.
+
+| arm | pack rows = 30,000 unless noted | P | R | F0.5 | delta vs base | delta vs control |
+|---|---|---:|---:|---:|---:|---:|
+| base | — (300k real-mix sample) | 0.5898 | 0.3468 | 0.5173 | — | — |
+| control | +30k further real-mix rows | 0.6000 | 0.3482 | 0.5242 | +0.0069 | — |
+| verb_form | verb_form | 0.6018 | 0.3489 | 0.5256 | +0.0083 | +0.0014 |
+| determiner | det_number | 0.6037 | 0.3422 | 0.5237 | +0.0064 | -0.0005 |
+| verb_tense | verb_tense | 0.5988 | 0.3477 | 0.5232 | +0.0059 | -0.0010 |
+| noun_number | noun_number | 0.6007 | 0.3446 | 0.5230 | +0.0057 | -0.0012 |
+| confusables | confusables | 0.5958 | 0.3504 | 0.5226 | +0.0053 | -0.0016 |
+| word_order | word_order | 0.5993 | 0.3444 | 0.5221 | +0.0048 | -0.0021 |
+| punctuation | punct_comma_drop 20k + punct_comma_insert 10k | 0.5963 | 0.3472 | 0.5215 | +0.0042 | -0.0027 |
+| insertion | word_dup 15k + insert_word 15k | 0.6003 | 0.3416 | 0.5213 | +0.0040 | -0.0029 |
+| sva | sva_verb 15k + sva_suffix 15k (25,252 rows: corpus exhausted) | 0.5987 | 0.3435 | 0.5212 | +0.0039 | -0.0030 |
+| word_drop | word_drop | 0.5960 | 0.3464 | 0.5209 | +0.0036 | -0.0033 |
+| articles | articles 10k + the_drop 10k + article_drop 10k | 0.5970 | 0.3420 | 0.5195 | +0.0022 | -0.0047 |
+| prepositions | prepositions | 0.5967 | 0.3397 | 0.5183 | +0.0010 | -0.0059 |
+| capitalization | capitalization | 0.5960 | 0.3375 | 0.5168 | -0.0005 | -0.0074 |
+
+Reading of the table:
+
+- Every rule family adds something over the bare 300k base (mean delta
+  +0.0042), but the generic more-data control (+0.0069 from 30k further
+  real-mix rows) absorbs almost all of it: no rule family beats the
+  control by more than +0.0014, which is within gate noise on 1,312
+  sentences. At a 10% share on this base, a synthetic pack is worth about
+  as much as extra real data, not more.
+- The ordering is over-fitted by construction (single seed per arm, one
+  gate); the four families with the largest delta over base are
+  `verb_form`, `det_number`, `verb_tense` and `noun_number`. The
+  `best` arm (`deberta-en-synth-best`, 420k rows) folds those four packs
+  (120k rows) into the screening base; the `best-full` arm
+  (`deberta-en-synth-best-full`, 2,874,934 rows) folds them into the full
+  real-mix for the direct comparison with the 0.5854 baseline.
+- Caveats: the screening base is 11% of the real-mix and reaches F0.5
+  0.5173, far from the converged 0.5854 model; a pack's marginal value
+  can differ at full scale. Each arm is one training run (no seed
+  averaging); deltas below ~0.003 are not distinguishable from gate
+  noise.
