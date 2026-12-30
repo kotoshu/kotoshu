@@ -42,10 +42,11 @@ def main() -> None:
     from safetensors.numpy import load_file
 
     model = onnx.load(args.onnx)
-    # 2-D 768-wide initializers include FFN weights (out,in) = (3072,768);
-    # a small pruned vocab (e.g. deberta-ur: 2857 rows) is SMALLER than
-    # that, so "largest" picks the FFN matrix. The embedding is the
-    # largest candidate whose rows actually exist in the full checkpoint.
+    # 2-D hidden-width initializers include FFN weights (out,in) =
+    # (4*hidden, hidden); a small pruned vocab (e.g. deberta-ur: 2857
+    # rows) is SMALLER than that, so "largest" picks the FFN matrix. The
+    # width comes from the full checkpoint's embedding, not a constant:
+    # deberta-v3-base is 768 wide, deberta-v3-large is 1024.
     full = load_file(args.full_ckpt)
     we_keys = [k for k in full if "word_embeddings" in k and full[k].ndim == 2]
     assert len(we_keys) >= 1, f"no word_embeddings matrix in {args.full_ckpt}"
@@ -62,8 +63,9 @@ def main() -> None:
           flush=True)
     full_rows = {full_emb[i].tobytes() for i in range(full_emb.shape[0])}
 
+    width = full_emb.shape[1]
     cands = [i for i in model.graph.initializer
-             if len(i.dims) == 2 and i.dims[1] == 768]
+             if len(i.dims) == 2 and i.dims[1] == width]
     emb_init = None
     for c in sorted(cands, key=lambda i: -i.dims[0]):
         if c.dims[0] < 100:
@@ -75,7 +77,8 @@ def main() -> None:
             emb_init = c
             break
     assert emb_init is not None, \
-        "no 768-wide ONNX initializer matches full-checkpoint rows"
+        (f"no {width}-wide ONNX initializer matches full-checkpoint rows "
+         f"({emb_key} {full_emb.shape})")
     emb = onnx.numpy_helper.to_array(emb_init)
     if emb.dtype != np.float32:
         emb = emb.astype(np.float32)
