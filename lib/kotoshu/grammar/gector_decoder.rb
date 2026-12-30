@@ -74,13 +74,12 @@ module Kotoshu
           # One round's edits land against that round's original positions:
           # apply right-to-left so DELETE/APPEND/MERGE shifts never stale the
           # indices of edits still to their left (GECToR reference semantics).
-          findings.select do |f|
+          passed = findings.select do |f|
             gate = f[:confidence] >= threshold_for(f[:label])
             gate &&= f[:confidence] >= @margin * f[:keep_confidence] if @margin
             gate && f[:index] < tokens.length
           end
-            .sort_by { |f| -f[:index] }
-            .each do |f|
+          apply_order(passed).each do |f|
             before_token = tokens[f[:index]]
             result = apply(f[:label], tokens, f[:index])
             next if result.nil?
@@ -247,10 +246,10 @@ module Kotoshu
             gate = f[:confidence] >= threshold_for(f[:label])
             gate &&= f[:confidence] >= @margin * f[:keep_confidence] if @margin
             gate && f[:index] < tokens.length
-          end.sort_by { |f| -f[:index] }
+          end
           before = tokens.dup
           fired = []
-          gated.each do |f|
+          apply_order(gated).each do |f|
             result = apply(f[:label], tokens, f[:index])
             next if result.nil?
 
@@ -356,13 +355,14 @@ module Kotoshu
           (additions[rd[:round]] || []).each do |a|
             actions << [a[:index], a[:label]]
           end
-          actions.filter_map do |orig_index, label|
+          resolved = actions.filter_map do |orig_index, label|
             index = map[orig_index]
             next if index.nil? || index >= tokens.length
 
-            [index, label]
-          end.sort_by { |index, _| -index }.each do |index, label|
-            result = apply(label, tokens, index)
+            { index: index, label: label }
+          end
+          apply_order(resolved).each do |f|
+            result = apply(f[:label], tokens, f[:index])
             tokens = result unless result.nil?
           end
         end
@@ -485,6 +485,21 @@ module Kotoshu
       end
 
       # Apply one label; returns the new token list or nil.
+      # Order gated findings right-to-left for application, dropping the
+      # $DELETE a $MERGE_x on its left consumes.  The label extractor pairs
+      # a 2->1 merge with $DELETE on the token it absorbs; applied
+      # right-to-left the DELETE would land first and the merge would then
+      # swallow the token AFTER the pair (or become a no-op at the end).
+      def apply_order(gated)
+        merging = {}
+        gated.each do |f|
+          merging[f[:index]] = true if f[:label].to_s.start_with?("$MERGE_")
+        end
+        gated.reject do |f|
+          f[:label] == "$DELETE" && f[:index].positive? && merging[f[:index] - 1]
+        end.sort_by { |f| -f[:index] }
+      end
+
       def apply(label, tokens, index)
         case label
         when /\A\$REPLACE_(.+)\z/ then tokens.dup.tap { |t| t[index] = Regexp.last_match(1) }

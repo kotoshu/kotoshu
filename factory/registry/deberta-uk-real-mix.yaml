@@ -1,0 +1,29 @@
+# deberta-uk-real-mix — the first measured uk real-learner rung
+# (kotoshu/kotoshu#482): the deberta-uk corruption pack (54,823 single-
+# token-substitution rows) plus the UA-GEC gec-only train split
+# (CC BY 4.0; scripts/build_uagec_gector.py → 14,496 rows, 27,410 edits:
+# REPLACE 16,580 / APPEND 4,584 / DELETE 4,819 / MERGE 752 /
+# TRANSFORM 675; 1.89 edits/sentence, $DELETE share 0.176; the 48 source
+# sentences that also occur in the test split are dropped).  Same recipe
+# as deberta-uk.  The published deberta-uk alphabet is $KEEP + 4,999
+# $REPLACE labels only — it cannot delete, insert or merge.
+lang: deberta-uk-real-mix
+script: latin
+segmentation: whitespace
+prompt_lang: uk
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: a10g-large
+base:
+  prune_corpus: base_uk.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-uk-deberta-real-mix
+ckpt_vol: gec/uk-deberta-real-mix
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  slices:
+    - uk_heldout_eval_sources.txt
