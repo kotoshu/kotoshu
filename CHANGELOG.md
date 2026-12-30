@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Sentence-level edit-acceptance head in `GectorDecoder#correct`
+  (issues #459, #477): `Kotoshu::Grammar::AcceptHead` is a linear
+  logistic model over a 59-feature trace of the decode (confidence,
+  keep-confidence and top-2 gap statistics, edit-kind mix, edit
+  counts, unigram log-frequency of the before/after tokens,
+  capitalization, sentence length). Weights ship next to
+  `serving.json` as `accept_head.json` and are enabled through
+  `"accept_head": {"enabled": true, "threshold": 0.25}` in
+  `serving.json`; `Tagger.from_dir` loads them onto
+  `Tagger#accept_head`, `GectorDecoder` defers to the artifact when no
+  explicit `accept_head:` is passed (`false` disables, an `AcceptHead`
+  instance wins), and a rejected sentence reverts to its source tokens.
+  On CoNLL-14 (ROUNDS=4, MIN_CONFIDENCE=0.3) the artifact's linear head
+  at threshold 0.25 lifts F0.5 from 0.5884 to 0.6029 (P 0.6641,
+  R 0.4405) at under 0.3 ms/sentence; defaults are unchanged when no
+  head is configured, and a parity spec replays the #459 feature
+  vectors, probabilities and decisions.
+- Channel-only n-best rescoring in the decoder (issues #460, #477):
+  `GectorDecoder#select_nbest` scores each `#correct_nbest` candidate
+  as `delta_channel` (or `delta_channel + alpha * scorer margin` when a
+  scorer callable is injected, the hook for the masked-LM path) and
+  picks the highest, ties keeping the baseline; `#rescore_nbest` runs
+  `#correct_nbest` and returns the selected candidate as `:corrected` /
+  `:selected`. `#correct_nbest` is unchanged.
 - Per-label serving thresholds in `serving.json` (`label_thresholds`,
   alongside `min_confidence`): `GectorDecoder` defers to the artifact's
   per-label thresholds when the caller does not pass them explicitly;

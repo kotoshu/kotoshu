@@ -19,10 +19,18 @@ module Kotoshu
       #   honest where the KEEP prior crushes absolute softmax mass
       #   (the 2026-10-31 ru v8 finding: absolute thresholds were
       #   anti-correlated with correctness).
+      # @param accept_head [AcceptHead, false, nil] sentence-level
+      #   edit-acceptance head applied after decode (issues #459,
+      #   #477). nil defers to the artifact's serving.json
+      #   accept_head block (the weights are loaded by Tagger.from_dir
+      #   from accept_head.json and sit on Tagger#accept_head); false
+      #   disables it; an AcceptHead instance is used as given. When
+      #   active, a sentence whose edit set scores below the head's
+      #   threshold reverts to the source tokens.
       # min_confidence: nil defers to the artifact's serving.json
       # calibration (issue #292) before falling back to 0.0.
       def initialize(tagger:, rounds: 2, min_confidence: nil,
-                     label_thresholds: nil, margin: nil)
+                     label_thresholds: nil, margin: nil, accept_head: nil)
         @tagger = tagger
         @rounds = rounds
         @min_confidence = if min_confidence.nil?
@@ -36,7 +44,12 @@ module Kotoshu
                               label_thresholds
                             end
         @margin = margin
+        @accept_head = resolve_accept_head(accept_head)
       end
+
+      # The sentence-level accept head in force for #correct (nil when
+      # disabled).
+      attr_reader :accept_head
 
       # The effective confidence floor for a label.
       def threshold_for(label)
@@ -44,14 +57,18 @@ module Kotoshu
       end
 
       # Correct a sentence: returns the corrected token list and the
-      # per-round predictions.
+      # applied edit trace.
       #
       # @param words [Array<String>]
-      # @return [Hash] { corrected:, rounds: [ {index, label, confidence} ] }
+      # @return [Hash] { corrected:, applied: [ { round:, index:,
+      #   label:, confidence:, keep_confidence:, second_confidence:,
+      #   before:, after: } ] }. When an accept head is active the
+      #   result also carries accept_probability: and accepted:; a
+      #   rejected edit set leaves corrected: as the source tokens.
       def correct(words)
         tokens = words.dup
         applied = []
-        @rounds.times do
+        @rounds.times do |round|
           findings = detect_with_confidence(tokens)
           changed = false
           # One round's edits land against that round's original positions:
@@ -64,16 +81,28 @@ module Kotoshu
           end
             .sort_by { |f| -f[:index] }
             .each do |f|
+            before_token = tokens[f[:index]]
             result = apply(f[:label], tokens, f[:index])
             next if result.nil?
 
             tokens = result
-            applied << f
+            applied << { round: round + 1, index: f[:index], label: f[:label],
+                         confidence: f[:confidence],
+                         keep_confidence: f[:keep_confidence],
+                         second_confidence: f[:second_confidence],
+                         before: before_token,
+                         after: extract_after(f[:label], before_token) }
             changed = true
           end
           break unless changed
         end
-        { corrected: tokens, applied: applied }
+        return { corrected: tokens, applied: applied } if @accept_head.nil?
+
+        features = AcceptHead.feature_vector(words, applied, @accept_head.freq)
+        probability = @accept_head.probability(features)
+        accepted = probability >= @accept_head.threshold
+        { corrected: accepted ? tokens : words.dup, applied: applied,
+          accept_probability: probability, accepted: accepted }
       end
 
       # Deduplicated candidate list keyed by the token sequence.
@@ -125,7 +154,76 @@ module Kotoshu
           rounds_executed: trace.length }
       end
 
+      # Pick the best candidate from a #correct_nbest result.
+      #
+      # A candidate's score is delta_channel + alpha * scorer margin.
+      # With no scorer this is pure channel rescoring (delta_channel,
+      # the log-probability of the candidate's edit decisions relative
+      # to the greedy decode — the same channel score the #460 pipeline
+      # used). A scorer callable receives (words, candidate) and
+      # returns the contextual margin, so the masked-LM path (#460) is
+      # an injected hook: e.g. a scorer returning the LM span margin
+      # with alpha tuned as in scripts/nbest_rescore.py.
+      # Ties keep the earlier candidate (the baseline is always first).
+      #
+      # @param words [Array<String>] the source sentence
+      # @param candidates [Array<Hash>] from #correct_nbest
+      # @param scorer [#call, nil] (words, candidate) -> Numeric margin
+      # @param alpha [Float] weight of the scorer margin
+      # @return [Hash, nil] the selected candidate
+      def select_nbest(words, candidates, scorer: nil, alpha: 1.0)
+        best = nil
+        best_score = nil
+        candidates.each do |candidate|
+          score = candidate[:delta_channel].to_f
+          score += alpha * scorer.call(words, candidate).to_f if scorer
+          next unless best.nil? || score > best_score + 1e-12
+
+          best = candidate
+          best_score = score
+        end
+        best
+      end
+
+      # N-best decode plus candidate selection: runs #correct_nbest,
+      # selects the best candidate with #select_nbest (channel-only
+      # unless a scorer hook is given), and returns the #correct_nbest
+      # result with the chosen tokens as :corrected and the chosen
+      # candidate as :selected.
+      #
+      # @param words [Array<String>]
+      # @param scorer [#call, nil] see #select_nbest
+      # @param alpha [Float] see #select_nbest
+      # @param nbest_options [Hash] forwarded to #correct_nbest
+      # @return [Hash]
+      def rescore_nbest(words, scorer: nil, alpha: 1.0, **nbest_options)
+        result = correct_nbest(words, **nbest_options)
+        selected = select_nbest(words, result[:candidates],
+                                scorer: scorer, alpha: alpha)
+        result.merge(corrected: selected[:tokens], selected: selected)
+      end
+
       private
+
+      # nil defers to the artifact's serving.json accept_head block
+      # (weights on Tagger#accept_head); false disables; an AcceptHead
+      # instance is explicit.
+      def resolve_accept_head(explicit)
+        return nil if explicit == false
+        return explicit if explicit.is_a?(AcceptHead)
+
+        config = @tagger.serving_config&.fetch("accept_head", nil)
+        enabled = explicit == true || (config.is_a?(Hash) && config["enabled"])
+        return nil unless enabled
+
+        head = @tagger.accept_head
+        if head.nil?
+          raise ArgumentError,
+                "accept head enabled but the tagger carries no accept head weights " \
+                "(load them with AcceptHead.from_file)"
+        end
+        head
+      end
 
       # Run the greedy round loop, keeping each round's token state, the
       # gated findings it applied, and the tagger's per-word label
@@ -336,19 +434,53 @@ module Kotoshu
           row = logits[pos]
           next if row.nil? # beyond the returned window: no prediction exists
 
-          max = row.max
-          exps = row.map { |v| Math.exp(v - max) }
+          # Top two labels in one pass (best = argmax, second = runner-up
+          # probability for the accept-head's confidence gap features).
+          best = 0
+          best_v = -Float::INFINITY
+          second = 0
+          second_v = -Float::INFINITY
+          row.each_with_index do |v, idx|
+            if v > best_v
+              second_v = best_v
+              second = best
+              best_v = v
+              best = idx
+            elsif v > second_v
+              second_v = v
+              second = idx
+            end
+          end
+          exps = row.map { |v| Math.exp(v - best_v) }
           sum = exps.sum
-          best = row.each_with_index.max_by { |v, _| v }[1]
           per_word[word_index] = { label_id: best, confidence: exps[best] / sum,
-                                   keep_confidence: exps[keep_id] / sum }
+                                   keep_confidence: exps[keep_id] / sum,
+                                   second_confidence: exps[second] / sum }
         end
         per_word.filter_map do |index, pred|
           label = labels[pred[:label_id].to_s]
           next if label.nil? || label == "$KEEP"
 
           { index: index, label: label, confidence: pred[:confidence].round(4),
-            keep_confidence: pred[:keep_confidence].round(4) }
+            keep_confidence: pred[:keep_confidence].round(4),
+            second_confidence: pred[:second_confidence].round(4) }
+        end
+      end
+
+      # The tokens an applied label produces from the token it replaces —
+      # the accept head's before/after features (issue #459 semantics).
+      def extract_after(label, before_token)
+        case label
+        when /\A\$REPLACE_(.+)\z/, /\A\$APPEND_(.+)\z/, /\A\$MERGE_(.+)\z/
+          Regexp.last_match(1).split
+        when "$DELETE" then []
+        when "$TRANSFORM_VERB_S" then [Morphology.inflect_3sg(before_token)]
+        when "$TRANSFORM_VERB_ED" then [inflect_past(before_token)]
+        when "$TRANSFORM_VERB_ING" then [inflect_ing(before_token)]
+        when "$TRANSFORM_VERB_BASE" then [Morphology.uninflect_3sg(before_token)]
+        when "$TRANSFORM_CASE_CAPITALIZE" then [before_token.capitalize]
+        when "$TRANSFORM_CASE_LOWER" then [before_token.downcase]
+        else []
         end
       end
 

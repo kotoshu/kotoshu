@@ -66,6 +66,33 @@ model lands, these apply without re-litigating.
   `--upload-type model` cover private weights kept in a model repo.
   The measured table for every shipped model is in
   `docs/calibration-sweep.md`.
+- **The sentence-level accept head ships as an artifact file, enabled
+  from `serving.json`** (issues #459, #477). The trained linear gate
+  (`en.accept-gate.linear.json`, including its 80k-word unigram
+  log-frequency table) is published beside the artifact's
+  `serving.json` as `accept_head.json`, and `serving.json` enables it
+  with `"accept_head": {"enabled": true, "threshold": 0.25}` while
+  `min_confidence` stays 0.3. `Tagger.from_dir` loads the weights onto
+  `Tagger#accept_head`; `GectorDecoder#correct` records the edit trace
+  (round, index, label, confidence, keep-confidence, runner-up
+  confidence, before/after tokens), extracts the 59 features in Ruby
+  (`Kotoshu::Grammar::AcceptHead`), scores p(accept) and reverts a
+  sentence's whole edit set to the source below the threshold. Passing
+  `accept_head: false` to the decoder disables it; an explicit
+  `AcceptHead` instance wins over `serving.json`; no accept-head block
+  leaves the decode unchanged. Measured on CoNLL-14 (ROUNDS=4): at
+  `MIN_CONFIDENCE=0.3` F0.5 0.5884 -> 0.6029 (P 0.6641, R 0.4405);
+  at `MIN_CONFIDENCE=0.0` 0.5835 -> 0.5987. Feature extraction plus
+  scoring costs under 0.3 ms per sentence (<0.2% of decode time).
+- **N-best rescoring is a hook, not a bundled model** (issues #460,
+  #477): `GectorDecoder#correct_nbest` emits candidates with
+  `delta_channel`; `GectorDecoder#select_nbest` picks the maximum of
+  `delta_channel` (channel-only) or `delta_channel + alpha * scorer
+  margin` when a scorer callable is injected, and `#rescore_nbest`
+  returns the selected candidate as `:corrected`/`:selected`. The
+  masked-LM scorer of #460 stays outside the gem: the callable hook
+  accepts any contextual margin, so no extra runtime dependency is
+  added and `#correct_nbest` keeps its defaults.
 - ROUNDS>1 compounds argmax noise in uncalibrated decoders — R4 scored
   below R1 on the deberta-ur gate until calibration exists.
 

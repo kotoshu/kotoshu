@@ -43,6 +43,11 @@ module Kotoshu
       # carries no calibration.
       attr_accessor :serving_config
 
+      # The sentence-level accept head loaded from the artifact's
+      # accept_head.json when serving.json enables it (issues #459,
+      # #477); nil otherwise.
+      attr_accessor :accept_head
+
       # @param model_path [String] int8 ONNX tagger
       # @param labels_path [String] labels.json shipped with the model
       # @param vocab_path [String] distilroberta vocab.json (roberta layout)
@@ -58,6 +63,7 @@ module Kotoshu
         @model = OnnxRuntime::Model.new(model_path, **session_options)
         @labels = Yeptris::JSON.load(File.read(labels_path))
         @serving_config = {}
+        @accept_head = nil
         @tokenizer =
           if pieces_path
             SpmBpe.new(pieces_path, charsmap_path)
@@ -104,6 +110,7 @@ module Kotoshu
               )
             end
         t.serving_config = serving
+        t.accept_head = AcceptHead.load(dir, serving["accept_head"])
         t
       end
 

@@ -51,6 +51,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 12,
+      "word": "AcceptHead",
+      "count": 2
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 620,
       "word": "ActiveModel",
       "count": 2
@@ -227,7 +233,7 @@
       "file": "CHANGELOG.md",
       "line": 114,
       "word": "CoNLL",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -407,7 +413,7 @@
       "file": "CHANGELOG.md",
       "line": 201,
       "word": "GectorDecoder",
-      "count": 3
+      "count": 6
     },
     {
       "file": "CHANGELOG.md",
@@ -527,7 +533,7 @@
       "file": "CHANGELOG.md",
       "line": 11,
       "word": "Kotoshu",
-      "count": 59
+      "count": 60
     },
     {
       "file": "CHANGELOG.md",
@@ -545,7 +551,7 @@
       "file": "CHANGELOG.md",
       "line": 117,
       "word": "LM",
-      "count": 2
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",
@@ -1547,7 +1553,7 @@
       "file": "CHANGELOG.md",
       "line": 145,
       "word": "dir",
-      "count": 2
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",
@@ -1817,7 +1823,7 @@
       "file": "CHANGELOG.md",
       "line": 82,
       "word": "json",
-      "count": 18
+      "count": 21
     },
     {
       "file": "CHANGELOG.md",
@@ -2061,6 +2067,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 29,
+      "word": "nbest",
+      "count": 5
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 415,
       "word": "ne",
       "count": 2
@@ -2253,8 +2265,20 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 32,
+      "word": "rescore",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 342,
       "word": "rescores",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 28,
+      "word": "rescoring",
       "count": 1
     },
     {
@@ -2585,6 +2609,12 @@
       "file": "CHANGELOG.md",
       "line": 30,
       "word": "unicode",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 15,
+      "word": "unigram",
       "count": 1
     },
     {
@@ -12813,6 +12843,12 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 79,
+      "word": "AcceptHead",
+      "count": 2
+    },
+    {
+      "file": "docs/serving.md",
       "line": 12,
       "word": "ByteBpe",
       "count": 1
@@ -12831,6 +12867,12 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 83,
+      "word": "CoNLL",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
       "line": 74,
       "word": "FileNotFoundError",
       "count": 1
@@ -12839,12 +12881,24 @@
       "file": "docs/serving.md",
       "line": 55,
       "word": "GectorDecoder",
-      "count": 1
+      "count": 4
     },
     {
       "file": "docs/serving.md",
       "line": 100,
       "word": "JSON",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 79,
+      "word": "Kotoshu",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 93,
+      "word": "LM",
       "count": 1
     },
     {
@@ -12957,6 +13011,12 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 75,
+      "word": "dir",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
       "line": 43,
       "word": "embeddings",
       "count": 1
@@ -13001,7 +13061,7 @@
       "file": "docs/serving.md",
       "line": 41,
       "word": "json",
-      "count": 6
+      "count": 12
     },
     {
       "file": "docs/serving.md",
@@ -13062,6 +13122,12 @@
       "line": 23,
       "word": "misaligns",
       "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 88,
+      "word": "nbest",
+      "count": 4
     },
     {
       "file": "docs/serving.md",
@@ -13131,6 +13197,18 @@
     },
     {
       "file": "docs/serving.md",
+      "line": 91,
+      "word": "rescore",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 87,
+      "word": "rescoring",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
       "line": 12,
       "word": "roberta",
       "count": 1
@@ -13181,6 +13259,12 @@
       "file": "docs/serving.md",
       "line": 54,
       "word": "uncalibrated",
+      "count": 1
+    },
+    {
+      "file": "docs/serving.md",
+      "line": 71,
+      "word": "unigram",
       "count": 1
     },
     {
