@@ -61,6 +61,11 @@ model lands, these apply without re-litigating.
   M² for en, `gold_score` otherwise), and upload the sweep table
   (`calibration.json`) plus the chosen `serving.json` (max F0.5,
   tie-break higher precision) to `kotoshu/gec-artifacts/<artifact>/`.
+  `--seg zh` segments Chinese slices 1:1 first; comma-separated slices
+  aggregate weighted by sentence count; `--model-repo` and
+  `--upload-type model` cover private weights kept in a model repo.
+  The measured table for every shipped model is in
+  `docs/calibration-sweep.md`.
 - ROUNDS>1 compounds argmax noise in uncalibrated decoders — R4 scored
   below R1 on the deberta-ur gate until calibration exists.
 
