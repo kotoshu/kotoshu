@@ -144,6 +144,288 @@ RSpec.describe Kotoshu::Grammar::GectorDecoder do
       expect(word1[:label]).to eq("$REPLACE_y")
       expect(word1[:confidence]).to eq(expected.call(rows[2], 2))
       expect(word1[:keep_confidence]).to eq(expected.call(rows[2], 0))
+      expect(word0[:second_confidence]).to eq(expected.call(rows[1], 2))
+      expect(word1[:second_confidence]).to eq(expected.call(rows[2], 1))
+    end
+  end
+
+  describe "#correct edit trace" do
+    it "records round, before/after tokens and second confidence per edit" do
+      d = decoder_for([
+                        [{ index: 0, label: "$REPLACE_z", confidence: 0.8,
+                           keep_confidence: 0.1, second_confidence: 0.07 }],
+                        [{ index: 0, label: "$APPEND_q", confidence: 0.6,
+                           keep_confidence: 0.2, second_confidence: 0.19 }]
+                      ])
+      result = d.correct(%w[a])
+      expect(result[:corrected]).to eq(%w[z q])
+      first, second = result[:applied]
+      expect(first).to include(round: 1, index: 0, before: "a", after: ["z"],
+                               second_confidence: 0.07)
+      expect(second).to include(round: 2, index: 0, before: "z", after: ["q"],
+                                second_confidence: 0.19)
+    end
+
+    it "derives after tokens for transforms and merges" do
+      d = decoder_for([
+                        [{ index: 0, label: "$TRANSFORM_CASE_CAPITALIZE", confidence: 0.9 },
+                         { index: 1, label: "$MERGE_foobar", confidence: 0.9 }]
+                      ])
+      result = d.correct(%w[hello foo bar])
+      expect(result[:corrected]).to eq(%w[Hello foobar])
+      applied = result[:applied].sort_by { |f| f[:index] }
+      expect(applied[0][:after]).to eq(["Hello"])
+      expect(applied[1][:after]).to eq(["foobar"])
+    end
+  end
+
+  describe "accept head integration" do
+    def tagger_with(serving_config: {}, accept_head: nil)
+      tagger = Kotoshu::Grammar::Tagger.allocate
+      tagger.serving_config = serving_config
+      tagger.accept_head = accept_head
+      tagger
+    end
+
+    def accept_head(weight:, intercept:, threshold:)
+      names = Kotoshu::Grammar::AcceptHead::FEATURES
+      weights = Array.new(names.length, 0.0)
+      weights[names.index("n_edits")] = weight
+      Kotoshu::Grammar::AcceptHead.new(
+        features: names, weights: weights,
+        means: Array.new(names.length, 0.0),
+        scales: Array.new(names.length, 1.0),
+        intercept: intercept, threshold: threshold
+      )
+    end
+
+    def scripted_with(tagger:, script:, **options)
+      d = scripted_decoder.new(tagger: tagger, rounds: script.length, **options)
+      d.script = script
+      d
+    end
+
+    it "leaves the default result untouched when no head is configured" do
+      d = scripted_with(tagger: tagger_with, script: [[{ index: 0, label: "$REPLACE_z" }]])
+      result = d.correct(%w[a])
+      expect(d.accept_head).to be_nil
+      expect(result).to eq(corrected: %w[z],
+                           applied: [{ round: 1, index: 0, label: "$REPLACE_z",
+                                       confidence: 1.0, keep_confidence: nil,
+                                       second_confidence: nil, before: "a",
+                                       after: ["z"] }])
+    end
+
+    it "defers to serving.json when the tagger carries a loaded head" do
+      head = accept_head(weight: 0.0, intercept: -10.0, threshold: 0.25)
+      tagger = tagger_with(
+        serving_config: { "accept_head" => { "enabled" => true, "threshold" => 0.25 } },
+        accept_head: head
+      )
+      d = scripted_with(tagger: tagger, script: [[{ index: 0, label: "$REPLACE_z" }]])
+      expect(d.accept_head).to equal(head)
+      result = d.correct(%w[a])
+      expect(result[:accepted]).to be(false)
+      expect(result[:corrected]).to eq(%w[a])
+      expect(result[:applied].map { |f| f[:label] }).to eq(["$REPLACE_z"])
+      expect(result[:accept_probability]).to be_within(1e-6).of(1.0 / (1.0 + Math.exp(10)))
+    end
+
+    it "keeps the edits when the head accepts" do
+      head = accept_head(weight: 0.0, intercept: 10.0, threshold: 0.25)
+      tagger = tagger_with(
+        serving_config: { "accept_head" => { "enabled" => true, "threshold" => 0.25 } },
+        accept_head: head
+      )
+      d = scripted_with(tagger: tagger, script: [[{ index: 0, label: "$REPLACE_z" }]])
+      result = d.correct(%w[a])
+      expect(result[:accepted]).to be(true)
+      expect(result[:corrected]).to eq(%w[z])
+    end
+
+    it "scores the extracted features through the head" do
+      # raw = 5 * n_edits - 6: one edit -> p 0.269 (reject at 0.9),
+      # two edits -> p 0.982 (accept).
+      head = accept_head(weight: 5.0, intercept: -6.0, threshold: 0.9)
+      one = scripted_with(
+        tagger: tagger_with(accept_head: head),
+        script: [[{ index: 0, label: "$REPLACE_z" }]],
+        accept_head: head
+      )
+      expect(one.correct(%w[a])[:corrected]).to eq(%w[a])
+
+      two = scripted_with(
+        tagger: tagger_with(accept_head: head),
+        script: [[{ index: 0, label: "$REPLACE_z" },
+                  { index: 1, label: "$REPLACE_y" }]],
+        accept_head: head
+      )
+      result = two.correct(%w[a b])
+      expect(result[:accepted]).to be(true)
+      expect(result[:corrected]).to eq(%w[z y])
+    end
+
+    it "accepts an explicit AcceptHead even without serving config" do
+      head = accept_head(weight: 0.0, intercept: -10.0, threshold: 0.25)
+      d = scripted_with(tagger: tagger_with, script: [[{ index: 0, label: "$REPLACE_z" }]],
+                        accept_head: head)
+      expect(d.accept_head).to equal(head)
+      expect(d.correct(%w[a])[:accepted]).to be(false)
+    end
+
+    it "lets accept_head: false override an enabled serving config" do
+      head = accept_head(weight: 0.0, intercept: -10.0, threshold: 0.25)
+      tagger = tagger_with(
+        serving_config: { "accept_head" => { "enabled" => true, "threshold" => 0.25 } },
+        accept_head: head
+      )
+      d = scripted_with(tagger: tagger, script: [[{ index: 0, label: "$REPLACE_z" }]],
+                        accept_head: false)
+      expect(d.accept_head).to be_nil
+      result = d.correct(%w[a])
+      expect(result[:corrected]).to eq(%w[z])
+      expect(result).not_to have_key(:accepted)
+    end
+
+    it "raises when serving.json enables a head the tagger did not load" do
+      tagger = tagger_with(
+        serving_config: { "accept_head" => { "enabled" => true, "threshold" => 0.25 } }
+      )
+      expect { described_class.new(tagger: tagger) }
+        .to raise_error(ArgumentError, /no accept head weights/)
+    end
+
+    it "accepts a sentence with no edits (probability 1.0)" do
+      head = accept_head(weight: 0.0, intercept: -10.0, threshold: 0.25)
+      d = scripted_with(tagger: tagger_with(accept_head: head), script: [[]],
+                        accept_head: head)
+      result = d.correct(%w[a b])
+      expect(result[:accepted]).to be(true)
+      expect(result[:accept_probability]).to eq(1.0)
+      expect(result[:corrected]).to eq(%w[a b])
+    end
+  end
+
+  describe "n-best rescoring" do
+    let(:candidates) do
+      [
+        { kind: "baseline", tokens: %w[a b], delta_channel: 0.0 },
+        { kind: "flip_keep", tokens: %w[a c], delta_channel: 0.4 },
+        { kind: "flip_label", tokens: %w[a d], delta_channel: -0.2 }
+      ]
+    end
+
+    let(:low_conf_script) do
+      [
+        [{ index: 1, top: [{ label: "$REPLACE_were", confidence: 0.4 }],
+           keep_confidence: 0.3 }],
+        []
+      ]
+    end
+    let(:tagger_stub) do
+      tagger = Kotoshu::Grammar::Tagger.allocate
+      tagger.serving_config = {}
+      tagger
+    end
+    # Feeds fixed per-round label distributions; #detect_with_confidence is
+    # derived from the same script so #correct and #correct_nbest can be
+    # compared on identical input.
+    let(:distribution_decoder_class) do
+      Class.new(described_class) do
+        attr_accessor :dist_script
+
+        def detect_distributions(_words, _top_k)
+          @dist_script.shift || []
+        end
+
+        def detect_with_confidence(_words)
+          (@dist_script.shift || []).filter_map do |d|
+            best = d[:top].first
+            next if best.nil? || d[:keep_confidence] >= best[:confidence]
+
+            { index: d[:index], label: best[:label],
+              confidence: best[:confidence].round(4),
+              keep_confidence: d[:keep_confidence].round(4) }
+          end
+        end
+      end
+    end
+
+    it "selects the highest channel delta when no scorer is given" do
+      expect(decoder.select_nbest(%w[a b], candidates))
+        .to eq(candidates[1])
+    end
+
+    it "keeps the earlier candidate on a channel tie (baseline first)" do
+      tied = [
+        { kind: "baseline", tokens: %w[a b], delta_channel: 0.5 },
+        { kind: "flip_keep", tokens: %w[a c], delta_channel: 0.5 }
+      ]
+      expect(decoder.select_nbest(%w[a b], tied)).to eq(tied[0])
+    end
+
+    it "adds alpha * scorer margin to delta_channel" do
+      seen = []
+      scorer = lambda do |words, candidate|
+        seen << [words, candidate[:kind]]
+        candidate[:kind] == "flip_label" ? 1.0 : 0.0
+      end
+      expect(decoder.select_nbest(%w[a b], candidates, scorer: scorer, alpha: 0.7))
+        .to eq(candidates[2])
+      # at alpha 0.5 the flip_label total (-0.2 + 0.5) is below flip_keep's 0.4
+      expect(decoder.select_nbest(%w[a b], candidates, scorer: scorer, alpha: 0.5))
+        .to eq(candidates[1])
+      expect(seen.map(&:first).uniq).to eq([%w[a b]])
+    end
+
+    def low_conf_decoder(**options)
+      d = distribution_decoder_class.new(tagger: tagger_stub, rounds: 1,
+                                         min_confidence: options.delete(:min_confidence) || 0.2)
+      d.dist_script = low_conf_script.map(&:dup)
+      d
+    end
+
+    it "channel-only rescoring picks a positive-delta flip over the baseline" do
+      result = low_conf_decoder.rescore_nbest(%w[They was late], top_k: 3,
+                                                                 gray_floor: 2.0, max_promote: 0)
+      baseline = result[:candidates].find { |c| c[:kind] == "baseline" }
+      flipped = result[:candidates].find { |c| c[:tokens] == %w[They was late] }
+      expect(flipped).not_to be_nil
+      expect(flipped[:delta_channel]).to be_within(1e-4).of(Math.log(0.6 / 0.4))
+      expect(baseline[:tokens]).to eq(%w[They were late])
+      expect(result[:selected]).to eq(flipped)
+      expect(result[:corrected]).to eq(%w[They was late])
+      expect(result[:baseline]).to eq(%w[They were late])
+    end
+
+    it "returns the baseline when every alternative has negative channel delta" do
+      d = distribution_decoder_class.new(tagger: tagger_stub, rounds: 1,
+                                         min_confidence: 0.5)
+      d.dist_script = [
+        [{ index: 1, top: [{ label: "$REPLACE_were", confidence: 0.7 }],
+           keep_confidence: 0.2 }],
+        []
+      ]
+      result = d.rescore_nbest(%w[They was late], top_k: 3, gray_floor: 2.0,
+                                                  max_promote: 0)
+      expect(result[:selected][:kind]).to eq("baseline")
+      expect(result[:corrected]).to eq(%w[They were late])
+    end
+
+    it "lets a scorer hook re-rank the candidates" do
+      d = low_conf_decoder
+      scorer = ->(_words, candidate) { candidate[:kind] == "baseline" ? 1.0 : 0.0 }
+      result = d.rescore_nbest(%w[They was late], scorer: scorer, alpha: 1.0,
+                                                  top_k: 3, gray_floor: 2.0,
+                                                  max_promote: 0)
+      expect(result[:selected][:kind]).to eq("baseline")
+      expect(result[:corrected]).to eq(%w[They were late])
+    end
+
+    it "leaves #correct_nbest unchanged" do
+      result = low_conf_decoder.correct_nbest(%w[They was late], top_k: 3,
+                                                                 gray_floor: 2.0, max_promote: 0)
+      expect(result.keys).to contain_exactly(:baseline, :candidates, :rounds_executed)
     end
   end
 
