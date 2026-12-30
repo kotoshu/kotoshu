@@ -1269,6 +1269,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 158,
+      "word": "ZhSegmenter",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 54,
       "word": "aarch",
       "count": 4

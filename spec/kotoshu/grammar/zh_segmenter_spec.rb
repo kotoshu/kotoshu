@@ -23,4 +23,12 @@ RSpec.describe Kotoshu::Grammar::ZhSegmenter, :cjk do
     seg = described_class.new(DICT)
     expect(seg.segment("今天天气很好。")).to eq(%w[今天天气 很 好 。])
   end
+
+  it "keeps Latin letters and other non-Han characters in the token stream" do
+    seg = described_class.new(DICT)
+    text = "今天ABC天气很好milk测试。"
+    tokens = seg.segment(text)
+    expect(tokens.join).to eq(text)
+    expect(tokens).to include("A", "B", "C", "m", "i", "l", "k")
+  end
 end

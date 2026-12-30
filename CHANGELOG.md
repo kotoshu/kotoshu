@@ -155,6 +155,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   row for every element, quadratic in the label count): the greedy decode
   on the CoNLL-14 set drops from about 6.9 s to about 0.18 s per sentence
   with identical output (#468).
+- `ZhSegmenter` interpolated its Han regexp inside a character class
+  (`[^\s#{HAN}]+`), which inserted regex syntax as class characters and
+  dropped Latin capitals and lower-case a-m/x from the token stream; the
+  run pattern is now literal and a spec pins mixed-text segmentation (#489).
 
 ### Documentation
 - README: the Urdu POS tagger's model pointer (`KOTOSHU_UR_POS_MODEL`,

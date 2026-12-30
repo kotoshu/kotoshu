@@ -14,6 +14,10 @@ module Kotoshu
     # (owner law: char-level labeling does not work).
     class ZhSegmenter
       HAN = /[一-鿕]/
+      # Runs are matched whole; keep the Han range literal inside the
+      # character class — interpolating a Regexp there inserts its
+      # `(?-mix:` syntax as class characters and drops Latin text (#489).
+      RUNS = /[一-鿕]+|[^\s一-鿕]+|\s+/
 
       # @param dict_path [String] "word freq" lines (jieba dict.txt, POS-stripped)
       def initialize(dict_path)
@@ -45,8 +49,8 @@ module Kotoshu
       # @return [Array<String>] tokens (Han segments + per-char punctuation)
       def segment(text)
         tokens = []
-        text.to_s.scan(/#{HAN}+|[^\s#{HAN}]+|\s+/o) do |run|
-          if run.match?(/\A#{HAN}/o)
+        text.to_s.scan(RUNS) do |run|
+          if HAN.match?(run)
             tokens.concat(cut_han(run))
           elsif run.match?(/\S/)
             tokens.concat(run.each_char.select { |c| c.match?(/\S/) })
