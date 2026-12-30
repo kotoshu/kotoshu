@@ -179,6 +179,7 @@ family.
 | articles | articles 10k + the_drop 10k + article_drop 10k | 0.5970 | 0.3420 | 0.5195 | +0.0022 | -0.0047 |
 | prepositions | prepositions | 0.5967 | 0.3397 | 0.5183 | +0.0010 | -0.0059 |
 | capitalization | capitalization | 0.5960 | 0.3375 | 0.5168 | -0.0005 | -0.0074 |
+| best | verb_form 30k + det_number 30k + verb_tense 30k + noun_number 30k (120k) | 0.5956 | 0.3501 | 0.5224 | +0.0051 | -0.0018 |
 
 Reading of the table:
 
@@ -192,9 +193,14 @@ Reading of the table:
   gate); the four families with the largest delta over base are
   `verb_form`, `det_number`, `verb_tense` and `noun_number`. The
   `best` arm (`deberta-en-synth-best`, 420k rows) folds those four packs
-  (120k rows) into the screening base; the `best-full` arm
-  (`deberta-en-synth-best-full`, 2,874,934 rows) folds them into the full
-  real-mix for the direct comparison with the 0.5854 baseline.
+  (120k rows) into the screening base: F0.5 0.5224, +0.0051 over base
+  and -0.0018 against the 30k more-data control. The four-rule union is
+  sub-additive (below the best single rule, `verb_form` 0.5256) and
+  four times the pack rows still lose to a quarter of that in real-mix
+  rows. The `best-full` arm (`deberta-en-synth-best-full`, 2,874,934
+  rows) folds the same 120k rows into the full real-mix for the direct
+  comparison with the 0.5854 baseline; its train job runs detached and
+  the result is recorded on #483 when it lands.
 - Caveats: the screening base is 11% of the real-mix and reaches F0.5
   0.5173, far from the converged 0.5854 model; a pack's marginal value
   can differ at full scale. Each arm is one training run (no seed
