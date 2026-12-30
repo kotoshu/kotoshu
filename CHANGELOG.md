@@ -32,6 +32,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   picks the highest, ties keeping the baseline; `#rescore_nbest` runs
   `#correct_nbest` and returns the selected candidate as `:corrected` /
   `:selected`. `#correct_nbest` is unchanged.
+- The English synthetic rule pack (issues #444, #483): `factory/corrupt.py`
+  gained a deterministic count mode (`--count NAME=N`,
+  `--counts-from-registry`) where each rule class in
+  `factory/registry/en-rules.yaml` gets an exact number of pairs over the
+  clean base corpus, plus seven rule kinds (`verb_s`, `verb_tense`,
+  `verb_form`, `case_toggle`, `det_number`, `word_dup`, `insert_word`)
+  mapped to the CoNLL-14 error types the tagger misses. Count mode runs a
+  clean-sentence gate and excludes the official benchmark (exact or
+  token-Jaccard match against the CoNLL-14 sources and M2 file) and the
+  frozen real-word eval (context sentences and clean lines);
+  `--gector-out` writes the GECToR rows with the label-density figures.
+- `factory/synth_ab_build.py`: builds the training corpus of a per-rule
+  A/B arm from the `synth:` block of its registry (a seeded base sample,
+  optional control rows and one rule pack), and
+  `factory/m2_type_attribution.py`: per-error-type recall of a decode
+  against the official CoNLL-14 M2 annotations through the official
+  scorer's own edit matching. Design in `docs/synthetic-rule-pack.md`.
 - Per-label serving thresholds in `serving.json` (`label_thresholds`,
   alongside `min_confidence`): `GectorDecoder` defers to the artifact's
   per-label thresholds when the caller does not pass them explicitly;

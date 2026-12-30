@@ -1,7 +1,36 @@
-# Rule-configurable learner-error pack — English (kotoshu/kotoshu#437).
-# Consumed by factory/corrupt.py. Tables come from the error classes the
-# legacy engine (scripts/corrupt_and_distill.py) was built on; `weight`
-# sets each rule's share of the mixture; --only <class> runs one rule.
+# Rule-configurable learner-error pack — English (kotoshu/kotoshu#437,
+# #444, #483). Consumed by factory/corrupt.py: every class is one
+# corruption rule over the clean base corpus, `count` is its default
+# quota in count mode (--counts-from-registry; --count NAME=N overrides)
+# and `weight` its share in mixture mode.
+#
+# The rule classes follow the CoNLL-14 error types the shipped en tagger
+# misses (factory/m2_type_attribution.py on the real-mix gate decode:
+# Wci R .127, Vform R .358, Pref R .333, Vt R .428, Nn R .547, SVA R
+# .567, Mec R .575, ArtOrDet R .688, Prep R .699):
+#
+#   SVA       sva_verb, sva_suffix
+#   Vt        verb_tense
+#   Vform     verb_form
+#   ArtOrDet  articles, article_drop, the_drop, det_number
+#   Prep      prepositions
+#   Nn        noun_number
+#   Mec       capitalization, punct_comma_drop, punct_comma_insert
+#   Wci       confusables
+#   WOinc     word_order
+#   Rloc-/Um  word_drop; insertion: word_dup, insert_word
+#
+# Build (count mode; the clean-sentence gate applies and the official
+# benchmark + frozen real-word eval are excluded):
+#
+#   python3 factory/corrupt.py factory/registry/en-rules.yaml \
+#     ~/.cache/kotoshu-gec/corpora/base_en_xl.txt OUT.jsonl \
+#     --counts-from-registry --only prepositions \
+#     --exclude-conll14 ~/.cache/kotoshu-gec/corpora/conll14_sources.txt \
+#     --exclude-conll14 ~/.cache/kotoshu-gec/official-2014.combined.m2 \
+#     --exclude-eval-json models-fasttext-onnx/eval/realword/en.json \
+#     --exclude-eval-clean models-fasttext-onnx/eval/realword/en.clean.jsonl \
+#     --gector-out OUT.gector.jsonl
 lang: en-rules
 script: latin
 segmentation: whitespace
@@ -11,15 +40,34 @@ base:
   config: 20231101.en
   prune_corpus: base_en_xl.txt
 rate: 0.8
+seed: 20261230
+clean_gate:
+  min_tokens: 4
+  max_tokens: 60
+  min_prose_ratio: 0.85
 classes:
+  # ---- ArtOrDet: article / determiner ----
   articles:
     op: vowel_article
     forms: [a, an]
+    count: 10000
   the_drop:
     op: drop
     table: {the: []}
+    count: 10000
+  article_drop:
+    op: drop
+    table: {a: [], an: []}
+    count: 10000
+  det_number:
+    op: det_number
+    table: {this: [these], these: [this], that: [those], those: [that]}
+    allow_prev: [of, in, with, for, "on", at, by, from, about, to, like, than]
+    count: 30000
+  # ---- Prep ----
   prepositions:
     op: swap
+    case_fold: true
     table:
       in: ["on", at]
       "on": [in, at]
@@ -36,6 +84,8 @@ classes:
       above: [over]
       under: [below]
       below: [under]
+    count: 30000
+  # ---- Nn: noun number ----
   noun_number:
     op: suffix_toggle
     suffix: s
@@ -50,8 +100,11 @@ classes:
       back, parent, face, others, level, office, door, health, person, art,
       war, history, party, result, change, morning, reason, research, girl,
       guy, moment, air, teacher, force, education]
+    count: 30000
+  # ---- SVA: subject-verb agreement ----
   sva_verb:
     op: swap
+    case_fold: true
     table:
       is: [are]
       are: [is]
@@ -61,36 +114,260 @@ classes:
       have: [has]
       does: [do]
       do: [does]
+    count: 15000
   sva_suffix:
-    op: suffix_toggle
-    suffix: s
-    min_len: 3
-    after_any: [he, she, it, this, that, everyone, somebody, nobody]
-    skip_any: [and, or, but, the, a, an, of, to, in, "on", at, for, with, by,
-      from, is, are, was, were, has, have, had, will, would, can, could,
-      should, not, "no", also, then]
-  word_order:
-    op: adjacent_swap
-    min_len: 3
-  punctuation:
+    op: verb_s
+    after_any: [he, she, it, this, everyone, everybody, somebody, nobody,
+      anything, everything]
+    plural_after_any: [they, we, you, i]
+    only_any: [go, know, want, make, see, think, take, come, use, find, give,
+      tell, work, call, try, ask, need, feel, become, leave, put, mean, keep,
+      let, begin, seem, help, talk, turn, start, show, hear, play, run, move,
+      like, live, believe, hold, bring, happen, write, provide, sit, stand,
+      lose, pay, meet, include, continue, set, learn, change, lead,
+      understand, watch, follow, stop, create, speak, read, allow, add,
+      spend, grow, open, walk, win, offer, remember, love, consider, appear,
+      buy, wait, serve, send, expect, build, stay, fall, cut, reach, remain,
+      suggest, raise, pass, sell, require, report, decide, pull, get, say,
+      do, have, exist, occur, depend, vary, lack, consist, apply, belong,
+      contain, produce, receive, perform, affect, describe, involve, exist]
+    skip_any: [is, are, was, were, be, been, being, am, has, have, had, do,
+      does, did, can, could, will, would, shall, should, may, might, must,
+      not, "no", also, then, the, a, an, and, or, but, of, to, in, "on", at,
+      for, with, by, from, his, her, its, their, our, my, your, this, that,
+      these, those, such, all, some, any, many, more, most, other, another,
+      each, every, own, same, first, last, next, only, very, so, too, just,
+      both, half, twice]
+    adverbs: [always, often, usually, sometimes, rarely, never, also,
+      frequently, constantly, generally, normally, occasionally, probably,
+      certainly, really, still, already, even, soon, then, now, here, there,
+      again, finally, eventually, typically, originally, currently, actually]
+    count: 15000
+  # ---- Vt: verb tense (past -> present, only with a past-time cue) ----
+  verb_tense:
+    op: verb_tense
+    table:
+      was: [is]
+      were: [are]
+      went: [go]
+      said: [say]
+      made: [make]
+      took: [take]
+      came: [come]
+      saw: [see]
+      knew: [know]
+      gave: [give]
+      found: [find]
+      told: [tell]
+      became: [become]
+      left: [leave]
+      felt: [feel]
+      brought: [bring]
+      began: [begin]
+      kept: [keep]
+      held: [hold]
+      wrote: [write]
+      stood: [stand]
+      heard: [hear]
+      meant: [mean]
+      met: [meet]
+      ran: [run]
+      paid: [pay]
+      sat: [sit]
+      spoke: [speak]
+      led: [lead]
+      grew: [grow]
+      lost: [lose]
+      fell: [fall]
+      sent: [send]
+      built: [build]
+      understood: [understand]
+      drew: [draw]
+      broke: [break]
+      spent: [spend]
+      rose: [rise]
+      drove: [drive]
+      bought: [buy]
+      wore: [wear]
+      chose: [choose]
+      threw: [throw]
+      caught: [catch]
+      won: [win]
+      sold: [sell]
+      taught: [teach]
+      ate: [eat]
+      got: [get]
+      thought: [think]
+    cues:
+      - \b(1[5-9]|20)\d\d\b
+      - \byesterday\b
+      - \bago\b
+      - \blast (year|century|decade|week|month|night|time)\b
+      - \b(formerly|previously|originally)\b
+      - \bin the \d+(st|nd|rd|th) century\b
+    count: 30000
+  # ---- Vform: verb form after a modal / infinitive "to" ----
+  verb_form:
+    op: verb_form
+    modals: [can, could, may, might, must, shall, should, will, would]
+    to_infinitive: true
+    only_any: [go, know, want, make, see, think, take, come, use, find, give,
+      tell, work, call, try, ask, need, feel, become, leave, put, mean,
+      keep, let, begin, seem, help, talk, turn, start, show, hear, play,
+      run, move, like, live, believe, hold, bring, happen, write, provide,
+      sit, stand, lose, pay, meet, include, continue, set, learn, change,
+      lead, understand, watch, follow, stop, create, speak, read, allow, add,
+      spend, grow, open, walk, win, offer, remember, love, consider, appear,
+      buy, wait, serve, send, expect, build, stay, fall, cut, reach, remain,
+      suggest, raise, pass, sell, require, report, decide, pull, get, say,
+      do, have, exist, occur, depend, vary, lack, consist, apply, belong,
+      contain, produce, receive, perform, affect, describe, involve]
+    skip: [not, never, be, been, being, have, has, had, "no", so, well, also,
+      then, now, just, only, really, even, still, always, often, usually,
+      sometimes]
+    adverbs: [easily, quickly, slowly, often, always, never, also, only,
+      just, really, still, usually, sometimes, probably, certainly]
+    count: 30000
+  # ---- Mec: capitalization ----
+  capitalization:
+    op: case_toggle
+    modes:
+      - {mode: start_lower, weight: 3}
+      - {mode: word_cap, weight: 1}
+    min_len: 4
+    count: 30000
+  # ---- Mec: comma (the official sources are tokenized with detached
+  # punctuation, so the pair is built in that tokenization) ----
+  punct_comma_drop:
     op: punct_drop
-    punct: [".", ","]
+    pretokenize: split_punct
+    punct: [","]
+    count: 20000
+  punct_comma_insert:
+    op: insert_word
+    pretokenize: split_punct
+    before: {that: [","], because: [","], although: [","]}
+    count: 10000
+  # ---- Wci: real-word confusions (dl1 unless noted) ----
   confusables:
     op: swap
+    case_fold: true
     table:
       their: [there]
-      there: [their]
-      lose: [loose]
-      loose: [lose]
-      effect: [affect]
-      affect: [effect]
+      there: [their, here]
+      here: [there, hear]
+      where: [were]
+      were: [where]
       then: [than]
       than: [then]
+      to: [too]
+      too: [to]
+      "on": [one, of]
+      one: ["on", won]
+      won: [one]
+      "of": ["off", "or", if]
+      "off": [of]
+      "or": [for, of]
+      for: [from, four, "or"]
+      from: [form, for]
+      form: [from]
+      four: [for]
+      lose: [loose]
+      loose: [lose]
+      affect: [effect]
+      effect: [affect]
       accept: [except]
       except: [accept]
       quiet: [quite]
+      quite: [quiet]
       advice: [advise]
-      principal: [principle]
-      principle: [principal]
+      advise: [advice]
       beside: [besides]
       besides: [beside]
+      weather: [whether]
+      whether: [weather]
+      passed: [past]
+      past: [passed]
+      lead: [led]
+      led: [lead]
+      through: [though]
+      though: [through]
+      thought: [though]
+      peace: [piece]
+      piece: [peace]
+      hole: [whole]
+      whole: [hole]
+      site: [sight]
+      sight: [site]
+      cite: [site]
+      role: [roll]
+      roll: [role]
+      weak: [week]
+      week: [weak]
+      wood: [would]
+      know: ["no", now]
+      "no": [know]
+      now: [know]
+      see: [sea]
+      sea: [see]
+      meat: [meet]
+      meet: [meat]
+      buy: [by]
+      by: [buy, be, my]
+      be: [by]
+      my: [me, by]
+      me: [my]
+      later: [latter]
+      latter: [later]
+      when: [then]
+      what: [that]
+      that: [what]
+      have: [halve]
+      its: [it's]
+      "it's": [its]
+      maybe: [may be]
+      "may be": [maybe]
+    count: 30000
+  # ---- WOinc: word order (adjacent content words) ----
+  word_order:
+    op: adjacent_swap
+    min_len: 3
+    skip: [the, a, an, of, to, in, "on", at, for, with, by, from, and, or,
+      but, is, are, was, were, be, been, has, have, had, that, this, these,
+      those, as, it, its, his, her, their, our, your, my, not, "no", which,
+      who, when, where, than, then, also, into, over, under, about, after,
+      before, between, during, both, each, such, some, any, all, more, most,
+      other, there, they, them, we, you, she, while, because, although,
+      since, however, thus, so, very, can, could, will, would, should, may,
+      might, must, do, does, did, been, being]
+    count: 30000
+  # ---- deletion ----
+  word_drop:
+    op: drop
+    table: {"in": [], to: [], and: [], that: [], for: [], with: [], "on": [],
+      as: [], at: [], by: [], from: []}
+    count: 30000
+  # ---- insertion ----
+  word_dup:
+    op: word_dup
+    min_len: 3
+    count: 15000
+  insert_word:
+    op: insert_word
+    after:
+      discuss: [about]
+      discussed: [about]
+      mention: [about]
+      mentioned: [about]
+      explain: [about]
+      explained: [about]
+      return: [back]
+      returned: [back]
+      repeat: [again]
+      repeated: [again]
+      reply: [back]
+      contact: [to]
+      reach: [to]
+      marry: [with]
+      married: [with]
+    count: 15000

@@ -1,0 +1,34 @@
+# English synthetic rule-pack A/B arm: prepositions (Prep) (kotoshu/kotoshu#483, #444).
+#
+# Corpus `deberta-en-synth-prepositions_gector.jsonl` (factory/synth_ab_build.py):
+#   base: 300,000 rows, seeded sample (seed 483) of deberta-en-real-mix_gector.jsonl
+#   pack: 30,000 rows of the rule pack (factory/registry/en-rules.yaml,
+#     count mode over base_en_xl.txt; clean-sentence gate; CoNLL-14 and the
+#     frozen real-word eval excluded): prepositions 30,000
+# Recipe identical to deberta-en-real-mix.
+lang: deberta-en-synth-prepositions
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+synth:
+  base_corpus: deberta-en-real-mix_gector.jsonl
+  base_rows: 300000
+  seed: 483
+  pack:
+    prepositions: 30000
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-synth-prepositions
+ckpt_vol: gec/deberta-en-synth-prepositions
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
