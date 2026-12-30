@@ -69,6 +69,16 @@ RSpec.describe Kotoshu::Grammar::GectorDecoder do
       expect(d.correct(%w[a b c d])[:corrected]).to eq(%w[a xy z])
     end
 
+    it "lets a MERGE consume the $DELETE the extractor pairs it with" do
+      d = decoder_for([[{ index: 0, label: "$MERGE_xy" }, { index: 1, label: "$DELETE" }]])
+      expect(d.correct(%w[a b c])[:corrected]).to eq(%w[xy c])
+    end
+
+    it "still applies a $DELETE that no MERGE consumes" do
+      d = decoder_for([[{ index: 0, label: "$MERGE_xy" }, { index: 2, label: "$DELETE" }]])
+      expect(d.correct(%w[a b c d])[:corrected]).to eq(%w[xy d])
+    end
+
     it "does not re-apply the same finding within a round" do
       d = decoder_for([[{ index: 0, label: "$APPEND_b" }]])
       expect(d.correct(%w[a])[:corrected]).to eq(%w[a b])

@@ -22,11 +22,17 @@ def verb_form(src, tgt):
 def case_transform(src, tgt):
     if src.lower() == tgt.lower() and src != tgt:
         if tgt[0].isupper():
-            return "$TRANSFORM_CASE_CAPITALIZE"
+            # the decoder applies String#capitalize, which also lowers
+            # the rest — an all-caps target is a plain replacement
+            if tgt == src.capitalize():
+                return "$TRANSFORM_CASE_CAPITALIZE"
+            return None
         return "$TRANSFORM_CASE_LOWER"
     return None
 
 def extract(src_tokens, tgt_tokens):
+    if not src_tokens:
+        return []
     labels = ["$KEEP"] * len(src_tokens)
     sm = SequenceMatcher(None, src_tokens, tgt_tokens, autojunk=False)
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
@@ -47,12 +53,22 @@ def extract(src_tokens, tgt_tokens):
                     continue
             labels[i1] = f"$REPLACE_{t}"
         elif len(src_span) == 0 and len(tgt_span) >= 1:
-            # insertion: append to the previous token (or prepend)
-            idx = i1 - 1 if i1 > 0 else 0
+            # insertion: append to the previous token.  At sentence start
+            # the decoder's $APPEND inserts AFTER its token (index 0 would
+            # place the words second), so a prepend is a $REPLACE of token 0
+            # that re-emits it after the inserted text.
             appends = " ".join(tgt_span)
-            labels[idx] = (f"$APPEND_{appends}" if labels[idx] == "$KEEP" else labels[idx])
             if i1 == 0:
-                labels[0] = f"$APPEND_{appends}"
+                labels[0] = f"$REPLACE_{appends} {src_tokens[0]}"
+            else:
+                idx = i1 - 1
+                if labels[idx] == "$KEEP":
+                    labels[idx] = f"$APPEND_{appends}"
+                elif labels[idx].startswith("$REPLACE_") and \
+                        labels[idx].endswith(f" {src_tokens[idx]}"):
+                    # prepend + insert-after on the same token (token 0):
+                    # one label per token per round, so one combined value
+                    labels[idx] = f"{labels[idx]} {appends}"
         elif len(tgt_span) == 0:
             for k in range(i1, i2):
                 labels[k] = "$DELETE"
