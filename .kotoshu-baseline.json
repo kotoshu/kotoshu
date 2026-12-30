@@ -233,7 +233,7 @@
       "file": "CHANGELOG.md",
       "line": 114,
       "word": "CoNLL",
-      "count": 2
+      "count": 5
     },
     {
       "file": "CHANGELOG.md",
@@ -405,6 +405,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 45,
+      "word": "GECToR",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 344,
       "word": "GVL",
       "count": 1
@@ -504,6 +510,12 @@
       "line": 81,
       "word": "JSON",
       "count": 12
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 43,
+      "word": "Jaccard",
+      "count": 1
     },
     {
       "file": "CHANGELOG.md",
@@ -1539,6 +1551,12 @@
     },
     {
       "file": "CHANGELOG.md",
+      "line": 40,
+      "word": "det",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
       "line": 48,
       "word": "dev",
       "count": 5
@@ -1578,6 +1596,12 @@
       "line": 660,
       "word": "dotless",
       "count": 3
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 40,
+      "word": "dup",
+      "count": 1
     },
     {
       "file": "CHANGELOG.md",
@@ -1625,7 +1649,7 @@
       "file": "CHANGELOG.md",
       "line": 113,
       "word": "eval",
-      "count": 10
+      "count": 11
     },
     {
       "file": "CHANGELOG.md",
@@ -1673,6 +1697,12 @@
       "file": "CHANGELOG.md",
       "line": 206,
       "word": "fp",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 45,
+      "word": "gector",
       "count": 1
     },
     {
@@ -1979,7 +2009,7 @@
       "file": "CHANGELOG.md",
       "line": 111,
       "word": "md",
-      "count": 25
+      "count": 26
     },
     {
       "file": "CHANGELOG.md",
@@ -2183,7 +2213,7 @@
       "file": "CHANGELOG.md",
       "line": 32,
       "word": "py",
-      "count": 4
+      "count": 7
     },
     {
       "file": "CHANGELOG.md",
@@ -2729,7 +2759,7 @@
       "file": "CHANGELOG.md",
       "line": 692,
       "word": "yaml",
-      "count": 3
+      "count": 4
     },
     {
       "file": "CHANGELOG.md",
@@ -13686,6 +13716,252 @@
       "line": 184,
       "word": "yyyymmdd",
       "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 19,
+      "word": "ArtOrDet",
+      "count": 4
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 5,
+      "word": "CoNLL",
+      "count": 5
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 100,
+      "word": "JSON",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 99,
+      "word": "Jaccard",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 43,
+      "word": "KLF",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 18,
+      "word": "Mec",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 20,
+      "word": "Nn",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 22,
+      "word": "Rloc",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 105,
+      "word": "SHA",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 27,
+      "word": "SVA",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 24,
+      "word": "Vform",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 67,
+      "word": "WOinc",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 17,
+      "word": "Wci",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 26,
+      "word": "Wform",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 133,
+      "word": "YAML",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 66,
+      "word": "confusables",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 97,
+      "word": "conll",
+      "count": 4
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 9,
+      "word": "deberta",
+      "count": 12
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 57,
+      "word": "det",
+      "count": 5
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 69,
+      "word": "dup",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 86,
+      "word": "eval",
+      "count": 13
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 107,
+      "word": "eval's",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 118,
+      "word": "fasttext",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 145,
+      "word": "fp",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 114,
+      "word": "gec",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 120,
+      "word": "gector",
+      "count": 5
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 100,
+      "word": "json",
+      "count": 4
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 102,
+      "word": "jsonl",
+      "count": 5
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 114,
+      "word": "kotoshu",
+      "count": 3
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 83,
+      "word": "lowercasing",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 118,
+      "word": "onnx",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 79,
+      "word": "pretokenize",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 65,
+      "word": "punct",
+      "count": 6
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 11,
+      "word": "py",
+      "count": 6
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 101,
+      "word": "realword",
+      "count": 4
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 127,
+      "word": "selftest",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 60,
+      "word": "sva",
+      "count": 5
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 81,
+      "word": "tokenized",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 114,
+      "word": "txt",
+      "count": 2
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 114,
+      "word": "xl",
+      "count": 1
+    },
+    {
+      "file": "docs/synthetic-rule-pack.md",
+      "line": 30,
+      "word": "yaml",
+      "count": 5
     },
     {
       "file": "docs/verification-evidence/correct3/pr_body.md",

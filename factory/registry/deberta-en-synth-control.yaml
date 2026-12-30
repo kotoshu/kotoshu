@@ -1,0 +1,33 @@
+# English synthetic rule-pack A/B arm: more-data control (kotoshu/kotoshu#483, #444).
+#
+# Corpus `deberta-en-synth-control_gector.jsonl` (factory/synth_ab_build.py):
+#   base: 300,000 rows, seeded sample (seed 483) of deberta-en-real-mix_gector.jsonl
+#   control: 30,000 further real-mix rows (disjoint from the base sample)
+#   the more-data control: 30,000 further real-mix rows instead of a pack
+# Recipe identical to deberta-en-real-mix.
+lang: deberta-en-synth-control
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+synth:
+  base_corpus: deberta-en-real-mix_gector.jsonl
+  base_rows: 300000
+  extra_rows: 30000
+  seed: 483
+  pack: {}
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-synth-control
+ckpt_vol: gec/deberta-en-synth-control
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []

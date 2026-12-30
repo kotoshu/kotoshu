@@ -1,0 +1,41 @@
+# English synthetic rule-pack A/B arm: winning-rule mix on the full real-mix (full-recipe candidate) (kotoshu/kotoshu#483, #444).
+#
+# Corpus `deberta-en-synth-best-full_gector.jsonl` (factory/synth_ab_build.py):
+#   base: the full deberta-en-real-mix_gector.jsonl (2,754,934 rows)
+#   pack: 120,000 rows = the four winning rule families of the #483
+#     per-rule A/B at 30,000 each (factory/registry/en-rules.yaml, count
+#     mode; clean-sentence gate; CoNLL-14 + frozen real-word eval excluded):
+#     verb_form 30,000 + det_number 30,000 + verb_tense 30,000 +
+#     noun_number 30,000
+# The full-recipe candidate (2,874,934 rows): the direct comparison
+# against the real-mix baseline gate 0.5835 / ROUNDS=4 0.5854.
+# Recipe identical to deberta-en-real-mix.
+lang: deberta-en-synth-best-full
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+synth:
+  base_corpus: deberta-en-real-mix_gector.jsonl
+  base_rows: 2754934
+  seed: 483
+  pack:
+    verb_form: 30000
+    det_number: 30000
+    verb_tense: 30000
+    noun_number: 30000
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-deberta-en-synth-best-full
+ckpt_vol: gec/deberta-en-synth-best-full
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
