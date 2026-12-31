@@ -181,6 +181,45 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:deberta-v3-large",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://huggingface.co/microsoft/deberta-v3-large"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "08ee5bf43d96f82fa36cea84f8a3a2114d11cf2f984d213688963130ea29da09"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Upstream license as declared on the model card"
+          }
+        }
+      ],
+      "name": "deberta-v3-large",
+      "properties": [
+        {
+          "name": "kotoshu:id",
+          "value": "deberta-v3-large"
+        },
+        {
+          "name": "kotoshu:tier",
+          "value": "T2"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "public"
+        }
+      ],
+      "type": "machine-learning-model",
+      "version": "1"
+    },
+    {
       "bom-ref": "kotoshu:dict-ar-spelling",
       "data": {
         "type": "dataset"
@@ -15725,13 +15764,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://researchdatasets.cambridge.org/datasets/clc-fce-dataset"
+          "url": "https://www.cl.cam.ac.uk/research/nl/bea2019st/data/fce_v2.1.bea19.tar.gz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c3f6cabb1cfc8a0ac4449c886a1d8fd165d526477ce2b2793cffb80700a9029b"
         }
       ],
       "licenses": [
         {
           "license": {
-            "name": "Cambridge licence agreement (research use)"
+            "name": "CLC FCE Dataset Licence Agreement (University of Cambridge; non-commercial research and educational purposes only)"
           }
         }
       ],
@@ -16143,7 +16188,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c0bf74f7fa9fb6aff257bdce95d6a025185e88c283b502064532eeebc0619f07"
+          "content": "48427d8d31dcd31b7a7fa5a85657969f4ea72313db38fb9ddfbbf2eec0eccce5"
         }
       ],
       "licenses": [
@@ -16302,7 +16347,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "6d5a26bc34190f6c2cba83b1a6f3505deb6a9395793bd2543dbe82937936ba6c"
+          "content": "973a5d1cd698311b033a50d1803dbbb733c0343ddeac0e43139a0bf503fe02e9"
         }
       ],
       "licenses": [
@@ -16319,6 +16364,12 @@
           },
           {
             "ref": "kotoshu:gector-corpus-en-mega-slice"
+          },
+          {
+            "ref": "kotoshu:bea-wi-locness"
+          },
+          {
+            "ref": "kotoshu:realmining-en-strict"
           }
         ],
         "modelParameters": {
@@ -16411,7 +16462,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "85d48e4ec4d151122bdf0a798a72d97f614e20d645ea6e8b358b5bb776c69946"
+          "content": "c08fcd168e1bcbdf1187081ee76a2e245350bb983f616b641ba7d87208262854"
         }
       ],
       "licenses": [
@@ -16464,7 +16515,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "799a42172800b9b70c738965cbc0169a6cc92516ee9a02d9b3bcd96fd8ac28d5"
+          "content": "d8d419cf3f2c526b0196f4d5950c1ebd0a6e14380215298a435122327a657c9c"
         }
       ],
       "licenses": [
@@ -16570,7 +16621,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "344460a72c12b1bfe1abe16e5e633f2d0dad20709de0692207024e7b7e6f6331"
+          "content": "5a54a933cb48806b5ec6a303ba0c411d523f8573d5c7bcdfea5d72b20c0edc62"
         }
       ],
       "licenses": [
@@ -16782,7 +16833,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "722c4bb1be5ea8f1227ca5ca11a121a5a802614c318d066d5190fe3a410d53fe"
+          "content": "29beefc7047aea57da87db16431822c991f20a724e7991a2f53e7586524ec298"
         }
       ],
       "licenses": [
@@ -16994,7 +17045,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c86a9f2bfa54abbea255aae41f35f05b0bc00b5e0744357b8152fda2fdf0e2c3"
+          "content": "fd6eed5809f8be0e02dcf7fc9356916a38e81f7280495a74f96ea0dfdeaaa237"
         }
       ],
       "licenses": [
@@ -17392,6 +17443,31 @@
       "version": "1"
     },
     {
+      "bom-ref": "kotoshu:realmining-en-strict",
+      "data": {
+        "type": "dataset"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "GitHub Typo Corpus v1.0.0 repository licence MIT (individual texts follow their source repositories' terms); English Wikipedia revision diffs CC BY-SA 4.0"
+          }
+        }
+      ],
+      "name": "realmining-en-strict",
+      "properties": [
+        {
+          "name": "kotoshu:tier",
+          "value": "T1"
+        },
+        {
+          "name": "kotoshu:visibility",
+          "value": "private"
+        }
+      ],
+      "type": "data"
+    },
+    {
       "bom-ref": "kotoshu:teacher-corpus-cc-v3",
       "data": {
         "type": "dataset"
@@ -17522,7 +17598,9 @@
       "dependsOn": [
         "kotoshu:corpus-en-real-clang8",
         "kotoshu:gector-corpus-en-mega-slice",
-        "kotoshu:deberta-v3-base"
+        "kotoshu:bea-wi-locness",
+        "kotoshu:realmining-en-strict",
+        "kotoshu:deberta-v3-large"
       ],
       "ref": "kotoshu:grammar-en"
     },
@@ -17630,7 +17708,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2026-12-20T01:06:01Z",
+    "timestamp": "2026-12-31T14:55:56Z",
     "tools": {
       "components": [
         {
@@ -17641,7 +17719,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:9599e469-da7b-5db5-84d8-7f081a5c8692",
+  "serialNumber": "urn:uuid:d5055830-e5ab-5c45-9448-8b53db34325c",
   "specVersion": "1.6",
   "version": 1
 }

@@ -18,13 +18,19 @@ License: Derived from research-only data (Lang-8/cLang-8); research or education
 
 cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
 
+## en DeBERTa large-merged training state (current-best)
+
+License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
+
+cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
+
 ## en DeBERTa real-learner training state (superseded)
 
 License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
 
 cLang-8 (Rothe, Narang and Rigazio, ACL-IJCNLP 2021), targets over the NAIST Lang-8 Learner Corpora.
 
-## en DeBERTa real-mix training state (current-best)
+## en DeBERTa real-mix training state (superseded)
 
 License: Derived from research-only data (Lang-8/cLang-8); research or educational use only
 
@@ -96,19 +102,37 @@ License: Upstream license as declared on the model card
 
 DeBERTa v3 base, Microsoft, via Hugging Face.
 
+## DeBERTa v3 large (upstream base model)
+
+License: Upstream license as declared on the model card
+
+DeBERTa v3 large, Microsoft, via Hugging Face.
+
 ## fastText Common Crawl vectors (per language)
 
 License: CC-BY-SA-3.0
 
 FastText pretrained vectors (common crawl), CC-BY-SA 3.0, https://fasttext.cc.
 
-## FCE corpus (public release)
+## FCE corpus (BEA-2019 v2.1 release of the CLC FCE corpus, M2)
 
-License: Cambridge licence agreement (research use)
+License: CLC FCE Dataset Licence Agreement (University of Cambridge; non-commercial research and educational purposes only)
 
-CLC FCE Dataset, Cambridge University Press & Assessment.
+CLC FCE Dataset (Yannakoudakis, Briscoe & Medlock, ACL 2011), University of Cambridge; BEA-2019 v2.1 release.
 
 ## GECToR-labeled training corpus: CJK v14 mix (v11 + NaCGEC-archive real rows)
+
+License: Project work product plus NaCGEC shared-task training data (HSK, Lang8, CTC2021, MuCGEC, YACLC; each follows its original publisher's rules)
+
+NaCGEC shared-task training archive (NLPCC 2023 Shared Task 1); HSK, Lang8, CTC2021, MuCGEC, YACLC data per their publishers.
+
+## GECToR-labeled training corpus: CJK v15 mix (v11 + 25% NaCGEC-archive real rows)
+
+License: Project work product plus NaCGEC shared-task training data (HSK, Lang8, CTC2021, MuCGEC, YACLC; each follows its original publisher's rules)
+
+NaCGEC shared-task training archive (NLPCC 2023 Shared Task 1); HSK, Lang8, CTC2021, MuCGEC, YACLC data per their publishers.
+
+## GECToR-labeled training corpus: zh-Hans v1 (cjk split)
 
 License: Project work product plus NaCGEC shared-task training data (HSK, Lang8, CTC2021, MuCGEC, YACLC; each follows its original publisher's rules)
 
@@ -185,6 +209,12 @@ NaCGEC: NLPCC 2023 Shared Task 1 — Chinese Grammatical Error Correction (nativ
 License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
+
+## English real-error mined pairs (strict set; GitHub Typo Corpus + Wikipedia revision diffs)
+
+License: GitHub Typo Corpus v1.0.0 repository licence MIT (individual texts follow their source repositories' terms); English Wikipedia revision diffs CC BY-SA 4.0
+
+GitHub Typo Corpus v1.0.0 (Hagiwara & Mita, LREC 2020); English Wikipedia revision diffs (CC BY-SA 4.0), via the MediaWiki API.
 
 ## UA-GEC — Ukrainian Grammatical Error Correction and Fluency Corpus (gec-only test split)
 
