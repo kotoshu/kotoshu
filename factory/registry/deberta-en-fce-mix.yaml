@@ -1,0 +1,36 @@
+# English merged-recipe large-encoder candidate + FCE learner rows
+# (#501, parent #419/#425): the deberta-en-large-merged corpus
+# (2,795,005 rows: cLang-8 2,354,934 + MEGA 400,000 + W&I+LOCNESS
+# 34,067 + real-error strict mined 6,004; sha256 fa768477451acb6e
+# c931a3bbcb51aec51456661739089f230cee11e613a0d345) plus 28,196 FCE
+# v2.1 (BEA-2019 train split, 28,350 sentences) GECToR rows built by
+# factory/fce_prep.py with the CoNLL-14 source leak filter and the
+# frozen real-word slate context exclusion (0 + 0 dropped; 154 dropped
+# by the length / edit-fraction filters) = 2,823,201 rows (sha256
+# eb1a288f192cfd55f321f2feef8e1c995bef5249d8fbd707c5896eb048475e4e).
+# Recipe identical to deberta-en-large-merged (deberta-v3-large,
+# 1 round, keep 0.3, bf16). The FCE rows carry a higher DELETE share
+# (0.322 vs 0.299 for W&I+LOCNESS rows and 0.219 corpus-wide): the
+# learner train split edits include more deletions; the synthetic-pack
+# label-density gate (DELETE share <= 0.30) is not a learner-corpus
+# filter.
+lang: deberta-en-fce-mix
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-large
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-fce-mix
+ckpt_vol: gec/deberta-en-fce-mix
+tokenizer: microsoft/deberta-v3-large
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
