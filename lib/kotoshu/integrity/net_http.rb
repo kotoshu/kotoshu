@@ -38,7 +38,11 @@ module Kotoshu
           when Net::HTTPRedirection
             raise TooManyRedirects if redirect_limit.zero?
 
-            get(response["location"], redirect_limit: redirect_limit - 1)
+            # Location may be relative (e.g. Hugging Face's CDN
+            # redirects to /api/resolve-cache/...): resolve it against
+            # the request URL before following.
+            location = URI.join(url, response["location"]).to_s
+            get(location, redirect_limit: redirect_limit - 1)
           else
             raise HttpError, "GET #{url} failed: #{response.code} #{response.message}"
           end
