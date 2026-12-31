@@ -12,6 +12,7 @@ module Kotoshu
     # LAZY: CLI helper components (autoloaded on first reference)
     autoload :CacheCommand, "kotoshu/cli/cache_command"
     autoload :DictCommand, "kotoshu/cli/dict_command"
+    autoload :GrammarCommand, "kotoshu/cli/grammar_command"
     autoload :CompletionsCommand, "kotoshu/cli/completions_command"
     autoload :Errors, "kotoshu/cli/errors"
     autoload :NavigationManager, "kotoshu/cli/navigation_manager"
@@ -275,6 +276,9 @@ module Kotoshu
 
       desc "dict SUBCOMMAND", "Dictionary operations"
       subcommand "dict", DictCommand
+
+      desc "grammar SUBCOMMAND", "Neural grammar correction (fetch models, correct text)"
+      subcommand "grammar", GrammarCommand
 
       desc "cache SUBCOMMAND", "Cache management"
       subcommand "cache", CacheCommand
