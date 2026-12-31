@@ -20,6 +20,7 @@ module Kotoshu
     autoload :Morphology, "kotoshu/grammar/morphology"
     autoload :Tagger, "kotoshu/grammar/tagger"
     autoload :GectorDecoder, "kotoshu/grammar/gector_decoder"
+    autoload :Corrector, "kotoshu/grammar/corrector"
     autoload :AcceptHead, "kotoshu/grammar/accept_head"
 
     module Loaders

@@ -361,6 +361,37 @@ module Kotoshu
     Grammar::Checker.new(language: language.to_s).check(text)
   end
 
+  # Correct text with a shipped neural grammar model (the GECToR-style
+  # tagger). The model directory holds the artifact's files
+  # (gec-tagger.int8.onnx, labels.json, the tokenizer files and
+  # serving.json); without +model_dir+ the gem cache location
+  # `<cache>/grammar/<language>` is used. Decoding runs the shipped
+  # serving.json thresholds over +rounds+ edit rounds.
+  #
+  # @param text [String] the text to correct
+  # @param language [String, Symbol] language code (default "en")
+  # @param model_dir [String, nil] grammar model directory
+  # @param rounds [Integer] decode rounds (default 4)
+  # @param min_confidence [Float, nil] confidence floor; nil defers to
+  #   the artifact's serving.json calibration
+  # @return [Hash] { text:, corrected:, edits: [ { start_offset:,
+  #   end_offset:, before:, after:, label:, confidence: } ] } —
+  #   character offsets into +text+, +end_offset+ inclusive
+  # @raise [Grammar::Corrector::ModelUnavailable] when no grammar model
+  #   is present at the model directory
+  #
+  # @example
+  #   Kotoshu.grammar_correct("He go to school.", language: "en")
+  #   # => { text: "He go to school.", corrected: "He goes to school.",
+  #   #      edits: [{ start_offset: 3, end_offset: 4, before: "go",
+  #   #                after: "goes", label: "$REPLACE_goes", ... }] }
+  def self.grammar_correct(text, language: "en", model_dir: nil, rounds: 4,
+                           min_confidence: nil)
+    corrector = Grammar::Corrector.new(language: language.to_s, model_dir: model_dir,
+                                       rounds: rounds, min_confidence: min_confidence)
+    corrector.correct(text)
+  end
+
   # Check a file for spelling errors. Hot path.
   #
   # @param path [String] The file path
