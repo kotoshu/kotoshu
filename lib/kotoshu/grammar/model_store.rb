@@ -22,13 +22,16 @@ module Kotoshu
 
       # language code -> Hugging Face model repository
       REPOS = {
-        "en" => "grammar-en", "fr" => "grammar-fr", "es" => "grammar-es",
-        "de" => "grammar-de", "ru" => "grammar-ru", "pt" => "grammar-pt",
-        "nl" => "grammar-nl", "pl" => "grammar-pl", "it" => "grammar-it",
-        "uk" => "grammar-uk", "tr" => "grammar-tr", "sr" => "grammar-sr",
-        "el" => "grammar-el", "ur" => "grammar-ur", "ko" => "grammar-ko",
-        "zh" => "grammar-cjk", "zh-hans" => "grammar-cjk",
-        "zh-hant" => "grammar-cjk", "ja" => "grammar-cjk"
+        "en" => "kotoshu/grammar-en", "fr" => "kotoshu/grammar-fr",
+        "es" => "kotoshu/grammar-es", "de" => "kotoshu/grammar-de",
+        "ru" => "kotoshu/grammar-ru", "pt" => "kotoshu/grammar-pt",
+        "nl" => "kotoshu/grammar-nl", "pl" => "kotoshu/grammar-pl",
+        "it" => "kotoshu/grammar-it", "uk" => "kotoshu/grammar-uk",
+        "tr" => "kotoshu/grammar-tr", "sr" => "kotoshu/grammar-sr",
+        "el" => "kotoshu/grammar-el", "ur" => "kotoshu/grammar-ur",
+        "ko" => "kotoshu/grammar-ko",
+        "zh" => "kotoshu/grammar-cjk", "zh-hans" => "kotoshu/grammar-cjk",
+        "zh-hant" => "kotoshu/grammar-cjk", "ja" => "kotoshu/grammar-cjk"
       }.freeze
 
       # Files the tagger loads; anything else in the repository is skipped.

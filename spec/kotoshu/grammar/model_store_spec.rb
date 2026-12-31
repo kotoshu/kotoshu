@@ -45,9 +45,9 @@ RSpec.describe Kotoshu::Grammar::ModelStore do
 
   describe ".repo_for" do
     it "maps the language codes to the shipped repositories" do
-      expect(described_class.repo_for("en")).to eq("grammar-en")
-      expect(described_class.repo_for("FR")).to eq("grammar-fr")
-      expect(described_class.repo_for("zh-hans")).to eq("grammar-cjk")
+      expect(described_class.repo_for("en")).to eq("kotoshu/grammar-en")
+      expect(described_class.repo_for("FR")).to eq("kotoshu/grammar-fr")
+      expect(described_class.repo_for("zh-hans")).to eq("kotoshu/grammar-cjk")
     end
 
     it "raises FetchError for a language without a grammar model" do
@@ -62,12 +62,12 @@ RSpec.describe Kotoshu::Grammar::ModelStore do
       result = described_class.fetch("fr", getter: getter)
       dir = File.join(tmpdir, "grammar", "fr")
       expect(result[:dir]).to eq(dir)
-      expect(result[:repo]).to eq("grammar-fr")
+      expect(result[:repo]).to eq("kotoshu/grammar-fr")
       expect(result[:files]).to eq(%w[gec-tagger.int8.onnx labels.json pieces.json charsmap.json serving.json])
       expect(result[:written]).to eq(result[:files])
       expect(File.read(File.join(dir, "labels.json"))).to eq("content of labels.json")
       expect(File.exist?(File.join(dir, "README.md"))).to be(false)
-      expect(calls.first).to eq("https://huggingface.co/api/models/grammar-fr/tree/main")
+      expect(calls.first).to eq("https://huggingface.co/api/models/kotoshu/grammar-fr/tree/main")
     end
 
     it "skips files already present unless force is set" do
