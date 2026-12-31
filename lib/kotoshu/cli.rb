@@ -339,6 +339,14 @@ module Kotoshu
       # behavior.
       def self.start(given_args = ARGV, config = {})
         config[:shell] ||= Thor::Base.shell.new
+        # The grammar subcommand owns --language and --format: hand it
+        # the remaining args directly so the top-level class options of
+        # the same name do not consume them. Invoking the Thor
+        # subcommand method keeps the error path (CliError exit codes).
+        if given_args.first == "grammar"
+          return new.grammar(*given_args[1..])
+        end
+
         dispatch(nil, given_args.dup, nil, config)
       rescue Kotoshu::ResourceNotSetupError => e
         raise Errors::ResourceUnavailable, e.message unless AutoSetup.new.call(e)

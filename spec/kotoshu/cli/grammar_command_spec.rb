@@ -14,4 +14,10 @@ RSpec.describe Kotoshu::Cli::GrammarCommand do
     expect { command.fetch("xx") }
       .to raise_error(Kotoshu::Cli::Errors::ResourceUnavailable, /no grammar model repository/)
   end
+
+  it "receives its options through the top-level CLI and keeps the error exit code" do
+    args = ["grammar", "correct", "--model-dir", "/nonexistent/kotoshu-grammar", "He go."]
+    expect { Kotoshu::Cli::Cli.start(args) }
+      .to raise_error(SystemExit) { |e| expect(e.status).to eq(3) }
+  end
 end
