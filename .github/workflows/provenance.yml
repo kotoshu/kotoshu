@@ -1,0 +1,31 @@
+name: provenance
+
+# Issue #519: every published grammar artifact's CycloneDX component must
+# resolve to licensed sources; the public snapshot is checked on every
+# change to sbom/ and to the checker. The registry side (pins and run
+# records) is enforced by kotoshu/sources scripts/lint.py provenance gate.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sbom/**"
+      - "scripts/check_provenance.py"
+      - ".github/workflows/provenance.yml"
+  pull_request:
+    paths:
+      - "sbom/**"
+      - "scripts/check_provenance.py"
+      - ".github/workflows/provenance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bom-provenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checker self-test
+        run: python3 scripts/check_provenance.py --selftest
+      - name: Resolve every published model to its licensed BOM components
+        run: python3 scripts/check_provenance.py

@@ -9,7 +9,13 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://www.cl.cam.ac.uk/research/nl/bea2019st"
+          "url": "https://www.cl.cam.ac.uk/research/nl/bea2019st/data/wi+locness_v2.1.bea19.tar.gz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ab5d2141abc75e7712b12214cc58a42ff2a2b9eab55bc5e93bb79fc6bda920b"
         }
       ],
       "licenses": [
@@ -17708,7 +17714,7 @@
     "supplier": {
       "name": "Kotoshu"
     },
-    "timestamp": "2027-01-01T01:07:15Z",
+    "timestamp": "2027-01-01T19:11:36Z",
     "tools": {
       "components": [
         {
@@ -17719,7 +17725,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:f42368b7-c8d4-533c-b061-4fad22c17292",
+  "serialNumber": "urn:uuid:bd34051f-56f3-52a6-9221-5b6b5261c730",
   "specVersion": "1.6",
   "version": 1
 }

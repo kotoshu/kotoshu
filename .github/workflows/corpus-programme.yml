@@ -1,0 +1,42 @@
+name: corpus-programme
+
+# Issue #519: the seed-pinned corruption recipes, the teacher-ensemble
+# voting pipeline and the recipe build contract are pure-Python tools in
+# factory/. The rspec matrix never executes them, so their deterministic
+# self-tests run here on every change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "factory/**"
+      - ".github/workflows/corpus-programme.yml"
+  pull_request:
+    paths:
+      - "factory/**"
+      - ".github/workflows/corpus-programme.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  selftests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Corruption engine self-test (ops, gate, exclusion, count mode)
+        run: python3 factory/corrupt.py x y z --selftest
+      - name: Recipe set validation and deterministic rebuild
+        run: |
+          python3 factory/recipe_build.py --check
+          python3 factory/recipe_build.py --selftest
+      - name: Edit-level majority-voting ensemble self-test
+        run: python3 factory/ensemble_vote.py --selftest
+      - name: Licence-clean open corpora config (against the BOM snapshot)
+        run: |
+          python3 factory/open_corpora.py --check
+          python3 factory/open_corpora.py --selftest

@@ -1,0 +1,173 @@
+# Licence-clean open corpus recipes (kotoshu/kotoshu#519).
+#
+# Every entry names a declared source-registry asset and the licence facts
+# that govern what a corpus derived from it may be used for. The rule the
+# checker enforces (factory/open_corpora.py --check):
+#
+#   * a recipe with `artifact_visibility: public` may reference only
+#     sources whose licence permits redistribution of derived text
+#     (`public_artifact_allowed: true`);
+#   * research-only / contract sources (FCE, W&I+LOCNESS, CoNLL-14,
+#     Lang-8/cLang-8, CLE Urdu) never feed a public artifact; their rows
+#     stay private (training weights only where the owner ruling allows);
+#   * NUCLE is not listed: blocked on the NUS licence form (issue #501).
+#
+# Licence strings mirror the source registry's declared layer; the
+# registry-side check compares them with gen/bom.json.
+schema: kotoshu.corpus-programme/open-corpora/1
+
+sources:
+  - id: base-corpus-en-xl
+    registry_asset: base-corpus-en-xl
+    title: Base sentence corpus (en-xl) — Wikipedia 20231101
+    license: "Wikipedia text: GFDL and CC BY-SA 3.0 (wikimedia/wikipedia 20231101 dumps); terms transcribed in the teacher-corpora README"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: true
+    obligations: [attribution, share-alike]
+    attribution: "Wikipedia text (wikimedia/wikipedia 20231101 dump), GFDL and CC BY-SA 3.0."
+    prep: "recipe_build.py over factory/recipes/recipe-en.yaml"
+
+  - id: base-corpus-fr
+    registry_asset: base-corpus-fr
+    title: Base sentence corpus (fr) — Wikipedia 20231101
+    license: "Wikipedia text: GFDL and CC BY-SA 3.0 (wikimedia/wikipedia 20231101 dumps); terms transcribed in the teacher-corpora README"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: true
+    obligations: [attribution, share-alike]
+    attribution: "Wikipedia text (wikimedia/wikipedia 20231101 dump), GFDL and CC BY-SA 3.0."
+    prep: "recipe_build.py over factory/recipes/recipe-fr.yaml"
+
+  - id: cscd-lcsts-ime-2m
+    registry_asset: cscd-lcsts-ime-2m
+    title: CSCD-NS + LCSTS-IME-2M (zh-Hans real-error spelling)
+    license: "CC-BY-4.0 (per the CSCD-NS ACL publication); derived from LCSTS — upstream provenance noted"
+    spdx: CC-BY-4.0
+    training_cleared: true
+    public_artifact_allowed: true
+    obligations: [attribution]
+    attribution: "CSCD-NS: A Chinese Spelling Check Dataset for Native Speakers (ACL 2024); LCSTS-IME-2M derives from LCSTS."
+    prep: "TSV label/wrong/right pairs -> char-edit pairs (private source repo); train + ship weights with attribution (owner ruling 2026-11-11)"
+
+  - id: kotoshu-frequency-kelly
+    registry_asset: kotoshu-frequency-kelly
+    title: Kelly Project frequency lists (8 languages, CEFR)
+    license: "Kelly Project lists — per-source licences: CC-BY-SA-4.0 (UiO), CC-BY-NC-SA-2.0 (Sharoff), CC-BY-SA-3.0 / LGPL-3.0 (Swedish)"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: false
+    obligations: [attribution, share-alike, per-source-restriction]
+    note: "per-source licences; only the CC-BY-SA-4.0 (UiO) and CC-BY-SA-3.0/LGPL-3.0 (Swedish) lists may feed a public artifact — the Sharoff list is NC"
+
+  - id: wiktionary-dictionaries
+    registry_asset: kotoshu-dictionaries
+    title: Spelling dictionary packages (Wiktionary-derived entries included)
+    license: "Mixed — per-package licenses declared in the repository manifest and synced into packages.yaml"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: true
+    obligations: [attribution, per-package-licence]
+    note: "per-package licence in sbom/LICENSES-dictionaries.md; e.g. the Urdu package derives from Wiktionary (kaikki.org), CC BY-SA 4.0"
+
+  - id: teacher-corpus-cc-v3
+    registry_asset: teacher-corpus-cc-v3
+    title: en-cc teacher corpus v3 (own corruption packs + CoEdIT)
+    license: "Project work product (teacher outputs on own corruption packs, exact-restore verified); upstream-derived components declared per dataset in the repository README (e.g. CoEdIT rows, Apache-2.0, in ccv3)"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: true
+    obligations: [attribution, per-dataset-licence]
+    note: "the grammar-en-cc line (Apache-2.0 model) trains on it with the Apache-2.0 CoEdIT rows declared"
+
+  # ---- research-only / contract sources: never in a public artifact ----
+  - id: fce-public
+    registry_asset: fce-public
+    title: FCE v2.1 (BEA-2019, CLC Cambridge; M2)
+    license: "CLC FCE Dataset Licence Agreement (University of Cambridge; non-commercial research and educational purposes only)"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: false
+    obligations: [non-commercial, no-redistribution]
+    prep: "factory/fce_prep.py (M2 -> GECToR rows); train split 28,350 sentences -> 28,196 rows; candidate deberta-en-fce-mix measured and not adopted"
+    note: "engineering rows private; derived text never redistributed"
+
+  - id: bea-wi-locness
+    registry_asset: bea-wi-locness
+    title: W&I+LOCNESS (BEA-2019)
+    license: "University of Cambridge research licence (non-commercial research use; gated agreement)"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: false
+    obligations: [non-commercial, no-redistribution]
+    prep: "factory/wi_locness_prep.py (M2 -> GECToR rows); 34,067 rows in the en learner corpus"
+    note: "pin only; derived text never redistributed"
+
+  - id: conll-2014
+    registry_asset: conll-2014
+    title: CoNLL-2014 shared task data (evaluation only)
+    license: "NUS licence agreement (research use)"
+    spdx: null
+    training_cleared: false
+    public_artifact_allowed: false
+    obligations: [research-use, evaluation-only]
+    note: "held-out benchmark; excluded from every training pack"
+
+  - id: clang8-en-targets
+    registry_asset: clang8-en-targets
+    title: cLang-8 English targets
+    license: "cLang-8 inherits the Lang-8 terms (research or educational use only; commercial use needs a Lang-8 license)"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: false
+    obligations: [research-only, no-redistribution]
+    note: "private learner corpus; rows stay private, weights only"
+
+  - id: realmining-en-strict
+    registry_asset: realmining-en-strict
+    title: English real-error mined pairs (strict)
+    license: "GitHub Typo Corpus v1.0.0 repository licence MIT (individual texts follow their source repositories' terms); English Wikipedia revision diffs CC BY-SA 4.0"
+    spdx: null
+    training_cleared: true
+    public_artifact_allowed: false
+    obligations: [attribution, per-source-licence]
+    note: "derived text archived private (kotoshu-code); mixed upstream terms keep it out of public artifacts"
+
+recipes:
+  - id: corruption-recipes-en
+    lang: en
+    inputs: [base-corpus-en-xl]
+    pipeline: "python3 factory/recipe_build.py --recipe factory/recipes/recipe-en.yaml --clean <base_en_xl.txt> --clean-asset base-corpus-en-xl --out-dir OUT --exclude-conll14 ... --exclude-eval-json ... --exclude-eval-clean ..."
+    artifact_visibility: private
+    public_artifact_allowed: true
+    obligations: [attribution, share-alike]
+    measured: {pairs: 117000, gector_rows: 117000}
+
+  - id: corruption-recipes-fr
+    lang: fr
+    inputs: [base-corpus-fr]
+    pipeline: "python3 factory/recipe_build.py --recipe factory/recipes/recipe-fr.yaml --clean <base_fr.txt> --clean-asset base-corpus-fr --out-dir OUT"
+    artifact_visibility: private
+    public_artifact_allowed: true
+    obligations: [attribution, share-alike]
+    measured: {pairs: 79000, gector_rows: 79000}
+
+  - id: zh-hans-spelling-real-error
+    lang: zh-Hans
+    inputs: [cscd-lcsts-ime-2m]
+    pipeline: "char-level pairs from the label/wrong/right TSV splits (cscd-ns private source repo); hold out the official CSCD-NS test split"
+    artifact_visibility: public-with-attribution
+    public_artifact_allowed: true
+    obligations: [attribution]
+    measured: null
+    note: "source verified into kotoshu/cscd-ns; registry verify pending home assignment — no rows built yet"
+
+  - id: en-permissive-grammar
+    lang: en
+    inputs: [teacher-corpus-cc-v3]
+    pipeline: "gector_prep over data/ccv3_* (kotoshu/teacher-corpora); published as kotoshu/grammar-en-cc (Apache-2.0)"
+    artifact_visibility: public
+    public_artifact_allowed: true
+    obligations: [attribution, per-dataset-licence]
+    measured: {gate_f05: 0.3621}
+    note: "the permissive open line; teacher-corpus-cc-v3 itself is homed privately and licensed by its README"
