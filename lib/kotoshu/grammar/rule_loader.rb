@@ -11,8 +11,10 @@ module Kotoshu
     # - rules.yaml — the envelope format ({"rules" => [...]}) consumed
     #   by the legacy Rule (conditions-based matchers)
     # - *.yml — flat arrays of pattern-DSL rules (TODO.grammar/1),
-    #   loaded as PatternRule; this is the format of the hand-authored
-    #   rules and of LanguageTool-converted packs
+    #   loaded as PatternRule, and document-scoped rules (entries with
+    #   a +check+ key) loaded as DocumentRule; this is the format of
+    #   the hand-authored rules, the rule packs and LanguageTool-converted
+    #   packs. Pack metadata lives in pack.yml (a Hash, skipped here).
     class RuleLoader
       def initialize(rules_path)
         @rules_path = rules_path
@@ -20,9 +22,9 @@ module Kotoshu
 
       # Load every rule from the rules directory.
       #
-      # @return [Array<Rule, PatternRule>] rule instances
+      # @return [Array<Rule, PatternRule, DocumentRule>] rule instances
       def load_rules
-        load_envelope_rules + load_pattern_rules
+        load_envelope_rules + load_pattern_rules + load_document_rules
       end
 
       private
@@ -37,14 +39,22 @@ module Kotoshu
         config["rules"].map { |rule_config| Rule.from_yaml(rule_config) }
       end
 
-      def load_pattern_rules
-        Dir.glob(File.join(@rules_path, "*.yml")).each_with_object([]) do |file, rules|
+      def rule_entries
+        Dir.glob(File.join(@rules_path, "*.yml")).flat_map do |file|
           entries = YAML.load_file(file)
-          next unless entries.is_a?(Array)
+          entries.is_a?(Array) ? entries : []
+        end
+      end
 
-          entries.each do |entry|
-            rules << PatternRule.from_yaml(entry) if entry.is_a?(Hash) && entry["pattern"]
-          end
+      def load_pattern_rules
+        rule_entries.filter_map do |entry|
+          PatternRule.from_yaml(entry) if entry.is_a?(Hash) && entry["pattern"]
+        end
+      end
+
+      def load_document_rules
+        rule_entries.filter_map do |entry|
+          DocumentRule.from_yaml(entry) if entry.is_a?(Hash) && !entry["pattern"] && entry["check"]
         end
       end
     end

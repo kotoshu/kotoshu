@@ -116,6 +116,12 @@ module Kotoshu
                     default: false,
                     desc: "Code-aware mode: split identifiers (camelCase, snake_case, acronyms, digits) into words and check each part; " \
                           "acronyms, hex literals, hashes and URLs are skipped"
+      method_option :profile,
+                    type: :string,
+                    desc: "Rule pack to check against in addition to spelling: iso, oiml or legal (see docs/rule-packs.md)"
+      method_option :rules,
+                    type: :string,
+                    desc: "A rule pack name (same as --profile) or a comma-separated list of rule ids"
       # Check spelling in files, directories, or stdin. Cache-only —
       # never downloads; run `kotoshu setup LANG` first. See the
       # command long description (kotoshu help check) for flags,
@@ -127,6 +133,7 @@ module Kotoshu
       # @see Kotoshu.check
       def check(*targets)
         apply_configuration!
+        rule_selection # validate --profile / --rules before reading targets
         if targets.empty? || (targets.one? && File.file?(targets.first))
           check_single_file(targets.first)
         else
@@ -528,12 +535,92 @@ module Kotoshu
         end
       end
 
-      def run_check(text, suggestions_filter: nil)
+      def run_check(text, suggestions_filter: nil, source: nil)
         language = resolve_language(text)
         spellchecker = Kotoshu.spellchecker_for(language)
-        spellchecker.check(text, suggestions_filter: suggestions_filter, code: options[:code])
+        result = spellchecker.check(text, suggestions_filter: suggestions_filter, code: options[:code])
+        attach_rule_findings(result, text, language, source)
       rescue Kotoshu::DictionaryNotFoundError => e
         raise Errors::ResourceUnavailable, e.message
+      end
+
+      # Resolve the --profile / --rules selection once per invocation.
+      # Returns nil when neither option was given. Raises UsageError for
+      # an unknown pack or rule id.
+      def rule_selection
+        return @rule_selection if defined?(@rule_selection)
+
+        raw_profile = options[:profile]
+        raw_rules = options[:rules]
+        @rule_selection = nil
+        return @rule_selection if raw_profile.nil? && raw_rules.nil?
+
+        begin
+          if raw_profile
+            Kotoshu::Grammar::RulePacks.load(raw_profile)
+            @rule_selection = { profile: raw_profile.to_s, rules: nil, label: raw_profile.to_s }
+          elsif Kotoshu::Grammar::RulePacks.pack?(raw_rules)
+            Kotoshu::Grammar::RulePacks.load(raw_rules)
+            @rule_selection = { profile: raw_rules.to_s, rules: nil, label: raw_rules.to_s }
+          else
+            ids = raw_rules.split(",").map(&:strip).reject(&:empty?)
+            rules = Kotoshu::Grammar::RulePacks.resolve(ids)
+            @rule_selection = { profile: nil, rules: rules, label: "rules:#{ids.join(',')}" }
+          end
+        rescue Kotoshu::Grammar::UnknownProfileError, Kotoshu::Grammar::UnknownRuleError => e
+          raise Errors::UsageError, e.message
+        end
+        @rule_selection
+      end
+
+      # Run the selected rule pack over +text+ and attach the findings
+      # (and any readability report) to the spelling result's metadata.
+      def attach_rule_findings(result, text, language, source)
+        selection = rule_selection
+        return result unless selection
+
+        format = rules_format_for(source, text)
+        checker = begin
+          Kotoshu::Grammar::Checker.new(
+            language: language, profile: selection[:profile],
+            rules: selection[:rules], format: format
+          )
+        rescue Kotoshu::Grammar::UnknownProfileError => e
+          raise Errors::UsageError, e.message
+        end
+        outcome = checker.result(text)
+        result.metadata[:rule_profile] = selection[:label]
+        result.metadata[:rule_findings] = outcome[:findings]
+        result.metadata[:rule_descriptors] = checker.rules.map do |rule|
+          {
+            "id" => rule.id,
+            "name" => rule.respond_to?(:name) ? rule.name : nil,
+            "category" => rule.category,
+            "severity" => rule.respond_to?(:severity) && rule.severity ? rule.severity : "warning",
+            "message" => rule.message,
+            "rationale" => rule.respond_to?(:rationale) ? rule.rationale : nil,
+            "wcag" => rule.respond_to?(:wcag) ? rule.wcag : nil
+          }
+        end
+        result.metadata[:readability] = outcome[:readability] if outcome[:readability]
+        result
+      end
+
+      # Document format for the rule pack: AsciiDoc sources are checked
+      # on their prose only; stdin is sniffed; everything else is plain.
+      def rules_format_for(source, _text)
+        return :auto if source.nil? || source == "<stdin>"
+
+        ext = File.extname(source.to_s).downcase
+        return :asciidoc if %w[.adoc .asciidoc].include?(ext)
+        return :markdown if %w[.md .markdown .mdx].include?(ext)
+
+        :plain
+      end
+
+      # Rule findings attached to a result (empty without a profile).
+      def rule_findings_for(result)
+        Array(result.metadata[:rule_findings])
       end
 
       def resolve_language(text)
@@ -611,10 +698,16 @@ module Kotoshu
 
       def format_as_text(result, source, application: nil)
         lines = []
-        if result.success?
+        rule_findings = rule_findings_for(result)
+        if result.success? && rule_findings.empty?
           lines << "OK #{source} (#{result.word_count} words, no errors)"
         else
-          lines << "FAIL #{source} (#{result.error_count} errors)"
+          if rule_findings.empty?
+            lines << "FAIL #{source} (#{result.error_count} errors)"
+          else
+            noun = rule_findings.size == 1 ? "finding" : "findings"
+            lines << "FAIL #{source} (#{result.error_count} spelling errors, #{rule_findings.size} rule #{noun})"
+          end
           result.each_error do |error|
             suggestions_str = if error.has_suggestions?
                                 " -> #{error.top_suggestions(3).join(', ')}"
@@ -623,6 +716,7 @@ module Kotoshu
                               end
             lines << "  #{error.word}#{suggestions_str}"
           end
+          rule_findings.each { |finding| lines << "  #{format_rule_finding(finding)}" }
         end
         if application && application.suppressed_count.positive?
           lines << "#{application.suppressed_count} error(s) suppressed by baseline"
@@ -652,11 +746,41 @@ module Kotoshu
         Yeptris::JSON.dump(payload, pretty: true)
       end
 
+      # One text line for a rule finding.
+      def format_rule_finding(finding)
+        location = finding[:line] ? "line #{finding[:line]}, column #{finding[:column]}: " : ""
+        suggestions = Array(finding[:suggestions])
+        hint = suggestions.empty? ? "" : " -> #{suggestions.first(3).join(', ')}"
+        "[#{finding[:rule_id]}] #{location}#{finding[:message]}#{hint}"
+      end
+
+      # JSON shape of a rule finding (snake_case keys match the
+      # Kotoshu.grammar_check API).
+      def rule_finding_json(finding)
+        document = {
+          "rule_id" => finding[:rule_id],
+          "category" => finding[:type] || finding[:category],
+          "severity" => finding[:severity] || "warning",
+          "message" => finding[:message],
+          "target_word" => finding[:target_word],
+          "start_offset" => finding[:start_offset],
+          "end_offset" => finding[:end_offset],
+          "line" => finding[:line],
+          "column" => finding[:column],
+          "suggestions" => Array(finding[:suggestions]),
+          "sentence" => finding[:sentence]
+        }
+        document["rationale"] = finding[:rationale] if finding[:rationale]
+        document["wcag"] = finding[:wcag] if finding[:wcag]
+        document
+      end
+
       # Per-result JSON fields shared by single-file and directory
       # output.
       def result_json_fields(result, source)
-        {
-          "success" => result.success?,
+        rule_findings = rule_findings_for(result)
+        fields = {
+          "success" => result.success? && rule_findings.empty?,
           "wordCount" => result.word_count,
           "errorCount" => result.error_count,
           "uniqueErrorCount" => result.unique_error_count,
@@ -667,6 +791,13 @@ module Kotoshu
           end,
           "source" => source
         }
+        if result.metadata.key?(:rule_findings)
+          fields["profile"] = result.metadata[:rule_profile]
+          fields["ruleFindingCount"] = rule_findings.size
+          fields["ruleFindings"] = rule_findings.map { |f| rule_finding_json(f) }
+          fields["readability"] = result.metadata[:readability] if result.metadata[:readability]
+        end
+        fields
       end
 
       # Baseline block for the JSON output.
@@ -687,24 +818,43 @@ module Kotoshu
         )
       end
 
-      # The SARIF tool/driver descriptor, shared by every run.
-      def sarif_tool
+      # The SARIF tool/driver descriptor, shared by every run. The
+      # spelling rule is always first; active rule-pack rules follow.
+      def sarif_tool(rule_descriptors = [])
+        rules = [
+          {
+            "id" => "kotoshu/spelling",
+            "name" => "SpellingError",
+            "shortDescription" => {
+              "text" => "Word not found in the active dictionary."
+            }
+          }
+        ]
+        Array(rule_descriptors).each { |descriptor| rules << sarif_rule_descriptor(descriptor) }
         {
           "driver" => {
             "name" => "kotoshu",
             "version" => Kotoshu::VERSION,
             "informationUri" => "https://github.com/kotoshu/kotoshu",
-            "rules" => [
-              {
-                "id" => "kotoshu/spelling",
-                "name" => "SpellingError",
-                "shortDescription" => {
-                  "text" => "Word not found in the active dictionary."
-                }
-              }
-            ]
+            "rules" => rules
           }
         }
+      end
+
+      # SARIF reporting descriptor for one rule-pack rule.
+      def sarif_rule_descriptor(descriptor)
+        properties = {}
+        properties["category"] = descriptor["category"] if descriptor["category"]
+        properties["severity"] = descriptor["severity"] if descriptor["severity"]
+        properties["rationale"] = descriptor["rationale"] if descriptor["rationale"]
+        properties["wcag"] = descriptor["wcag"] if descriptor["wcag"]
+        rule = {
+          "id" => descriptor["id"],
+          "name" => descriptor["name"] || descriptor["id"],
+          "shortDescription" => { "text" => descriptor["message"].to_s }
+        }
+        rule["properties"] = properties unless properties.empty?
+        rule
       end
 
       # Wrap runs into one SARIF 2.1.0 document. Directory mode emits
@@ -731,7 +881,50 @@ module Kotoshu
             .select { |err| err.suppressed_by == Models::Result::WordResult::SUPPRESSED_BY_INLINE }
             .each { |err| results << sarif_result_for(err, source, level: "note", suppressed_by: "inline") }
         end
-        { "tool" => sarif_tool, "results" => results }
+        rule_findings_for(result).each do |finding|
+          results << sarif_rule_result_for(finding, source)
+        end
+        run = { "tool" => sarif_tool(result.metadata[:rule_descriptors]), "results" => results }
+        properties = {}
+        properties["profile"] = result.metadata[:rule_profile] if result.metadata[:rule_profile]
+        properties["readability"] = result.metadata[:readability] if result.metadata[:readability]
+        run["properties"] = properties unless properties.empty?
+        run
+      end
+
+      # SARIF result for a rule-pack finding, carrying the advisory
+      # guideline relation (WCAG) in its properties when the rule has one.
+      def sarif_rule_result_for(finding, source)
+        level = finding[:severity].to_s == "error" ? "error" : "warning"
+        region = {
+          "charOffset" => finding[:start_offset] || 0,
+          "charLength" => ((finding[:end_offset] || 0) - (finding[:start_offset] || 0)) + 1
+        }
+        if finding[:line]
+          region["startLine"] = finding[:line]
+          region["startColumn"] = finding[:column]
+        end
+        result = {
+          "ruleId" => finding[:rule_id],
+          "level" => level,
+          "message" => { "text" => finding[:message].to_s },
+          "locations" => [
+            {
+              "physicalLocation" => {
+                "artifactLocation" => { "uri" => source_for_sarif(source) },
+                "region" => region
+              }
+            }
+          ]
+        }
+        properties = {}
+        properties["severity"] = finding[:severity] if finding[:severity]
+        properties["category"] = finding[:type] || finding[:category] if finding[:type] || finding[:category]
+        properties["rationale"] = finding[:rationale] if finding[:rationale]
+        properties["wcag"] = finding[:wcag] if finding[:wcag]
+        properties["suggestions"] = Array(finding[:suggestions]) unless Array(finding[:suggestions]).empty?
+        result["properties"] = properties unless properties.empty?
+        result
       end
 
       # Build one SARIF result object for +err+. Suppressed entries carry a
@@ -844,12 +1037,13 @@ module Kotoshu
       # unchanged).
       def check_single_file(target)
         text, source = read_target(target)
-        result = run_check(text, suggestions_filter: single_file_filter(source))
+        result = run_check(text, suggestions_filter: single_file_filter(source), source: source)
         application = apply_baseline(result, source)
         result = application.result if application
         display_result(result, source, application: application)
-        interactive_review(result, source) if options[:interactive] && result.failed?
-        exit 1 if result.failed?
+        failed = result.failed? || rule_findings_for(result).any?
+        interactive_review(result, source) if options[:interactive] && failed
+        exit 1 if failed
       end
 
       # Multi-target / directory check (plan 88).
@@ -898,8 +1092,11 @@ module Kotoshu
         end
         file_noun = runner.file_count == 1 ? "file" : "files"
         error_noun = runner.error_count == 1 ? "error" : "errors"
-        sections << "#{runner.file_count} #{file_noun} checked, " \
-                    "#{runner.word_count} words, #{runner.error_count} #{error_noun}"
+        summary = "#{runner.file_count} #{file_noun} checked, " \
+                  "#{runner.word_count} words, #{runner.error_count} #{error_noun}"
+        rule_count = runner.rule_finding_count
+        summary += ", #{rule_count} rule finding#{'s' unless rule_count == 1}" if rule_count.positive?
+        sections << summary
         sections.join("\n\n")
       end
 
@@ -912,6 +1109,7 @@ module Kotoshu
           "wordCount" => runner.word_count,
           "errorCount" => runner.error_count,
           "suppressedCount" => runner.suppressed_count,
+          "ruleFindingCount" => runner.rule_finding_count,
           "files" => runner.outcomes.map { |outcome| file_json(outcome) }
         }
         Yeptris::JSON.dump(payload, pretty: true)

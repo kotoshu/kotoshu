@@ -27,7 +27,7 @@ module Kotoshu
     class PatternRule
       attr_reader :id, :name, :category, :language, :matcher, :pattern,
                   :message, :suggestions, :unless_pattern, :examples,
-                  :source, :license, :default
+                  :source, :license, :default, :rationale, :wcag, :severity
 
       # @param config [Hash] rule hash from YAML or a converter
       def self.from_yaml(config)
@@ -37,14 +37,16 @@ module Kotoshu
           pattern: config["pattern"], message: config["message"],
           suggestions: config["suggestions"] || [], unless_pattern: config["unless_pattern"],
           examples: config["examples"] || [], source: config["source"],
-          license: config["license"], default: config["default"]
+          license: config["license"], default: config["default"],
+          rationale: config["rationale"], wcag: config["wcag"],
+          severity: config["severity"]
         )
       end
 
       def initialize(id:, pattern:, message:, category:, language: "en",
                      name: nil, matcher: "pos_sequence", suggestions: [],
                      unless_pattern: nil, examples: [], source: nil,
-                     license: nil, default: nil)
+                     license: nil, default: nil, **metadata)
         @id = id
         @name = name
         @category = category
@@ -58,6 +60,9 @@ module Kotoshu
         @source = source
         @license = license
         @default = default
+        @rationale = metadata[:rationale]
+        @wcag = metadata[:wcag]
+        @severity = metadata[:severity]
       end
 
       def pattern_data
