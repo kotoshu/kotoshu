@@ -52,7 +52,7 @@ https://www.kotoshu.org/models-fasttext-onnx/wave2/[Wave-2 results — 16 langua
 * `--output` (file output redirection)
 * ONNX semantic reranking as default path
 * ≥30 language modules wired
-* Grammar rule packs
+* Grammar rule packs: `--profile iso|oiml|legal` house-style tiers (see `docs/rule-packs.md`)
 * CJK and RTL language support
 
 See link:TODO.impl/00-cut-0.2.md[the 0.2 cut plan], the 0.3 tasks under
@@ -1260,9 +1260,11 @@ checker.check(text)  # => [{ rule_id:, start_offset:, end_offset:, ... }, ...]
 
 == Writing a Document Plugin
 
-Kotoshu ships only `Kotoshu::Documents::PlainTextDocument` for the
-plain-text case. Format-specific parsers (Markdown, AsciiDoc,
-reStructuredText, LaTeX, …) live in plugins — see the
+Kotoshu ships `Kotoshu::Documents::PlainTextDocument` for plain text and,
+for rule-pack checking, `AsciidocDocument` and `MarkdownDocument`, which
+tokenize prose into exact source slices (they skip code blocks, attribute
+entries, passthrough blocks and inline code). Richer format parsers
+(reStructuredText, LaTeX, …) live in plugins — see the
 `kotoshu-document-plugin-boundary` design note. Kotoshu auto-discovers
 plugin files via `Gem.find_files("kotoshu_plugin/document/*.rb")` — install
 the gem and the parser registers itself on first use.

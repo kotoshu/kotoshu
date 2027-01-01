@@ -1,0 +1,216 @@
+# ISO/IEC house-style rule pack (issue #524). Original rules written
+# for this pack; every rule carries its rationale and a clean-text
+# example pair.
+
+- id: ISO_SHALL_NOT_MUST
+  name: "Requirement wording: must"
+  category: house_style
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words: ["must"]
+  message: "'Must' is not used for requirements in ISO/IEC house style; use 'shall'"
+  rationale: >-
+    ISO/IEC house style expresses a requirement with "shall"; "must" is
+    reserved for external constraints and is not the house wording.
+  suggestions:
+    - replace: { word: must, with: shall }
+  examples:
+    - bad: "The device must be watertight."
+      good: "The device shall be watertight."
+
+- id: ISO_SHALL_NOT_WILL
+  name: "Requirement wording: will"
+  category: house_style
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words:
+      - "will comply"
+      - "will ensure"
+      - "will conform"
+      - "will be required to"
+      - "will be responsible for"
+      - "will meet the requirements"
+  message: "'Will' states fact or future; use 'shall' for a requirement"
+  rationale: >-
+    A requirement is an obligation on someone; "will" describes what
+    happens and blurs the boundary between normative and informative
+    text.
+  suggestions:
+    - replace: { word: will, with: shall }
+  examples:
+    - bad: "The manufacturer will ensure that the seal is intact."
+      good: "The manufacturer shall ensure that the seal is intact."
+
+- id: ISO_STANDARD_REFERENCE
+  name: Normative reference form
+  category: references
+  severity: error
+  language: en
+  matcher: document
+  check: standard_reference
+  message: "Write standard references as '{{fixed}}' (body, space, number, colon, year)"
+  rationale: >-
+    A reference must parse the same way for every reader and tool:
+    body, space, number, colon, year (ISO 1234:2020, ISO/IEC 27001).
+  suggestions: []
+  examples:
+    - bad: "The document cites ISO9001:2015."
+      good: "The document cites ISO 9001:2015."
+    - bad: "The document cites ISO / IEC 27001."
+      good: "The document cites ISO/IEC 27001."
+
+- id: ISO_UNIT_SPACE
+  name: Value and unit spacing
+  category: quantities
+  severity: error
+  language: en
+  matcher: document
+  check: unit_space
+  message: "Insert a space between the value and the unit: '{{fixed}}'"
+  rationale: >-
+    The value and its unit are separate symbols; a space keeps them
+    unambiguous (5 kg, 20 °C) and follows quantity-style practice.
+  suggestions: []
+  examples:
+    - bad: "The sample weighed 5kg."
+      good: "The sample weighed 5 kg."
+    - bad: "Store the instrument below 20°C."
+      good: "Store the instrument below 20 °C."
+
+- id: ISO_DATE_FORMAT
+  name: Date format
+  category: dates
+  severity: error
+  language: en
+  matcher: document
+  check: date_format
+  message: "Write dates as '{{fixed}}' (day month year), or in ISO 8601 numeric form"
+  numeric_message: "Numeric slash dates are ambiguous; write the date as '1 January 2020' or ISO 8601 '2020-01-01'"
+  numeric_suggestion: "Use '1 January 2020' or ISO 8601 '2020-01-01'"
+  rationale: >-
+    Day-month-year dates read unambiguously in every locale; numeric
+    slash dates reverse meaning between regions.
+  suggestions: []
+  examples:
+    - bad: "The standard was published on January 1, 2020."
+      good: "The standard was published on 1 January 2020."
+    - bad: "The meeting was held on 03/04/2020."
+      good: "The meeting was held on 3 April 2020."
+
+- id: ISO_TITLE_CASE
+  name: Heading capitalisation
+  category: house_style
+  severity: error
+  language: en
+  matcher: document
+  check: title_capitalisation
+  message: "Use sentence case for headings: capitalise only the first word and proper nouns (found '{{word}}')"
+  rationale: >-
+    House style uses sentence case for headings, so the reader's eye
+    follows the words rather than the capital letters, and proper
+    nouns stand out.
+  exceptions:
+    - English
+    - French
+    - German
+    - Spanish
+    - Russian
+    - Arabic
+    - Chinese
+    - Japanese
+    - Korean
+    - ISO
+    - IEC
+    - OIML
+    - Metanorma
+    - AsciiDoc
+    - GitHub
+    - Ruby
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
+  suggestions: []
+  examples:
+    - bad: "# Calibration of Measuring Instruments"
+      good: "# Calibration of measuring instruments"
+
+- id: ISO_DEFINED_TERM_CASE
+  name: Defined-term consistency
+  category: terminology
+  severity: error
+  language: en
+  matcher: document
+  check: defined_term_case
+  message: "Defined term '{{term}}' is written '{{found}}' here; keep the defined capitalisation"
+  rationale: >-
+    A term defined in quotation marks is a fixed label; using it later
+    in a different case makes readers wonder whether it is the defined
+    term or an ordinary word.
+  suggestions: []
+  examples:
+    - bad: 'The "Management System" means the set of processes that control quality. The management system applies to all units.'
+      good: 'The "Management System" means the set of processes that control quality. The Management System applies to all units.'
+
+- id: ISO_AMBIGUOUS_CROSSREF
+  name: Explicit cross-references
+  category: cross_references
+  severity: error
+  language: en
+  matcher: document
+  check: ambiguous_crossref
+  message: "Ambiguous cross-reference ({{match}}): cite the clause, table or figure by number"
+  rationale: >-
+    "Above" and "below" move when a document is edited or reflowed;
+    a numbered reference stays correct.
+  patterns:
+    - '\b(?:as\s+(?:mentioned|stated|described|shown|given|listed|specified|defined|set\s+out))\s+(?:above|below|previously|earlier|hereinbefore|hereinafter)\b'
+    - '\bthe\s+(?:preceding|following|above|below|foregoing)\s+(?:section|clause|paragraph|subclause|article|table|figure|annex|chapter)\b'
+    - '\bthe\s+(?:section|clause|paragraph|subclause|article|table|figure|annex|chapter)\s+(?:above|below)\b'
+  suggestions: []
+  examples:
+    - bad: "See the table above for the tolerances."
+      good: "See Table 2 for the tolerances."
+
+- id: ISO_CONTRACTIONS
+  name: No contractions
+  category: house_style
+  severity: error
+  language: en
+  matcher: document
+  check: contractions
+  policy: forbid
+  message: "Avoid contractions in standards text: write '{{expansion}}'"
+  rationale: >-
+    Standards text is read in translation and by non-native readers;
+    uncontracted forms translate and parse more reliably.
+  examples:
+    - bad: "The device can't exceed 50 °C."
+      good: "The device cannot exceed 50 °C."
+
+- id: ISO_HEADING_LEVELS
+  name: Heading numbering
+  category: structure
+  severity: error
+  language: en
+  matcher: document
+  check: heading_level_order
+  message: "Heading numbering skips a level: {{problem}}"
+  rationale: >-
+    Heading levels are the document's numbering scheme; a skipped level
+    breaks numbering and cross-references built from it.
+  examples:
+    - bad: "# Report\n\n### Detail"
+      good: "# Report\n\n## Detail"
