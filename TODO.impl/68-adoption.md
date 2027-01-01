@@ -1,4 +1,4 @@
-# 68 — SOTA Techniques: Research Adoption Plan
+# 68 — Reference Techniques: Research Adoption Plan
 
 Mandate: survey 2023–2026 ML/AI and spellcheck research (arxiv, ACL,
 lab reports) and the current frontier model lines, and decide what

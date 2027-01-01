@@ -1,6 +1,6 @@
 # 75 — LLM-as-Evaluator (adopt-later C4)
 
-From [68-sota-adoption.md](68-sota-adoption.md) item C4. LLM-as-GEC-
+From [68-adoption.md](68-adoption.md) item C4. LLM-as-GEC-
 evaluator is standard practice in the literature
 ([BEA 2024](https://aclanthology.org/2024.bea-1.6/)).
 

@@ -1,7 +1,7 @@
 # 70 — Confidence Cascade in the Semantic Path
 
 Executes adopt-now item A3 of
-[68-sota-adoption.md](68-sota-adoption.md) in THIS repo (the gem),
+[68-adoption.md](68-adoption.md) in THIS repo (the gem),
 following the published hybrid dictionary+neural architecture
 ([arxiv 2410.23514](https://arxiv.org/html/2410.23514v1): dictionary
 first, neural rerank only for uncertain candidates — and their finding

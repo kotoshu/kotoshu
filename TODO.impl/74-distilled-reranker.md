@@ -1,6 +1,6 @@
 # 74 — Distilled Reranker (adopt-later C3)
 
-From [68-sota-adoption.md](68-sota-adoption.md) item C3. The DeepSeek
+From [68-adoption.md](68-adoption.md) item C3. The DeepSeek
 V4 recipe: consolidate specialists into a student via **on-policy
 distillation (reverse KL)** — the exact recipe for distilling a large
 teacher reranker into tier-sized weights

@@ -1,7 +1,7 @@
 # 69 — Keyboard-Aware Typo Eval + Real-Typo Corpus Benchmark
 
 Executes the "adopt now" items A1 + A2 of
-[68-sota-adoption.md](68-sota-adoption.md). Lands in
+[68-adoption.md](68-adoption.md). Lands in
 `models-fasttext-onnx` (`eval/`), feeding the same gate machinery as
 plan 06.
 

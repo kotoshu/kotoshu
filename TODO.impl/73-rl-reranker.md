@@ -1,6 +1,6 @@
 # 73 — RL-Trained Reranker (adopt-later C2)
 
-From [68-sota-adoption.md](68-sota-adoption.md) item C2. The GLM-5.3
+From [68-adoption.md](68-adoption.md) item C2. The GLM-5.3
 recipe scaled down: RL on **binary verifiable rewards** — spelling
 correction is verifiable by construction (output == reference)
 ([GLM tech report](https://arxiv.org/html/2602.15763v1)).

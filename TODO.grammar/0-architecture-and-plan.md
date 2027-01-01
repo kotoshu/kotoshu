@@ -1,4 +1,4 @@
-# Grammar checking: architecture, SOTA, and the kotoshu plan
+# Grammar checking: architecture, the 2022–2026 landscape, and the kotoshu plan
 
 ## The GEC (Grammatical Error Correction) landscape 2022–2026
 

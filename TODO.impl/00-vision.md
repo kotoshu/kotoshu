@@ -110,11 +110,11 @@ libraries — [67-kotoshu-rs-and-access-libraries.md](67-kotoshu-rs-and-access-l
 Plan 68 is the **research adoption plan** (2026-09-02 SOTA survey):
 what modern GEC/embedding/quantization research and frontier-model
 training techniques Kotoshu adopts, adapts, or rejects —
-[68-sota-adoption.md](68-sota-adoption.md). Its adopt-now items are
+[68-adoption.md](68-adoption.md). Its adopt-now items are
 executed by plans
-[69 (keyboard typo eval + corpus benchmark)](69-sota-typo-eval.md),
-[70 (confidence cascade)](70-sota-confidence-cascade.md), and
-[71 (nested single-artifact experiment)](71-sota-nested-model.md).
+[69 (keyboard typo eval + corpus benchmark)](69-typo-eval.md),
+[70 (confidence cascade)](70-confidence-cascade.md), and
+[71 (nested single-artifact experiment)](71-nested-model.md).
 The remaining SOTA items are planned as
 [72 (Model2Vec evaluation)](72-model2vec-evaluation.md),
 [73 (RL-trained reranker, gated)](73-rl-reranker.md),

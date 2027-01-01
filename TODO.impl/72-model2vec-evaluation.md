@@ -1,6 +1,6 @@
 # 72 — Model2Vec Evaluation (adopt-later C1 decision)
 
-From [68-sota-adoption.md](68-sota-adoption.md) item C1. Model2Vec /
+From [68-adoption.md](68-adoption.md) item C1. Model2Vec /
 Potion distilled static embeddings: ~30 MB, ~500× faster than fastText,
 beats other statics on MTEB
 ([repo](https://github.com/MinishLab/model2vec),
