@@ -1,0 +1,673 @@
+{
+  "metadata": {
+    "generated_at": "2027-01-01T18:26:09Z",
+    "kotoshu_version": "1.0.24",
+    "ruby_version": "4.1.0",
+    "platform": "arm64-darwin27",
+    "fixture_files": [
+      "de.ocr.jsonl",
+      "el.ocr.jsonl",
+      "en.asr.jsonl",
+      "en.ocr.jsonl",
+      "es.ocr.jsonl",
+      "fr.ocr.jsonl",
+      "pl.ocr.jsonl",
+      "ru.ocr.jsonl",
+      "tr.ocr.jsonl",
+      "vi.ocr.jsonl"
+    ],
+    "fixture_generator": "eval/postcorrect/build_fixtures.rb",
+    "seed": 20270102,
+    "method": "synthetic ASR/OCR noise over lexicon words: one edit per item (context words are valid lexicon words), plus clean and clean_realword controls; span-overlap + exact before/after matching; micro P/R/F1; top3_coverage counts gold edits matched by the chosen edit or present in its up-to-three alternatives; latency is a warm second pass",
+    "lexicon": {
+      "de": {
+        "source": "kotoshu/frequency-list-kelly data/de.json",
+        "words": 99565
+      },
+      "el": {
+        "source": "kotoshu/frequency-list-kelly data/el.json",
+        "words": 50599
+      },
+      "en": {
+        "source": "kotoshu/frequency-list-kelly data/en.json",
+        "words": 41820
+      },
+      "es": {
+        "source": "kotoshu/frequency-list-kelly data/es.json",
+        "words": 99529
+      },
+      "fr": {
+        "source": "kotoshu/frequency-list-kelly data/fr.json",
+        "words": 99356
+      },
+      "pl": {
+        "source": "kotoshu/frequency-list-kelly data/pl.json",
+        "words": 99677
+      },
+      "ru": {
+        "source": "kotoshu/frequency-list-kelly data/ru.json",
+        "words": 101005
+      },
+      "tr": {
+        "source": "kotoshu/dictionaries tr/index.dic (lowercase alphabetic stems)",
+        "words": 367600
+      },
+      "vi": {
+        "source": "kotoshu/frequency-list-kelly data/vi.json",
+        "words": 10387
+      }
+    }
+  },
+  "fixtures": {
+    "de.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 44.58,
+        "dictionary_build_ms": 35.69,
+        "cold_pass_ms": 211.56,
+        "warm_mean_ms": 0.05,
+        "warm_total_ms": 0.92
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "el.ocr": {
+      "items": 18,
+      "classes": {
+        "homoglyph": 8,
+        "ocr_confusion": 6,
+        "clean": 4
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 18,
+      "clean_items": 4,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "homoglyph": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "homoglyph": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 40.26,
+        "dictionary_build_ms": 19.18,
+        "cold_pass_ms": 20.35,
+        "warm_mean_ms": 0.05,
+        "warm_total_ms": 0.96
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "en.asr": {
+      "items": 24,
+      "classes": {
+        "asr_nonword": 10,
+        "split": 4,
+        "merge": 4,
+        "clean": 4,
+        "clean_realword": 2
+      },
+      "gold_errors": 18,
+      "system_edits": 18,
+      "matched": 17,
+      "exact_items": 23,
+      "clean_items": 6,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 1,
+      "by_class": {
+        "asr_nonword": {
+          "gold": 10,
+          "matched": 9,
+          "recall": 0.9
+        },
+        "split": {
+          "gold": 4,
+          "matched": 4,
+          "recall": 1.0
+        },
+        "merge": {
+          "gold": 4,
+          "matched": 4,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "edit_sweep": {
+          "edits": 10,
+          "matched": 9,
+          "precision": 0.9
+        },
+        "split": {
+          "edits": 4,
+          "matched": 4,
+          "precision": 1.0
+        },
+        "merge": {
+          "edits": 4,
+          "matched": 4,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 13.83,
+        "dictionary_build_ms": 18.26,
+        "cold_pass_ms": 1612.24,
+        "warm_mean_ms": 0.26,
+        "warm_total_ms": 6.15
+      },
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444,
+      "exact_match": 0.9583
+    },
+    "en.ocr": {
+      "items": 26,
+      "classes": {
+        "ocr_confusion": 14,
+        "split": 3,
+        "merge": 3,
+        "clean": 4,
+        "clean_realword": 2
+      },
+      "gold_errors": 20,
+      "system_edits": 20,
+      "matched": 20,
+      "exact_items": 26,
+      "clean_items": 6,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "ocr_confusion": {
+          "gold": 14,
+          "matched": 14,
+          "recall": 1.0
+        },
+        "split": {
+          "gold": 3,
+          "matched": 3,
+          "recall": 1.0
+        },
+        "merge": {
+          "gold": 3,
+          "matched": 3,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "ocr_confusion": {
+          "edits": 14,
+          "matched": 14,
+          "precision": 1.0
+        },
+        "split": {
+          "edits": 3,
+          "matched": 3,
+          "precision": 1.0
+        },
+        "merge": {
+          "edits": 3,
+          "matched": 3,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 0,
+        "dictionary_build_ms": 0,
+        "cold_pass_ms": 1080.38,
+        "warm_mean_ms": 0.06,
+        "warm_total_ms": 1.44
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "es.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 63.11,
+        "dictionary_build_ms": 59.69,
+        "cold_pass_ms": 116.28,
+        "warm_mean_ms": 0.06,
+        "warm_total_ms": 1.05
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "fr.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 36.57,
+        "dictionary_build_ms": 36.53,
+        "cold_pass_ms": 157.2,
+        "warm_mean_ms": 0.06,
+        "warm_total_ms": 1.15
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "pl.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 28.5,
+        "dictionary_build_ms": 37.51,
+        "cold_pass_ms": 279.1,
+        "warm_mean_ms": 0.06,
+        "warm_total_ms": 1.05
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "ru.ocr": {
+      "items": 18,
+      "classes": {
+        "homoglyph": 8,
+        "ocr_confusion": 6,
+        "clean": 4
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 18,
+      "clean_items": 4,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "homoglyph": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "homoglyph": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 59.9,
+        "dictionary_build_ms": 89.08,
+        "cold_pass_ms": 46.63,
+        "warm_mean_ms": 0.05,
+        "warm_total_ms": 0.81
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "tr.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 292.94,
+        "dictionary_build_ms": 760.07,
+        "cold_pass_ms": 4519.76,
+        "warm_mean_ms": 0.07,
+        "warm_total_ms": 1.26
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    },
+    "vi.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      },
+      "gold_errors": 14,
+      "system_edits": 14,
+      "matched": 14,
+      "exact_items": 19,
+      "clean_items": 5,
+      "clean_false_positive_edits": 0,
+      "gold_in_alternatives": 0,
+      "by_class": {
+        "diacritic_drop": {
+          "gold": 8,
+          "matched": 8,
+          "recall": 1.0
+        },
+        "ocr_confusion": {
+          "gold": 6,
+          "matched": 6,
+          "recall": 1.0
+        }
+      },
+      "by_kind": {
+        "diacritic": {
+          "edits": 8,
+          "matched": 8,
+          "precision": 1.0
+        },
+        "ocr_confusion": {
+          "edits": 6,
+          "matched": 6,
+          "precision": 1.0
+        }
+      },
+      "latency": {
+        "lexicon_load_ms": 4.65,
+        "dictionary_build_ms": 4.53,
+        "cold_pass_ms": 95.68,
+        "warm_mean_ms": 0.09,
+        "warm_total_ms": 1.64
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "exact_match": 1.0
+    }
+  },
+  "overall": {
+    "items": 200,
+    "gold_errors": 150,
+    "system_edits": 150,
+    "matched": 149,
+    "precision": 0.9933,
+    "recall": 0.9933,
+    "f1": 0.9933,
+    "gold_in_alternatives": 1,
+    "top3_coverage": 1.0,
+    "exact_items": 199,
+    "exact_match": 0.995,
+    "clean_items": 50,
+    "clean_false_positive_edits": 0,
+    "warm_mean_ms": 0.08,
+    "by_class": {
+      "diacritic_drop": {
+        "gold": 48,
+        "matched": 48,
+        "recall": 1.0
+      },
+      "ocr_confusion": {
+        "gold": 62,
+        "matched": 62,
+        "recall": 1.0
+      },
+      "homoglyph": {
+        "gold": 16,
+        "matched": 16,
+        "recall": 1.0
+      },
+      "asr_nonword": {
+        "gold": 10,
+        "matched": 9,
+        "recall": 0.9
+      },
+      "split": {
+        "gold": 7,
+        "matched": 7,
+        "recall": 1.0
+      },
+      "merge": {
+        "gold": 7,
+        "matched": 7,
+        "recall": 1.0
+      }
+    },
+    "by_kind": {
+      "diacritic": {
+        "edits": 48,
+        "matched": 48,
+        "precision": 1.0
+      },
+      "ocr_confusion": {
+        "edits": 62,
+        "matched": 62,
+        "precision": 1.0
+      },
+      "homoglyph": {
+        "edits": 16,
+        "matched": 16,
+        "precision": 1.0
+      },
+      "edit_sweep": {
+        "edits": 10,
+        "matched": 9,
+        "precision": 0.9
+      },
+      "split": {
+        "edits": 7,
+        "matched": 7,
+        "precision": 1.0
+      },
+      "merge": {
+        "edits": 7,
+        "matched": 7,
+        "precision": 1.0
+      }
+    }
+  }
+}
