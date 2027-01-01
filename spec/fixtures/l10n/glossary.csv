@@ -1,0 +1,7 @@
+locale,type,source,target,replacement,case_sensitive
+de,required,log in,anmelden,,
+de,allowed,sign in,anmelden,,
+de,allowed,sign in,einloggen,,
+de,banned,,Login,Anmeldung,
+de,banned,log in,einloggen,Anmelden,
+fr,banned,,cliquer,sélectionner,

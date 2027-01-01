@@ -8,6 +8,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
+  gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
+  `.strings`/`.xcstrings` catalogs into segments preserving ids, line
+  numbers and states; checks target-language spelling through the
+  existing engine (cache-only, per locale), untranslated segments
+  (empty, identical to source, or language detection disagreeing with
+  the target locale), glossary terms from YAML or CSV (required,
+  allowed and banned per locale), placeholder integrity (printf, ICU
+  `{name}`, `%s`, `%1$s`, HTML tags), ICU MessageFormat syntax and
+  language-specific punctuation (CJK full-width marks, French no-break
+  spaces, German quotation marks). Reports as text, JSON keyed by file
+  and segment id, or SARIF 2.1.0; `kotoshu l10n check DIR --locale xx`
+  follows the CLI exit-code contract (0 clean, 1 findings, 2 usage, 3
+  dictionary not set up). Catalog files are never modified; fixture
+  catalogs cover every format and a clean catalog yields zero findings.
+  Docs in `docs/localization-qa.md`.
+- Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
+  and `--staged` read `git diff -U0` hunks and report only errors on
+  changed lines while the whole file still feeds the tokenizer;
+  `kotoshu check --commit-msg FILE` checks a commit message with git
+  comment lines and the scissors section blanked at their original
+  offsets, with the opt-in `--commit-conventions` tier (subject length,
+  imperative mood, subject period, blank line before the body);
+  `kotoshu fix [--dry-run] [--diff] [--grammar] [--format json]`
+  applies the top suggestion for non-word misspellings when confidence
+  clears 0.55 (derived from suggestion distance and ties; see
+  `docs/developer-workflow.md`), skips personal-dictionary words, leaves
+  clean text byte-identical, and emits a structured JSON patch with a
+  unified diff. `examples/hooks/` holds pre-commit and commit-msg hook
+  examples; `action-kotoshu` gains a `diff-only` input;
+  `eval/tool_compare.rb` records the kotoshu/typos/codespell
+  comparison on the identical corpus.
+- Explainable edits for learners (issue #526): `Kotoshu::Explain`
+  defines taxonomy v1 (tense, agreement, article, preposition, plural,
+  word_form, word_choice, spelling, punctuation, capitalisation, other)
+  with a rationale table and maps every GECToR label family
+  (`$REPLACE_*`, `$APPEND_*`, `$MERGE_*`, `$DELETE`, transform labels,
+  closed-class names) and every shipped rule ID to a class;
+  `Kotoshu.explain(text, language:)` / `kotoshu explain TEXT
+  [--format json] [--profile]` returns a per-document report with
+  counts by class, edits with offsets/before/after, a short "why" per
+  class and vocabulary bands from the embedded Kelly tiers (English),
+  degrading to rule-based grammar plus spelling when no grammar model
+  is cached; the opt-in learner profile stores records as local JSON
+  under `~/.config/kotoshu/learner-profile.json` with no upload path.
+  See `docs/explainable-edits.md`.
 - Local personalization learner (issue #532): an opt-in local learner over
   the user's own decisions — suggestions accepted in `kotoshu check
   --interactive` and words added to `personal.dic` / `kotoshu personal

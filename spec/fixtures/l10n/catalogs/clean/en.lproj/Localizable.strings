@@ -1,0 +1,4 @@
+/* Greeting */
+"hello world" = "help world";
+
+"hello %s" = "help %s";

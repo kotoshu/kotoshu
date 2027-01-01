@@ -30,9 +30,12 @@ module Kotoshu
   autoload :Documents, "kotoshu/documents"
   autoload :Embeddings, "kotoshu/embeddings"
   autoload :FluentChecker, "kotoshu/fluent_checker"
+  autoload :Explain, "kotoshu/explain"
+  autoload :Fixer, "kotoshu/fixer"
   autoload :Grammar, "kotoshu/grammar"
   autoload :Integrity, "kotoshu/integrity"
   autoload :Keyboard, "kotoshu/keyboard"
+  autoload :L10n, "kotoshu/l10n"
   autoload :Language, "kotoshu/language"
   autoload :Languages, "kotoshu/languages"
   autoload :LutamlCompat, "kotoshu/lutaml_compat"
@@ -392,6 +395,45 @@ module Kotoshu
     corrector = Grammar::Corrector.new(language: language.to_s, model_dir: model_dir,
                                        rounds: rounds, min_confidence: min_confidence)
     corrector.correct(text)
+  end
+
+  # Explain the edits in +text+ as a per-document learner report
+  # (issue #526): grammar edits from the cached neural model when
+  # present (otherwise the bundled rules), spelling errors from the
+  # cached dictionary when set up, each classified into the error
+  # taxonomy, with counts by class, a short "why" per class present, and
+  # the vocabulary band summary from the embedded Kelly frequency tiers
+  # (English only).
+  #
+  # The report degrades gracefully: a missing grammar model falls back
+  # to rules; a missing dictionary omits spelling edits. The classes
+  # are a teaching aid derived from model labels and rule IDs, not a
+  # graded rubric.
+  #
+  # @param text [String] the text to explain
+  # @param language [String, Symbol] language code (default "en")
+  # @param model_dir [String, nil] grammar model directory override
+  # @param spellchecker [Spellchecker, nil] checker override (default:
+  #   the cached spellchecker for +language+)
+  # @param grammar [Symbol, Boolean] :auto (model when cached, else
+  #   rules), :rules (rules only), or false (skip grammar)
+  # @param profile [Boolean] when true, append this report to the
+  #   local learner profile (~/.config/kotoshu/learner-profile.json)
+  # @param profile_path [String, nil] learner profile path override
+  # @return [Explain::Report]
+  #
+  # @example
+  #   report = Kotoshu.explain("He go to school. This is a apple.")
+  #   report.counts["agreement"]  # => 1
+  #   report.edits.first.before   # => "go"
+  def self.explain(text, language: "en", model_dir: nil, spellchecker: nil,
+                   grammar: :auto, profile: false, profile_path: nil)
+    report = Explain::Analyzer.new(language: language.to_s, model_dir: model_dir,
+                                   spellchecker: spellchecker, grammar: grammar).analyze(text)
+    if profile
+      Explain::Profile.record_report!(report, path: profile_path || Explain::Profile.default_path)
+    end
+    report
   end
 
   # Check a file for spelling errors. Hot path.

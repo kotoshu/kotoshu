@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: demo\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: src/app.py:1
+msgid "Hello world"
+msgstr "Hallo wrold"
+
+#, fuzzy
+msgid "Save file"
+msgstr "Datei speichern"
+
+msgid "Open"
+msgstr "Open"
+
+msgctxt "menu"
+msgid "Close"
+msgstr "Schließen"
+
+msgid "One item"
+msgid_plural "%d items"
+msgstr[0] "Ein Element"
+msgstr[1] "%d Elemente"
+
+msgid "Line one "
+"line two"
+msgstr "Zeile eins "
+"Zeile zwei"
+
+#~ msgid "Old"
+#~ msgstr "Alt"
