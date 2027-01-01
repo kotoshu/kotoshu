@@ -567,11 +567,32 @@ module Kotoshu
       # back to exit 1 for framework-level errors (bad flags, etc.).
       #
       # ResourceNotSetupError from the strict two-stage model is intercepted
-      # here: AutoSetup asks the user once, then we retry the dispatch. In
-      # non-TTY or offline mode AutoSetup re-raises so scripts see stable
-      # behavior.
+      # by {.dispatch_with_auto_setup}: AutoSetup asks the user once, then we
+      # retry the dispatch. In non-TTY or offline mode AutoSetup returns nil,
+      # the error is converted to Errors::ResourceUnavailable (exit 3), and
+      # {.start} handles it with the other Errors::CliError subclasses.
       def self.start(given_args = ARGV, config = {})
         config[:shell] ||= Thor::Base.shell.new
+        dispatch_with_auto_setup(given_args, config)
+      rescue Errors::CliError => e
+        warn "Error: #{e.message}"
+        exit e.exit_status
+      rescue Thor::Error => e
+        warn e.message
+        exit 1
+      end
+
+      # Dispatch the CLI, retrying through AutoSetup when a language is not
+      # set up yet. Kept out of {.start}'s rescue clauses so the
+      # Errors::CliError raised for a declined or non-TTY setup is caught
+      # by {.start}: an exception raised inside a rescue clause bypasses
+      # sibling rescue clauses and escapes as an uncaught Ruby error
+      # (issue #542).
+      #
+      # @param given_args [Array<String>] CLI arguments
+      # @param config [Hash] Thor configuration
+      # @return [void]
+      def self.dispatch_with_auto_setup(given_args, config)
         # The grammar and l10n subcommands own --language/--locale and
         # --format: hand them the remaining args directly so the top-level
         # class options of the same name do not consume them. Invoking the
@@ -588,12 +609,6 @@ module Kotoshu
         raise Errors::ResourceUnavailable, e.message unless AutoSetup.new.call(e)
 
         retry
-      rescue Errors::CliError => e
-        warn "Error: #{e.message}"
-        exit e.exit_status
-      rescue Thor::Error => e
-        warn e.message
-        exit 1
       end
 
       def self.exit_on_failure?
