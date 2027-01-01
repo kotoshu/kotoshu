@@ -59,6 +59,17 @@ module Kotoshu
         ENV.fetch("KOTOSHU_PERSONAL_DIC", nil) || File.join(config_path, "personal.dic")
       end
 
+      # Where {Personalization} stores the opt-in local learner data
+      # (accepted suggestions and personal-dictionary words). Local
+      # only — never transmitted.
+      #
+      # @return [String] KOTOSHU_PERSONALIZATION_PATH, or
+      #   `<config_path>/personalization.json`
+      def personalization_path
+        ENV.fetch("KOTOSHU_PERSONALIZATION_PATH", nil) ||
+          File.join(config_path, "personalization.json")
+      end
+
       # Create the cache, config, and data directories. Idempotent.
       #
       # @return [void]

@@ -40,6 +40,7 @@ module Kotoshu
   autoload :Models, "kotoshu/models"
   autoload :Paths, "kotoshu/paths"
   autoload :PersonalDictionary, "kotoshu/personal_dictionary"
+  autoload :Personalization, "kotoshu/personalization"
   autoload :Plugins, "kotoshu/plugins"
   autoload :ProjectConfig, "kotoshu/project_config"
   autoload :RactorLocal, "kotoshu/ractor_local"

@@ -24,6 +24,10 @@ module Kotoshu
     #
     # @example Show the on-disk location
     #   kotoshu personal path
+    #
+    # @example Inspect or reset the opt-in local learner
+    #   kotoshu personal status
+    #   kotoshu personal reset --yes
     class PersonalCommand < Thor
       desc "add WORD [WORD ...]", "Add one or more words to the personal dictionary"
       def add(*words)
@@ -83,6 +87,34 @@ module Kotoshu
       desc "path", "Print the on-disk location of the personal dictionary"
       def path
         puts Kotoshu::PersonalDictionary.file_path
+      end
+
+      desc "status", "Show whether the local learner (personalization) is enabled and what it learned"
+      def status
+        enabled = Kotoshu::Personalization.enabled?
+        summary = Kotoshu::Personalization.summary
+        puts "Personalization: #{enabled ? 'enabled' : 'disabled (opt in with KOTOSHU_PERSONALIZATION=true)'}"
+        puts "Learner file: #{Kotoshu::Paths.personalization_path}"
+        puts "Learned signals: #{summary[:pairs]} accepted pair(s), #{summary[:words]} word(s)"
+        puts "The learner is local only; nothing is sent off this machine."
+      end
+
+      desc "reset", "Delete everything the local learner (personalization) has learned"
+      method_option :yes, type: :boolean, default: false,
+                          desc: "Skip the confirmation prompt"
+      def reset
+        unless options[:yes]
+          print "Delete all learned personalization data? [y/N] "
+          answer = $stdin.gets&.chomp&.downcase
+          return unless ["y", "yes"].include?(answer)
+        end
+
+        file = Kotoshu::Paths.personalization_path
+        if Kotoshu::Personalization.reset!
+          puts "Reset learned personalization data: #{file}"
+        else
+          puts "Nothing to reset (#{file} does not exist)"
+        end
       end
 
       desc "clear", "Remove every word from the personal dictionary"

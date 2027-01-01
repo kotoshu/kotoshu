@@ -37,6 +37,10 @@ module Kotoshu
 
         words << word.downcase
         save_words(words)
+        # Opt-in local learner: a word the user added to their personal
+        # dictionary is a signal for personalization (no-op unless
+        # KOTOSHU_PERSONALIZATION is enabled; see Personalization).
+        Kotoshu::Personalization.record_word(word) if defined?(Kotoshu::Personalization)
         true
       end
 

@@ -79,6 +79,37 @@ RSpec.describe "Configuration as data" do
   end
 end
 
+RSpec.describe "phonetic_algorithm and personalization options" do
+  it "defaults phonetic_algorithm to soundex and personalization to off" do
+    config = Kotoshu::Configuration.new
+    expect(config.phonetic_algorithm).to eq("soundex")
+    expect(config.personalization).to be(false)
+  end
+
+  it "reads KOTOSHU_PHONETIC_ALGORITHM and KOTOSHU_PERSONALIZATION" do
+    old_alg = ENV.fetch("KOTOSHU_PHONETIC_ALGORITHM", nil)
+    old_pers = ENV.fetch("KOTOSHU_PERSONALIZATION", nil)
+    begin
+      ENV["KOTOSHU_PHONETIC_ALGORITHM"] = "metaphone"
+      ENV["KOTOSHU_PERSONALIZATION"] = "true"
+      config = Kotoshu::Configuration.new
+      expect(config.phonetic_algorithm).to eq("metaphone")
+      expect(config.personalization).to be(true)
+    ensure
+      ENV["KOTOSHU_PHONETIC_ALGORITHM"] = old_alg
+      ENV["KOTOSHU_PERSONALIZATION"] = old_pers
+    end
+  end
+
+  it "round-trips through to_h" do
+    config = Kotoshu::Configuration.new
+    config.phonetic_algorithm = "metaphone"
+    config.personalization = true
+    expect(config.to_h[:phonetic_algorithm]).to eq("metaphone")
+    expect(config.to_h[:personalization]).to be(true)
+  end
+end
+
 RSpec.describe "typo_retrieval" do
   it "defaults to false" do
     expect(Kotoshu::Configuration::DEFAULTS[:typo_retrieval]).to be(false)
