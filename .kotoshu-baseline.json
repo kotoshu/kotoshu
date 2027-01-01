@@ -3,43 +3,43 @@
   "entries": [
     {
       "file": "CHANGELOG.md",
-      "line": 800,
+      "line": 826,
       "word": "'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1427,
+      "line": 1453,
       "word": "'KOTOSHU",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1168,
+      "line": 1194,
       "word": "'Multi",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 486,
+      "line": 512,
       "word": "'d",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1126,
+      "line": 1152,
       "word": "'protocols",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 485,
+      "line": 511,
       "word": "'s",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 207,
+      "line": 233,
       "word": "ABI",
       "count": 7
     },
@@ -51,7 +51,7 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1166,
+      "line": 1192,
       "word": "AZERTY",
       "count": 1
     },
@@ -63,103 +63,109 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 815,
+      "line": 841,
       "word": "ActiveModel",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 805,
+      "line": 831,
       "word": "AffReader",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 893,
+      "line": 919,
       "word": "ArgumentError",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 871,
+      "line": 97,
       "word": "AsciiDoc",
-      "count": 3
+      "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1415,
+      "line": 98,
+      "word": "AsciidocDocument",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 1441,
       "word": "Asciidoctor",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 962,
+      "line": 988,
       "word": "AuditLog",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1296,
+      "line": 1322,
       "word": "AutoSetup",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 669,
+      "line": 695,
       "word": "BACKEND",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 687,
+      "line": 713,
       "word": "BDS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 755,
+      "line": 781,
       "word": "BaseCache",
       "count": 6
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1178,
+      "line": 1204,
       "word": "Behaviour",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1027,
+      "line": 1053,
       "word": "BloomFilter",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 772,
+      "line": 798,
       "word": "Bokmal",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 406,
+      "line": 432,
       "word": "Bundler",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 920,
+      "line": 946,
       "word": "CHECKCOMPOUNDPATTERN",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1151,
+      "line": 1177,
       "word": "CHECKSHARPS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1148,
+      "line": 1174,
       "word": "CIRCUMFIX",
       "count": 1
     },
@@ -171,7 +177,7 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 292,
+      "line": 318,
       "word": "CLE",
       "count": 3
     },
@@ -183,25 +189,25 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 441,
+      "line": 467,
       "word": "CN",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 807,
+      "line": 833,
       "word": "COMPOUNDRULE",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1304,
+      "line": 1330,
       "word": "CONFIG",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 388,
+      "line": 414,
       "word": "CRULP",
       "count": 1
     },
@@ -213,13 +219,13 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1029,
+      "line": 1055,
       "word": "CSpell",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1193,
+      "line": 1219,
       "word": "CacheCommand",
       "count": 1
     },
@@ -231,187 +237,187 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 830,
+      "line": 856,
       "word": "CheckTask",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 988,
+      "line": 1014,
       "word": "Cli",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 132,
+      "line": 158,
       "word": "CoNLL",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 182,
+      "line": 208,
       "word": "CodeTokenizer",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 767,
+      "line": 793,
       "word": "CommonWordsLoader",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 206,
+      "line": 232,
       "word": "Config",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1149,
+      "line": 1175,
       "word": "ConvTable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 651,
+      "line": 677,
       "word": "DIC",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1162,
+      "line": 1188,
       "word": "DRY'd",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 382,
+      "line": 408,
       "word": "DSL",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 307,
+      "line": 333,
       "word": "Damerau",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 478,
+      "line": 504,
       "word": "DictionaryNotFoundError",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 419,
+      "line": 445,
       "word": "DirectoryCheck",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 875,
+      "line": 901,
       "word": "DocumentResult",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1103,
+      "line": 1129,
       "word": "DoubleNegativeMatcher",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 608,
+      "line": 634,
       "word": "Dubeolsik",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 763,
+      "line": 789,
       "word": "ENV",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 816,
+      "line": 842,
       "word": "EachValidator",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 722,
+      "line": 748,
       "word": "EditDistance",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 710,
+      "line": 736,
       "word": "EditDistanceStrategy",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1066,
+      "line": 1092,
       "word": "EmbeddingPipeline",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 930,
+      "line": 956,
       "word": "Embeddings",
       "count": 11
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1211,
+      "line": 1237,
       "word": "EmptyLine",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 546,
+      "line": 572,
       "word": "Errno",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 947,
+      "line": 973,
       "word": "EvictionPolicy",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1210,
+      "line": 1236,
       "word": "ExtraSpacing",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1266,
+      "line": 1292,
       "word": "FastText",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1081,
+      "line": 1107,
       "word": "FrequencyCache",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 759,
+      "line": 785,
       "word": "FrequencyProvider",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1079,
+      "line": 1105,
       "word": "FrozenError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 480,
+      "line": 506,
       "word": "GC",
       "count": 1
     },
@@ -423,7 +429,7 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 539,
+      "line": 565,
       "word": "GVL",
       "count": 1
     },
@@ -435,85 +441,91 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 213,
+      "line": 239,
       "word": "Gemfile",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 443,
+      "line": 469,
       "word": "HK",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 175,
+      "line": 201,
       "word": "Hant",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1149,
+      "line": 1175,
       "word": "ICONV",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1154,
+      "line": 83,
+      "word": "IEC",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 1180,
       "word": "IJ",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 607,
+      "line": 633,
       "word": "IME",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 921,
+      "line": 947,
       "word": "INITCAP",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 374,
+      "line": 400,
       "word": "INTERRESANT",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 687,
+      "line": 713,
       "word": "ISIRI",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 613,
+      "line": 639,
       "word": "InScript",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 933,
+      "line": 959,
       "word": "InferenceSession",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 476,
+      "line": 502,
       "word": "InputFileNotFoundError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 976,
+      "line": 1002,
       "word": "IntegrityError",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 630,
+      "line": 656,
       "word": "JCUKEN",
       "count": 4
     },
@@ -521,35 +533,35 @@
       "file": "CHANGELOG.md",
       "line": 27,
       "word": "JSON",
-      "count": 18
+      "count": 19
     },
     {
       "file": "CHANGELOG.md",
-      "line": 152,
+      "line": 178,
       "word": "Jaccard",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1151,
+      "line": 1177,
       "word": "KEEPCASE",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 86,
+      "line": 112,
       "word": "KOTOSHU",
       "count": 27
     },
     {
       "file": "CHANGELOG.md",
-      "line": 523,
+      "line": 549,
       "word": "KTM",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 205,
+      "line": 231,
       "word": "KV",
       "count": 1
     },
@@ -557,119 +569,125 @@
       "file": "CHANGELOG.md",
       "line": 26,
       "word": "Kotoshu",
-      "count": 66
+      "count": 73
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1415,
+      "line": 1441,
       "word": "Kramdown",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 927,
+      "line": 953,
       "word": "LFS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 140,
+      "line": 166,
       "word": "LM",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 949,
+      "line": 975,
       "word": "LRU",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 652,
+      "line": 678,
       "word": "LSP",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 622,
+      "line": 648,
       "word": "LanguageCache",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1383,
+      "line": 1409,
       "word": "LanguageResolver",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 382,
+      "line": 408,
       "word": "LanguageTool",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 685,
+      "line": 711,
       "word": "LatinBase",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 307,
+      "line": 333,
       "word": "Levenshtein",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 255,
+      "line": 281,
       "word": "LidDetector",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 253,
+      "line": 279,
       "word": "LidModel",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 275,
+      "line": 301,
       "word": "LoadError",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1031,
+      "line": 1057,
       "word": "LookupBuilder",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1004,
+      "line": 1030,
       "word": "LruCache",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 206,
+      "line": 232,
       "word": "Lutaml",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 204,
+      "line": 230,
       "word": "LutamlCompat",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 822,
+      "line": 98,
+      "word": "MarkdownDocument",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 848,
       "word": "Matchers",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 112,
+      "line": 138,
       "word": "Mcp",
       "count": 1
     },
@@ -681,91 +699,109 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 100,
+      "line": 97,
+      "word": "Metanorma",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 102,
+      "word": "MetanormaTask",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 126,
       "word": "Metaphone",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1329,
+      "line": 1355,
       "word": "MiB",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 554,
+      "line": 580,
       "word": "MinGW",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 972,
+      "line": 998,
       "word": "ModelCache",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1206,
+      "line": 1232,
       "word": "MultiWord",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 892,
+      "line": 918,
       "word": "NearestNeighbor",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 757,
+      "line": 783,
       "word": "NetHTTP",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 482,
+      "line": 508,
       "word": "NgramSuggest",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1067,
+      "line": 1093,
       "word": "NoMethodError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1074,
+      "line": 1100,
       "word": "NotImplementedError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 635,
+      "line": 661,
       "word": "Nynorsk",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1149,
+      "line": 1175,
       "word": "OCONV",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 336,
+      "line": 86,
+      "word": "OIML",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 362,
       "word": "ONNX",
       "count": 16
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1427,
+      "line": 1453,
       "word": "ONNX'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1112,
+      "line": 1138,
       "word": "OOV",
       "count": 4
     },
@@ -777,157 +813,157 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 932,
+      "line": 958,
       "word": "OnnxModel",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1064,
+      "line": 1090,
       "word": "OnnxRuntimeModel",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1343,
+      "line": 1369,
       "word": "OnnxUnavailable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 407,
+      "line": 433,
       "word": "OutputStream",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 86,
+      "line": 112,
       "word": "PERSONALIZATION",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 201,
+      "line": 227,
       "word": "POS",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 342,
+      "line": 368,
       "word": "PRE",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 260,
+      "line": 286,
       "word": "ParseError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 182,
+      "line": 208,
       "word": "PascalCase",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 383,
+      "line": 409,
       "word": "PatternRule",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 986,
+      "line": 1012,
       "word": "PersonalDictionary",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 83,
+      "line": 109,
       "word": "Personalization",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 102,
+      "line": 128,
       "word": "Philips'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1407,
+      "line": 1433,
       "word": "Phonet",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1097,
+      "line": 1123,
       "word": "PhonetSuggest",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1096,
+      "line": 1122,
       "word": "PhonetTable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 740,
+      "line": 766,
       "word": "PlainText",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 340,
+      "line": 366,
       "word": "PosTagger",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 522,
+      "line": 548,
       "word": "Prebuilt",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 222,
+      "line": 248,
       "word": "Precompiled",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1327,
+      "line": 1353,
       "word": "ProgressReporter",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 688,
+      "line": 714,
       "word": "QWERTZ",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 419,
+      "line": 445,
       "word": "RBS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 290,
+      "line": 316,
       "word": "README",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1300,
+      "line": 1326,
       "word": "REPOS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 112,
+      "line": 138,
       "word": "RPC",
       "count": 1
     },
@@ -939,385 +975,397 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 821,
+      "line": 847,
       "word": "RSpec",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "RTL",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 191,
+      "line": 217,
       "word": "Ractor",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 194,
+      "line": 220,
       "word": "RactorLocal",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 193,
+      "line": 219,
       "word": "Ractors",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 806,
+      "line": 832,
       "word": "RegexpError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1381,
+      "line": 1407,
       "word": "ResourceBundle",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 759,
+      "line": 785,
       "word": "ResourceManager",
       "count": 6
     },
     {
       "file": "CHANGELOG.md",
-      "line": 757,
+      "line": 783,
       "word": "ResourceNotCachedError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 475,
+      "line": 501,
       "word": "ResourceNotSetupError",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 765,
+      "line": 791,
       "word": "ResourceUnavailable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1390,
+      "line": 1416,
       "word": "Ribose",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 615,
+      "line": 641,
       "word": "Romanized",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 957,
+      "line": 983,
       "word": "RotationPolicy",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 822,
+      "line": 848,
       "word": "Rspec",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1208,
+      "line": 1234,
       "word": "RuboCop",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 235,
+      "line": 261,
       "word": "RubyGems",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 561,
+      "line": 587,
       "word": "RubyInstaller",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 91,
+      "word": "RuleLoader",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 102,
+      "word": "RuleTask",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
       "line": 37,
       "word": "SARIF",
-      "count": 6
+      "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 973,
+      "line": 999,
       "word": "SHA",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 274,
+      "line": 300,
       "word": "SPM",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 985,
+      "line": 1011,
       "word": "SUBCOMMAND",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 298,
+      "line": 324,
       "word": "SemanticAnalyzer",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1023,
+      "line": 1049,
       "word": "SemanticStrategy",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1382,
+      "line": 1408,
       "word": "SetupResult",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1008,
+      "line": 1034,
       "word": "SimilarityEngine",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1239,
+      "line": 1265,
       "word": "SimilaritySearch",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1297,
+      "line": 1323,
       "word": "SourceRegistry",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 815,
+      "line": 841,
       "word": "SpellingValidator",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 397,
+      "line": 423,
       "word": "SpmBpe",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 623,
+      "line": 649,
       "word": "StagedLanguages",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1383,
+      "line": 1409,
       "word": "StatusReport",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1236,
+      "line": 1262,
       "word": "StringReader",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1232,
+      "line": 1258,
       "word": "SuggestionSet",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 872,
+      "line": 898,
       "word": "Suppressions",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 107,
+      "line": 133,
       "word": "SweepIndex",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 433,
+      "line": 459,
       "word": "SymSpell",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 435,
+      "line": 461,
       "word": "SymSpell's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1160,
+      "line": 1186,
       "word": "TODO",
       "count": 21
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1375,
+      "line": 1401,
       "word": "TODOs",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 472,
+      "line": 498,
       "word": "TTL",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1411,
+      "line": 1437,
       "word": "TTLs",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1324,
+      "line": 1350,
       "word": "TTY",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 441,
+      "line": 467,
       "word": "TW",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 712,
+      "line": 738,
       "word": "Teh",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 479,
+      "line": 505,
       "word": "Tempfile",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 182,
+      "line": 208,
       "word": "Tokenizer",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1078,
+      "line": 1104,
       "word": "Trie",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 997,
+      "line": 1023,
       "word": "TypeError",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 515,
+      "line": 541,
       "word": "TypoEngine",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 512,
+      "line": 538,
       "word": "TypoModel",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 515,
+      "line": 541,
       "word": "TypoTier",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 384,
+      "line": 410,
       "word": "UD",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 197,
+      "line": 223,
       "word": "UnicodeNormalization",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 741,
+      "line": 767,
       "word": "UnixWords",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 335,
+      "line": 361,
       "word": "UrPosTagger",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 988,
+      "line": 1014,
       "word": "UsageError",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 815,
+      "line": 841,
       "word": "Validators",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 398,
+      "line": 424,
       "word": "Viterbi",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 292,
+      "line": 318,
       "word": "Wiktionary",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 202,
+      "line": 228,
       "word": "WordNet",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1230,
+      "line": 1256,
       "word": "WordResult",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 186,
+      "line": 212,
       "word": "Wrold",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1302,
+      "line": 1328,
       "word": "XDG",
       "count": 5
     },
@@ -1331,191 +1379,191 @@
       "file": "CHANGELOG.md",
       "line": 32,
       "word": "YAML",
-      "count": 2
+      "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 257,
+      "line": 283,
       "word": "Yeptris",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 856,
+      "line": 882,
       "word": "ZM",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1150,
+      "line": 1176,
       "word": "ZWJ",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 784,
+      "line": 810,
       "word": "ZWNJ",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 284,
+      "line": 310,
       "word": "ZhSegmenter",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 222,
+      "line": 248,
       "word": "aarch",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 459,
+      "line": 485,
       "word": "acc",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 838,
+      "line": 864,
       "word": "adoc",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 805,
+      "line": 831,
       "word": "aff",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "ar",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 313,
+      "line": 339,
       "word": "argmax",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1032,
+      "line": 1058,
       "word": "args",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 838,
+      "line": 864,
       "word": "asciidoc",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1009,
+      "line": 1035,
       "word": "attr",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 277,
+      "line": 303,
       "word": "autoload",
       "count": 8
     },
     {
       "file": "CHANGELOG.md",
-      "line": 273,
+      "line": 299,
       "word": "autoloads",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 361,
+      "line": 387,
       "word": "ba",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 335,
+      "line": 361,
       "word": "backend",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1189,
+      "line": 1215,
       "word": "backend's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1405,
+      "line": 1431,
       "word": "backends",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 525,
+      "line": 551,
       "word": "backfill",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 835,
+      "line": 861,
       "word": "baselined",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1089,
+      "line": 1115,
       "word": "basename",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1189,
+      "line": 1215,
       "word": "behaviour",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "bg",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 311,
+      "line": 337,
       "word": "bigram",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 560,
+      "line": 586,
       "word": "bindgen",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 271,
+      "line": 297,
       "word": "bpe",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1155,
+      "line": 1181,
       "word": "breakdefault",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 221,
+      "line": 247,
       "word": "buildable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 182,
+      "line": 208,
       "word": "camelCase",
       "count": 2
     },
@@ -1527,49 +1575,49 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1304,
+      "line": 1330,
       "word": "cfg",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 397,
+      "line": 423,
       "word": "charsmap",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 473,
+      "line": 499,
       "word": "checksummed",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 412,
+      "line": 438,
       "word": "ci",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1367,
+      "line": 1393,
       "word": "circumfix",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 362,
+      "line": 388,
       "word": "cjk",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 346,
+      "line": 372,
       "word": "cle",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1335,
+      "line": 1361,
       "word": "cli",
       "count": 2
     },
@@ -1587,67 +1635,67 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 95,
+      "line": 121,
       "word": "cpu",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1423,
+      "line": 1449,
       "word": "csv",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 312,
+      "line": 338,
       "word": "ctx",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 361,
+      "line": 387,
       "word": "da",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 612,
+      "line": 638,
       "word": "danda",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 222,
+      "line": 248,
       "word": "darwin",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 385,
+      "line": 411,
       "word": "de",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 273,
+      "line": 299,
       "word": "deberta",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 720,
+      "line": 746,
       "word": "deduplicated",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 713,
+      "line": 739,
       "word": "definately",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 149,
+      "line": 175,
       "word": "det",
       "count": 1
     },
@@ -1659,91 +1707,91 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 561,
+      "line": 587,
       "word": "devkit",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 103,
+      "line": 129,
       "word": "devoicing",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 82,
+      "line": 108,
       "word": "dic",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 128,
+      "line": 154,
       "word": "dir",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 229,
+      "line": 255,
       "word": "dlext",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 487,
+      "line": 513,
       "word": "docstring",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 855,
+      "line": 881,
       "word": "dotless",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 149,
+      "line": 175,
       "word": "dup",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1203,
+      "line": 1229,
       "word": "ecke",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 385,
+      "line": 411,
       "word": "el",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1125,
+      "line": 1151,
       "word": "embeddings",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 606,
+      "line": 632,
       "word": "eojeol",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1321,
+      "line": 1347,
       "word": "errorCount",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1152,
+      "line": 1178,
       "word": "eszet",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "et",
       "count": 2
     },
@@ -1755,73 +1803,73 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1426,
+      "line": 1452,
       "word": "exe",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 527,
+      "line": 553,
       "word": "ext's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 637,
+      "line": 663,
       "word": "fallbacks",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 309,
+      "line": 335,
       "word": "fastText",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 305,
+      "line": 331,
       "word": "fasttext",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1155,
+      "line": 1181,
       "word": "forbiddenword",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 610,
+      "line": 636,
       "word": "fortis",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 401,
+      "line": 427,
       "word": "fp",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 154,
+      "line": 180,
       "word": "gector",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 670,
+      "line": 696,
       "word": "gemspec",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 785,
+      "line": 811,
       "word": "geresh",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 785,
+      "line": 811,
       "word": "gershayim",
       "count": 1
     },
@@ -1833,37 +1881,37 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 829,
+      "line": 855,
       "word": "gitignore",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 954,
+      "line": 980,
       "word": "hardcoded",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 185,
+      "line": 211,
       "word": "helloWroldWorld",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 823,
+      "line": 849,
       "word": "helo",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 368,
+      "line": 394,
       "word": "hlelo",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1157,
+      "line": 1183,
       "word": "honoured",
       "count": 3
     },
@@ -1881,85 +1929,91 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 853,
+      "line": 879,
       "word": "hu",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 291,
+      "line": 317,
       "word": "huggingface",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 393,
+      "line": 419,
       "word": "hunspell",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1160,
+      "line": 1186,
       "word": "impl",
       "count": 21
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1168,
+      "line": 1194,
       "word": "implemented'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 588,
+      "line": 614,
       "word": "init",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1204,
+      "line": 1230,
       "word": "instantiation",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 922,
+      "line": 948,
       "word": "integrational",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 812,
+      "line": 838,
       "word": "integrations",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1030,
+      "line": 83,
+      "word": "iso",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 1056,
       "word": "ivars",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 856,
+      "line": 882,
       "word": "izmir",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 441,
+      "line": 467,
       "word": "ja",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 606,
+      "line": 632,
       "word": "jamo",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 791,
+      "line": 817,
       "word": "jekyll",
       "count": 1
     },
@@ -1977,19 +2031,19 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1299,
+      "line": 1325,
       "word": "kelly",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1043,
+      "line": 1069,
       "word": "klass",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 386,
+      "line": 412,
       "word": "ko",
       "count": 4
     },
@@ -1997,125 +2051,125 @@
       "file": "CHANGELOG.md",
       "line": 20,
       "word": "kotoshu",
-      "count": 119
+      "count": 121
     },
     {
       "file": "CHANGELOG.md",
-      "line": 206,
+      "line": 232,
       "word": "kv",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1095,
+      "line": 1121,
       "word": "kwarg",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 999,
+      "line": 1025,
       "word": "kwargs",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 166,
+      "line": 192,
       "word": "lang",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 239,
+      "line": 265,
       "word": "len",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 610,
+      "line": 636,
       "word": "lenis",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 383,
+      "line": 409,
       "word": "leptris",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 219,
+      "line": 245,
       "word": "linux",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 964,
+      "line": 990,
       "word": "lockfile",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "lt",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 199,
+      "line": 225,
       "word": "lutaml",
       "count": 17
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "lv",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 714,
+      "line": 740,
       "word": "ly",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 554,
+      "line": 580,
       "word": "macOS",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 227,
+      "line": 253,
       "word": "macos",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 238,
+      "line": 264,
       "word": "magnus",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 384,
+      "line": 410,
       "word": "matcher",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 821,
+      "line": 847,
       "word": "matchers",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 611,
+      "line": 637,
       "word": "matras",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 118,
+      "line": 144,
       "word": "mcp",
       "count": 2
     },
@@ -2123,47 +2177,47 @@
       "file": "CHANGELOG.md",
       "line": 20,
       "word": "md",
-      "count": 32
+      "count": 34
     },
     {
       "file": "CHANGELOG.md",
-      "line": 397,
+      "line": 423,
       "word": "mdeberta",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 838,
+      "line": 864,
       "word": "mdx",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 105,
+      "line": 131,
       "word": "metaphone",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 398,
+      "line": 424,
       "word": "metaspace",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 232,
+      "line": 258,
       "word": "mingw",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1126,
+      "line": 1152,
       "word": "model'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 383,
+      "line": 409,
       "word": "moxml",
       "count": 1
     },
@@ -2175,163 +2229,169 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 656,
+      "line": 682,
       "word": "mtime",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1315,
+      "line": 1341,
       "word": "mtimes",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 219,
+      "line": 245,
       "word": "musl",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 940,
+      "line": 966,
       "word": "namespace",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1176,
+      "line": 1202,
       "word": "namespace's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 990,
+      "line": 1016,
       "word": "namespaces",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 226,
+      "line": 252,
       "word": "natively",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 772,
+      "line": 798,
       "word": "nb",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 138,
+      "line": 164,
       "word": "nbest",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 610,
+      "line": 636,
       "word": "ne",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 868,
+      "line": 894,
       "word": "nestable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 921,
+      "line": 947,
       "word": "ngram",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 386,
+      "line": 412,
       "word": "nl",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 635,
+      "line": 661,
       "word": "nn",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 96,
+      "line": 122,
       "word": "nonword",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 854,
+      "line": 880,
       "word": "normalizer",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1146,
+      "line": 1172,
       "word": "num",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 305,
+      "line": 86,
+      "word": "oiml",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 331,
       "word": "onnx",
       "count": 7
     },
     {
       "file": "CHANGELOG.md",
-      "line": 670,
+      "line": 696,
       "word": "onnxruntime",
       "count": 8
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1019,
+      "line": 1045,
       "word": "op'ing",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1155,
+      "line": 1181,
       "word": "opentaal",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 90,
+      "line": 100,
       "word": "passthrough",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 541,
+      "line": 567,
       "word": "perf",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 80,
+      "line": 106,
       "word": "personalization",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1139,
+      "line": 1165,
       "word": "phonet",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 200,
+      "line": 226,
       "word": "pos",
       "count": 6
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1083,
+      "line": 1109,
       "word": "positionally",
       "count": 1
     },
@@ -2343,7 +2403,7 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 204,
+      "line": 230,
       "word": "prebuilt",
       "count": 2
     },
@@ -2367,25 +2427,25 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1253,
+      "line": 1279,
       "word": "queryable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1354,
+      "line": 1380,
       "word": "quickstart",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 864,
+      "line": 890,
       "word": "qwertz",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 196,
+      "line": 222,
       "word": "ractor",
       "count": 1
     },
@@ -2397,171 +2457,183 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 502,
+      "line": 528,
       "word": "rbs",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 224,
+      "line": 250,
       "word": "rbsys",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 96,
+      "line": 122,
       "word": "realword",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 175,
+      "line": 201,
       "word": "repo",
       "count": 14
     },
     {
       "file": "CHANGELOG.md",
-      "line": 905,
+      "line": 931,
       "word": "repo's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1297,
+      "line": 1323,
       "word": "repos'",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 918,
+      "line": 944,
       "word": "rerank",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 97,
+      "line": 123,
       "word": "rerankable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1396,
+      "line": 1422,
       "word": "reranking",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 87,
+      "line": 113,
       "word": "reranks",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 280,
+      "line": 306,
       "word": "rescanned",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 141,
+      "line": 167,
       "word": "rescore",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 537,
+      "line": 563,
       "word": "rescores",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 137,
+      "line": 163,
       "word": "rescoring",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 853,
+      "line": 879,
       "word": "ro",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 899,
+      "line": 925,
       "word": "roadmap",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 424,
+      "line": 450,
       "word": "romanization",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 821,
+      "line": 847,
       "word": "rspec",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 838,
+      "line": 864,
       "word": "rst",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1371,
+      "line": 1397,
       "word": "rtl",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 386,
+      "line": 412,
       "word": "ru",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1208,
+      "line": 1234,
       "word": "rubocop",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 406,
+      "line": 432,
       "word": "rubyzip",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1319,
+      "line": 94,
+      "word": "ruleFindingCount",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 94,
+      "word": "ruleFindings",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 1345,
       "word": "sarif",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 410,
+      "line": 436,
       "word": "seeked",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 172,
+      "line": 198,
       "word": "seg",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 271,
+      "line": 297,
       "word": "segmenter",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 104,
+      "line": 80,
       "word": "selectable",
-      "count": 1
+      "count": 2
     },
     {
       "file": "CHANGELOG.md",
@@ -2571,200 +2643,206 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 188,
+      "line": 214,
       "word": "sha",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 502,
+      "line": 528,
       "word": "sig",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "sk",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 308,
+      "line": 334,
       "word": "skipgram",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "sl",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 279,
+      "line": 305,
       "word": "softmax",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 105,
+      "line": 131,
       "word": "soundex",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 655,
+      "line": 681,
       "word": "spellcheckable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 271,
+      "line": 297,
       "word": "spm",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 484,
+      "line": 510,
       "word": "spylls",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 683,
+      "line": 709,
       "word": "sr",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1152,
+      "line": 1178,
       "word": "ss",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 856,
+      "line": 882,
       "word": "stanbul",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 113,
+      "line": 139,
       "word": "stdin",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 113,
+      "line": 139,
       "word": "stdout",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1039,
+      "line": 1065,
       "word": "subclasses",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 986,
+      "line": 1012,
       "word": "subcommand",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1021,
+      "line": 1047,
       "word": "subcommand's",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 968,
+      "line": 994,
       "word": "subcommands",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 789,
+      "line": 815,
       "word": "sublayout",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 814,
+      "line": 840,
       "word": "suika",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 738,
+      "line": 764,
       "word": "suleman",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1314,
+      "line": 1340,
       "word": "summarises",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 878,
+      "line": 904,
       "word": "suppressedCount",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 878,
+      "line": 904,
       "word": "suppressedErrors",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 884,
+      "line": 910,
       "word": "suppressions",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 853,
+      "line": 879,
       "word": "sv",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1262,
+      "line": 1288,
       "word": "symspell",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 214,
+      "line": 240,
       "word": "sys",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 341,
+      "line": 367,
       "word": "tagset",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1086,
+      "line": 1112,
       "word": "tmp",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 993,
+      "line": 1019,
       "word": "tmpdir",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1164,
+      "line": 1190,
       "word": "tokenization",
+      "count": 1
+    },
+    {
+      "file": "CHANGELOG.md",
+      "line": 99,
+      "word": "tokenize",
       "count": 1
     },
     {
@@ -2781,163 +2859,163 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 276,
+      "line": 302,
       "word": "tokenizers",
       "count": 5
     },
     {
       "file": "CHANGELOG.md",
-      "line": 224,
+      "line": 250,
       "word": "toolchain",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1078,
+      "line": 1104,
       "word": "trie",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 838,
+      "line": 864,
       "word": "txt",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 226,
+      "line": 252,
       "word": "ubuntu",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 232,
+      "line": 258,
       "word": "ucrt",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 386,
+      "line": 412,
       "word": "uk",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 802,
+      "line": 828,
       "word": "uncheckable",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 198,
+      "line": 224,
       "word": "unicode",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 124,
+      "line": 150,
       "word": "unigram",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1321,
+      "line": 1347,
       "word": "uniqueErrorCount",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 480,
+      "line": 506,
       "word": "unlink",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 315,
+      "line": 341,
       "word": "unweakened",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 177,
+      "line": 203,
       "word": "ur",
       "count": 8
     },
     {
       "file": "CHANGELOG.md",
-      "line": 485,
+      "line": 511,
       "word": "url",
       "count": 3
     },
     {
       "file": "CHANGELOG.md",
-      "line": 361,
+      "line": 387,
       "word": "uspe",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1406,
+      "line": 1432,
       "word": "usr",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 188,
+      "line": 214,
       "word": "utf",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 738,
+      "line": 764,
       "word": "uzair",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 361,
+      "line": 387,
       "word": "ve",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 622,
+      "line": 648,
       "word": "vendored",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 611,
+      "line": 637,
       "word": "virama",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 454,
+      "line": 480,
       "word": "vowelless",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 464,
+      "line": 490,
       "word": "walkthrough",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 1321,
+      "line": 1347,
       "word": "wordCount",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 440,
+      "line": 466,
       "word": "wordlist",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 185,
+      "line": 211,
       "word": "wrold",
       "count": 2
     },
@@ -2949,31 +3027,31 @@
     },
     {
       "file": "CHANGELOG.md",
-      "line": 147,
+      "line": 173,
       "word": "yaml",
       "count": 4
     },
     {
       "file": "CHANGELOG.md",
-      "line": 258,
+      "line": 284,
       "word": "yeptris",
       "count": 1
     },
     {
       "file": "CHANGELOG.md",
-      "line": 371,
+      "line": 397,
       "word": "yml",
       "count": 2
     },
     {
       "file": "CHANGELOG.md",
-      "line": 172,
+      "line": 198,
       "word": "zh",
       "count": 10
     },
     {
       "file": "CHANGELOG.md",
-      "line": 967,
+      "line": 993,
       "word": "zsh",
       "count": 2
     },
@@ -14453,6 +14531,240 @@
       "file": "docs/plugins.md",
       "line": 54,
       "word": "yeptris",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 69,
+      "word": "AsciiDoc",
+      "count": 4
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 72,
+      "word": "AsciidocDocument",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 26,
+      "word": "CLI",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 161,
+      "word": "CROSSREF",
+      "count": 3
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 121,
+      "word": "CheckTask",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 110,
+      "word": "Customise",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 6,
+      "word": "DSL",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 114,
+      "word": "FileList",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 17,
+      "word": "IEC",
+      "count": 3
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 63,
+      "word": "JSON",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 5,
+      "word": "Kotoshu",
+      "count": 15
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 89,
+      "word": "MarkdownDocument",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 69,
+      "word": "Metanorma",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 98,
+      "word": "MetanormaTask",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 18,
+      "word": "OIML",
+      "count": 8
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 103,
+      "word": "Rakefile",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 5,
+      "word": "RuleLoader",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 110,
+      "word": "RuleTask",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 65,
+      "word": "SARIF",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 22,
+      "word": "UnknownProfileError",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 4,
+      "word": "YAML",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 29,
+      "word": "adoc",
+      "count": 8
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 43,
+      "word": "asciidoc",
+      "count": 5
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 17,
+      "word": "capitalisation",
+      "count": 3
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 107,
+      "word": "html",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 17,
+      "word": "iso",
+      "count": 10
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 12,
+      "word": "kotoshu",
+      "count": 17
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 88,
+      "word": "md",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 88,
+      "word": "mdx",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 106,
+      "word": "metanorma",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 82,
+      "word": "monospace",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 143,
+      "word": "nestable",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 18,
+      "word": "oiml",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 78,
+      "word": "passthrough",
+      "count": 2
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 64,
+      "word": "ruleFindingCount",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 64,
+      "word": "ruleFindings",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 33,
+      "word": "sarif",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 196,
+      "word": "unclosed",
+      "count": 1
+    },
+    {
+      "file": "docs/rule-packs.md",
+      "line": 59,
+      "word": "wcag",
       "count": 1
     },
     {

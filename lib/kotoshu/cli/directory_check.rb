@@ -63,11 +63,20 @@ module Kotoshu
         @outcomes.sum { |outcome| outcome.result.word_count }
       end
 
-      # Whether any file failed.
+      # Whether any file failed: spelling errors or rule-pack findings.
       #
       # @return [Boolean]
       def failed?
-        @outcomes.any? { |outcome| outcome.result.failed? }
+        @outcomes.any? do |outcome|
+          outcome.result.failed? || rule_findings(outcome.result).any?
+        end
+      end
+
+      # Total rule-pack findings across all files.
+      #
+      # @return [Integer]
+      def rule_finding_count
+        @outcomes.sum { |outcome| rule_findings(outcome.result).size }
       end
 
       # Baseline-suppressed error count across all files.
@@ -117,10 +126,33 @@ module Kotoshu
         # (plan 116): the filter answers false for exactly the
         # occurrences apply_baseline will absorb.
         filter = @baseline_path ? baseline_store.suggestions_filter_for(path) : nil
-        result = @check.call(text, suggestions_filter: filter)
+        result = invoke_check(text, filter, path)
         application = apply_baseline(result, path)
         result = application.result if application
         FileOutcome.new(path: path, result: result, application: application)
+      end
+
+      # Call the check pipeline, forwarding the file path as +source:+
+      # when the callable accepts it (the CLI's run_check uses it to
+      # pick the document format). Lambdas with the older two-keyword
+      # signature keep working unchanged.
+      #
+      # @return [Models::Result::DocumentResult]
+      def invoke_check(text, filter, path)
+        params = @check.respond_to?(:parameters) ? @check.parameters : []
+        accepts_source = params.any? do |type, name|
+          type == :keyrest || (%i[key keyreq].include?(type) && name == :source)
+        end
+        if accepts_source
+          @check.call(text, suggestions_filter: filter, source: path)
+        else
+          @check.call(text, suggestions_filter: filter)
+        end
+      end
+
+      # Rule-pack findings attached to a result (empty without a profile).
+      def rule_findings(result)
+        Array(result.metadata[:rule_findings])
       end
 
       # Apply the baseline to one file result, mirroring the CLI
