@@ -92,6 +92,85 @@ RSpec.describe Kotoshu::Grammar::GectorDecoder do
     end
   end
 
+  describe "#correct_batch" do
+    # Token ids: "z" -> 2 ($KEEP); every other word -> 1 ($REPLACE_z).
+    # Padding (0) gets an all-zero row and is masked; alignment has nil
+    # at CLS/SEP so the padded positions are never read.
+    let(:batch_tokenizer) do
+      Struct.new(:unused) do
+        def encode_words(words)
+          [1] + words.map { |w| w == "z" ? 2 : 1 } + [2]
+        end
+
+        def alignment(words)
+          [nil] + words.each_index.to_a + [nil]
+        end
+
+        def mask_for(ids)
+          ids.map { 1 }
+        end
+      end.new(nil)
+    end
+    let(:batch_labels) { { "0" => "$KEEP", "1" => "$REPLACE_z", "2" => "$KEEP" } }
+    let(:batch_model) do
+      Struct.new(:calls) do
+        def row_for(id)
+          return [0.0, 3.0, 0.0] if id == 1
+          return [4.0, 0.0, 0.0] if id == 2
+
+          [0.0, 0.0, 0.0]
+        end
+
+        def predict(feed)
+          ids = feed["input_ids"].first.is_a?(Array) ? feed["input_ids"] : [feed["input_ids"]]
+          mask = feed["attention_mask"].first.is_a?(Array) ? feed["attention_mask"] : [feed["attention_mask"]]
+          calls << [ids.map(&:length), mask.map(&:sum)]
+          { "logits" => ids.map { |seq| seq.map { |id| row_for(id) } } }
+        end
+      end.new([])
+    end
+    let(:batch_tagger) do
+      Struct.new(:labels, :serving_config, :tokenizer, :model)
+        .new(batch_labels, {}, batch_tokenizer, batch_model)
+    end
+
+    it "matches #correct per sentence and pads the batch" do
+      decoder = described_class.new(tagger: batch_tagger, rounds: 3,
+                                    min_confidence: 0.0)
+      sentences = [%w[a b], %w[z], %w[c d e]]
+      batched = decoder.correct_batch(sentences)
+      expect(batched).to eq(sentences.map { |s| decoder.correct(s) })
+      # first round carries all three; converged sentences drop out
+      expect(batch_model.calls.first).to eq([[5, 5, 5], [4, 3, 5]])
+      expect(batch_model.calls.first[0]).to eq([5, 5, 5]) # padded to max len
+    end
+
+    it "returns an empty array for an empty input" do
+      decoder = described_class.new(tagger: batch_tagger, rounds: 2)
+      expect(decoder.correct_batch([])).to eq([])
+    end
+
+    it "applies the accept head per sentence like #correct" do
+      names = Kotoshu::Grammar::AcceptHead::FEATURES
+      weights = Array.new(names.length, 0.0)
+      weights[names.index("n_edits")] = 5.0
+      head = Kotoshu::Grammar::AcceptHead.new(
+        features: names, weights: weights,
+        means: Array.new(names.length, 0.0),
+        scales: Array.new(names.length, 1.0),
+        intercept: -6.0, threshold: 0.9
+      )
+      decoder = described_class.new(tagger: batch_tagger, rounds: 1,
+                                    min_confidence: 0.0, accept_head: head)
+      sentences = [%w[a b], %w[z]]
+      expect(decoder.correct_batch(sentences))
+        .to eq(sentences.map { |s| decoder.correct(s) })
+      batched = decoder.correct_batch(sentences)
+      expect(batched[0][:accepted]).to be(true)   # two edits: accepted
+      expect(batched[1][:accepted]).to be(true)   # no edits: probability 1.0
+    end
+  end
+
   describe "detect_with_confidence softmax" do
     # Real tokenizer/model/label shapes via Structs: two words encode to
     # [CLS] word0 word1 [SEP]; three labels per position ($KEEP, x, y).

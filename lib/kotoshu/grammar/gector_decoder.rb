@@ -95,13 +95,55 @@ module Kotoshu
           end
           break unless changed
         end
-        return { corrected: tokens, applied: applied } if @accept_head.nil?
+        finish_result(words, tokens, applied)
+      end
 
-        features = AcceptHead.feature_vector(words, applied, @accept_head.freq)
-        probability = @accept_head.probability(features)
-        accepted = probability >= @accept_head.threshold
-        { corrected: accepted ? tokens : words.dup, applied: applied,
-          accept_probability: probability, accepted: accepted }
+      # Batched decode: same semantics as #correct, with one padded
+      # forward pass per round over every sentence still being edited
+      # (issues #517). Sentences that converge drop out of the batch;
+      # results are returned in input order and are identical to
+      # calling #correct on each sentence. Padding uses token id 0 with
+      # attention_mask 0, the pairing the artifact parity gate measured
+      # at 1.0 row agreement against single-row decode.
+      #
+      # @param sentence_list [Array<Array<String>>] tokenized sentences
+      # @return [Array<Hash>] one #correct-shaped result per sentence
+      def correct_batch(sentence_list)
+        states = sentence_list.map do |words|
+          { words: words, tokens: words.dup, applied: [], active: true }
+        end
+        @rounds.times do |round|
+          active = states.select { |s| s[:active] }
+          break if active.empty?
+
+          findings_per = detect_with_confidence_batch(active.map { |s| s[:tokens] })
+          active.each_with_index do |st, i|
+            tokens = st[:tokens]
+            passed = findings_per[i].select do |f|
+              gate = f[:confidence] >= threshold_for(f[:label])
+              gate &&= f[:confidence] >= @margin * f[:keep_confidence] if @margin
+              gate && f[:index] < tokens.length
+            end
+            changed = false
+            apply_order(passed).each do |f|
+              before_token = tokens[f[:index]]
+              result = apply(f[:label], tokens, f[:index])
+              next if result.nil?
+
+              tokens = result
+              st[:applied] << { round: round + 1, index: f[:index], label: f[:label],
+                                confidence: f[:confidence],
+                                keep_confidence: f[:keep_confidence],
+                                second_confidence: f[:second_confidence],
+                                before: before_token,
+                                after: extract_after(f[:label], before_token) }
+              changed = true
+            end
+            st[:tokens] = tokens
+            st[:active] = changed
+          end
+        end
+        states.map { |st| finish_result(st[:words], st[:tokens], st[:applied]) }
       end
 
       # Deduplicated candidate list keyed by the token sequence.
@@ -410,8 +452,50 @@ module Kotoshu
           p_from: from_prob.round(6), p_to: to_prob.round(6) }
       end
 
+      # #correct's accept-head tail: sentence-level acceptance decision.
+      def finish_result(words, tokens, applied)
+        return { corrected: tokens, applied: applied } if @accept_head.nil?
+
+        features = AcceptHead.feature_vector(words, applied, @accept_head.freq)
+        probability = @accept_head.probability(features)
+        accepted = probability >= @accept_head.threshold
+        { corrected: accepted ? tokens : words.dup, applied: applied,
+          accept_probability: probability, accepted: accepted }
+      end
+
       # detect() plus softmax confidence per finding.
       def detect_with_confidence(words)
+        ids, align = encode_window(words)
+        logits = model.predict({
+                                 "input_ids" => [ids],
+                                 "attention_mask" => [tokenizer.mask_for(ids)]
+                               })["logits"][0]
+        findings_from_logits(logits, align)
+      end
+
+      # Same findings for a batch of sentences: one padded forward pass
+      # (attention_mask 0 on padding; ids 0 in padded slots).
+      def detect_with_confidence_batch(sentence_tokens)
+        encodes = sentence_tokens.map { |words| encode_window(words) }
+        return [] if encodes.empty?
+
+        max_len = encodes.map { |ids, _| ids.length }.max
+        input_ids = encodes.map do |ids, _|
+          ids + Array.new(max_len - ids.length, 0)
+        end
+        attention = encodes.map do |ids, _|
+          Array.new(ids.length, 1) + Array.new(max_len - ids.length, 0)
+        end
+        logits_batch = model.predict({
+                                       "input_ids" => input_ids,
+                                       "attention_mask" => attention
+                                     })["logits"]
+        encodes.each_with_index.map do |(_ids, align), b|
+          findings_from_logits(logits_batch[b], align)
+        end
+      end
+
+      def encode_window(words)
         ids = tokenizer.encode_words(words)
         align = tokenizer.alignment(words)
         if tokenizer.is_a?(ByteBpe) && ids.length > 512
@@ -421,10 +505,10 @@ module Kotoshu
           ids = ids.take(512)
           align = align.take(512)
         end
-        logits = model.predict({
-                                 "input_ids" => [ids],
-                                 "attention_mask" => [tokenizer.mask_for(ids)]
-                               })["logits"][0]
+        [ids, align]
+      end
+
+      def findings_from_logits(logits, align)
         per_word = {}
         keep_id = labels.key("$KEEP").to_i
         align.each_with_index do |word_index, pos|

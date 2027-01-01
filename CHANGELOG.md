@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Accept-head sweep tools for grammar-en v0.6.0 (issue #512):
+  `scripts/grammar_accept_head_sweep.rb` decodes through the serving path
+  with the loaded `AcceptHead` at threshold 0 and records p(accept) per
+  sentence; `scripts/grammar_accept_head_eval.py` applies a threshold
+  sweep and scores each point with the official M² scorer. Measured on
+  the shipped v0.6.0 artifact: the unchanged #459 linear head lifts the
+  gate row 0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 at
+  threshold 0.5 (0.6109 / 0.6200 at the dev-selected 0.25), with paired
+  95% intervals excluding zero; the full sweep is in
+  `docs/calibration-sweep.md`. Not published yet.
 - Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
   gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
   `.strings`/`.xcstrings` catalogs into segments preserving ids, line
@@ -24,6 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dictionary not set up). Catalog files are never modified; fixture
   catalogs cover every format and a clean catalog yields zero findings.
   Docs in `docs/localization-qa.md`.
+- Batched grammar decode and serving-lane bench (issue #517):
+  `GectorDecoder#correct_batch` decodes a list of tokenized sentences
+  with one padded forward pass per round (`attention_mask` 0 on
+  padding; converged sentences drop out) and returns results identical
+  to `#correct` in input order, accept head included.
+  `scripts/serving_lane_bench.rb` measures decode time, per-sentence
+  p50/p95 and peak RSS through the serving path with `BATCH_SIZE` and
+  `ORT_THREADS`; measured lanes are in `docs/calibration-sweep.md`.
 - Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
   and `--staged` read `git diff -U0` hunks and report only errors on
   changed lines while the whole file still feeds the tokenizer;
