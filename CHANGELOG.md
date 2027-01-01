@@ -8,6 +8,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
+  and `--staged` read `git diff -U0` hunks and report only errors on
+  changed lines while the whole file still feeds the tokenizer;
+  `kotoshu check --commit-msg FILE` checks a commit message with git
+  comment lines and the scissors section blanked at their original
+  offsets, with the opt-in `--commit-conventions` tier (subject length,
+  imperative mood, subject period, blank line before the body);
+  `kotoshu fix [--dry-run] [--diff] [--grammar] [--format json]`
+  applies the top suggestion for non-word misspellings when confidence
+  clears 0.55 (derived from suggestion distance and ties; see
+  `docs/developer-workflow.md`), skips personal-dictionary words, leaves
+  clean text byte-identical, and emits a structured JSON patch with a
+  unified diff. `examples/hooks/` holds pre-commit and commit-msg hook
+  examples; `action-kotoshu` gains a `diff-only` input;
+  `eval/tool_compare.rb` records the kotoshu/typos/codespell
+  comparison on the identical corpus.
+- Explainable edits for learners (issue #526): `Kotoshu::Explain`
+  defines taxonomy v1 (tense, agreement, article, preposition, plural,
+  word_form, word_choice, spelling, punctuation, capitalisation, other)
+  with a rationale table and maps every GECToR label family
+  (`$REPLACE_*`, `$APPEND_*`, `$MERGE_*`, `$DELETE`, transform labels,
+  closed-class names) and every shipped rule ID to a class;
+  `Kotoshu.explain(text, language:)` / `kotoshu explain TEXT
+  [--format json] [--profile]` returns a per-document report with
+  counts by class, edits with offsets/before/after, a short "why" per
+  class and vocabulary bands from the embedded Kelly tiers (English),
+  degrading to rule-based grammar plus spelling when no grammar model
+  is cached; the opt-in learner profile stores records as local JSON
+  under `~/.config/kotoshu/learner-profile.json` with no upload path.
+  See `docs/explainable-edits.md`.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with

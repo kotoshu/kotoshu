@@ -28,6 +28,9 @@ module Kotoshu
     autoload :IgnoreMatcher, "kotoshu/cli/ignore_matcher"
     autoload :DirectoryWalker, "kotoshu/cli/directory_walker"
     autoload :DirectoryCheck, "kotoshu/cli/directory_check"
+    autoload :GitDiff, "kotoshu/cli/git_diff"
+    autoload :DiffCheck, "kotoshu/cli/diff_check"
+    autoload :CommitMessage, "kotoshu/cli/commit_message"
 
     # Command-line interface for Kotoshu spell checker.
     #
@@ -87,6 +90,22 @@ module Kotoshu
         JSON/SARIF document with per-file runs otherwise. Interactive
         mode is file-only.
 
+        Developer workflow (issue #527):
+          --diff REV[:REV2]   check only lines changed in `git diff -U0`
+                              against REV (or in the REV..REV2 range); the
+                              whole file still feeds the tokenizer so
+                              offsets stay exact. With no FILE targets,
+                              changed files with known text extensions
+                              are checked (any changed file with --code).
+          --staged            check only lines staged in the git index
+                              (`git diff --cached -U0`); same narrowing
+                              as --diff.
+          --commit-msg FILE   check a commit-message file; git comment
+                              lines and everything from the scissors line
+                              down are ignored. --commit-conventions adds
+                              opt-in subject length, imperative mood and
+                              blank-line checks.
+
         Exit codes:
           0 — no errors
           1 — spelling errors found
@@ -116,6 +135,20 @@ module Kotoshu
                     default: false,
                     desc: "Code-aware mode: split identifiers (camelCase, snake_case, acronyms, digits) into words and check each part; " \
                           "acronyms, hex literals, hashes and URLs are skipped"
+      method_option :diff,
+                    type: :string,
+                    desc: "Check only lines changed in git diff -U0 against REV (or REV1:REV2 for a commit range)"
+      method_option :staged,
+                    type: :boolean,
+                    default: false,
+                    desc: "Check only lines staged in the git index (git diff --cached -U0)"
+      method_option :commit_msg,
+                    type: :string,
+                    desc: "Check a commit-message file (git comment lines and the scissors section are ignored)"
+      method_option :commit_conventions,
+                    type: :boolean,
+                    default: false,
+                    desc: "With --commit-msg: also check opt-in commit conventions (subject length, imperative mood, blank line)"
       # Check spelling in files, directories, or stdin. Cache-only —
       # never downloads; run `kotoshu setup LANG` first. See the
       # command long description (kotoshu help check) for flags,
@@ -127,10 +160,130 @@ module Kotoshu
       # @see Kotoshu.check
       def check(*targets)
         apply_configuration!
+        return check_commit_msg if options[:commit_msg]
+
+        return check_diff(targets) if options[:diff] || options[:staged]
+
         if targets.empty? || (targets.one? && File.file?(targets.first))
           check_single_file(targets.first)
         else
           check_targets(targets)
+        end
+      end
+
+      desc "explain [TEXT]", "Explain edits in TEXT by error class (learner report, issue #526)"
+      long_desc <<~DESC
+        Prints a per-document learner report for TEXT (or a file path, or
+        stdin when no text is given): counts by error class, each edit
+        with offsets and before/after text, a short "why" per class, and
+        the vocabulary band from the embedded Kelly frequency tiers
+        (English only).
+
+        Grammar edits come from the cached neural grammar model when one
+        is present, otherwise from the bundled rule checker; spelling
+        edits come from the cached dictionary when the language is set
+        up. The classes are a teaching aid derived from model edit labels
+        and rule IDs, not a graded rubric.
+
+        Options:
+          --format json   emit the documented JSON report shape
+          --profile       append this report to the local learner profile
+                          (~/.config/kotoshu/learner-profile.json; opt-in,
+                          local only, no upload path)
+          --model-dir DIR grammar model directory override
+      DESC
+      method_option :profile,
+                    type: :boolean,
+                    default: false,
+                    desc: "Append this report to the local learner profile (~/.config/kotoshu/learner-profile.json)"
+      method_option :model_dir,
+                    type: :string,
+                    desc: "Grammar model directory (default: <cache>/grammar/<language>)"
+      # Explain the edits in TEXT as a learner report.
+      #
+      # @param text [String, nil] the text, a file path, or nil for stdin
+      # @return [void]
+      # @see Kotoshu.explain
+      def explain(text = nil)
+        apply_configuration!
+        body, source = read_explain_input(text)
+        language = explain_language
+        report = Kotoshu.explain(
+          body, language: language, model_dir: options[:model_dir],
+                profile: options[:profile]
+        )
+        if options[:format] == "json"
+          require "yeptris"
+          puts Yeptris::JSON.dump(Kotoshu::Explain::Report.as_json(report), pretty: true)
+        elsif options[:format] == "sarif"
+          raise Errors::UsageError, "explain supports --format text or json"
+        else
+          puts explain_text(report, source)
+        end
+      end
+
+      desc "fix [FILE|DIR ...]", "Apply safe spelling fixes in place (issue #527)"
+      long_desc <<~DESC
+        Applies the top spelling suggestion for non-word misspellings
+        when its confidence clears a threshold, never touches a word on
+        the personal dictionary, and leaves clean text byte-identical.
+        Grammar edits are applied only with --grammar (the cached neural
+        grammar model is required).
+
+        Options:
+          --dry-run       show the proposed fixes without writing files
+          --diff          print a unified diff without writing files
+                          (implies --dry-run)
+          --grammar       also apply neural grammar edits
+          --threshold N   confidence threshold for spelling fixes
+                          (default 0.55)
+          --format json   structured JSON patch (edits, skipped, diff)
+          --code          code-aware identifier splitting (as in check)
+      DESC
+      method_option :dry_run,
+                    type: :boolean,
+                    default: false,
+                    desc: "Show proposed fixes without writing files"
+      method_option :diff,
+                    type: :boolean,
+                    default: false,
+                    desc: "Print a unified diff without writing files (implies --dry-run)"
+      method_option :grammar,
+                    type: :boolean,
+                    default: false,
+                    desc: "Also apply neural grammar edits (requires a cached grammar model)"
+      method_option :threshold,
+                    type: :numeric,
+                    default: 0.55,
+                    desc: "Confidence threshold for spelling fixes (default 0.55)"
+      method_option :code,
+                    type: :boolean,
+                    default: false,
+                    desc: "Code-aware mode: split identifiers into words and check each part"
+      method_option :model_dir,
+                    type: :string,
+                    desc: "Grammar model directory (with --grammar)"
+      # Apply safe fixes to files or directories.
+      #
+      # @param targets [Array<String>] file and/or directory targets
+      # @return [void]
+      # @see Kotoshu::Fixer
+      def fix(*targets)
+        apply_configuration!
+        raise Errors::UsageError, "fix needs at least one file or directory" if targets.empty?
+
+        targets.each do |target|
+          raise Errors::UsageError, "File not found: #{target}" unless File.exist?(target)
+        end
+        dry_run = options[:dry_run] || options[:diff]
+        results = fix_target_files(targets).map { |path| fix_one_file(path, dry_run: dry_run) }
+        if options[:format] == "json"
+          require "yeptris"
+          puts Yeptris::JSON.dump(fix_json_payload(results, dry_run: dry_run), pretty: true)
+        elsif options[:format] == "sarif"
+          raise Errors::UsageError, "fix supports --format text or json"
+        else
+          puts fix_text(results, dry_run: dry_run)
         end
       end
 
@@ -838,6 +991,289 @@ module Kotoshu
         puts "Review complete: #{accepted.size} accepted, #{skipped.size} skipped, " \
              "#{errors.size - accepted.size - skipped.size} unhandled."
         puts "Note: 0.3 records decisions but does not rewrite source files." unless accepted.empty?
+      end
+
+      # ---- Developer workflow helpers (issue #527) ----
+
+      # Diff-aware check: report only errors on changed lines.
+      def check_diff(targets)
+        raise Errors::UsageError, "use either --diff or --staged" if options[:diff] && options[:staged]
+
+        targets.each do |target|
+          raise Errors::UsageError, "File not found: #{target}" unless File.exist?(target)
+        end
+        if options[:baseline] && !File.exist?(options[:baseline])
+          raise Errors::UsageError, "Baseline file not found: #{options[:baseline]}"
+        end
+
+        info = begin
+          GitDiff.changed_lines(cwd: Dir.pwd, range: options[:diff], staged: options[:staged])
+        rescue GitDiff::GitError => e
+          raise Errors::UsageError, e.message
+        end
+
+        runner = DiffCheck.new(
+          root: info[:root], lines: info[:lines], check: method(:run_check),
+          targets: targets, baseline_path: options[:baseline],
+          include_globs: Array(options[:include]), exclude_globs: Array(options[:exclude]),
+          all_files: options[:code]
+        )
+        runner.run
+        if runner.file_count.zero?
+          display_empty_diff
+          return
+        end
+        display_directory_result(runner)
+        exit 1 if runner.failed?
+      end
+
+      def display_empty_diff
+        case options[:format]
+        when "json"
+          require "yeptris"
+          puts Yeptris::JSON.dump(
+            {
+              "success" => true, "fileCount" => 0, "wordCount" => 0,
+              "errorCount" => 0, "suppressedCount" => 0, "files" => []
+            }, pretty: true
+          )
+        when "sarif"
+          require "yeptris"
+          puts Yeptris::JSON.dump(sarif_document([]), pretty: true)
+        else
+          puts "No changed lines to check"
+        end
+      end
+
+      # Commit-message check (and the opt-in convention tier).
+      def check_commit_msg
+        if options[:diff] || options[:staged]
+          raise Errors::UsageError, "use one of --commit-msg, --diff, or --staged"
+        end
+
+        path = options[:commit_msg]
+        raise Errors::UsageError, "File not found: #{path}" unless File.file?(path)
+
+        raw = File.read(path, encoding: Kotoshu.configuration.encoding)
+        result = run_check(CommitMessage.sanitize(raw), suggestions_filter: single_file_filter(path))
+        application = apply_baseline(result, path)
+        result = application.result if application
+        findings = options[:commit_conventions] ? CommitMessage.conventions(raw) : []
+        display_commit_message_result(result, path, application, findings)
+        exit 1 if result.failed? || findings.any?
+      end
+
+      def display_commit_message_result(result, path, application, findings)
+        case options[:format]
+        when "json"
+          require "yeptris"
+          payload = result_json_fields(result, path)
+          payload["baseline"] = baseline_json_fields(application) if application
+          if options[:commit_conventions]
+            payload["conventions"] = findings.map { |f| CommitMessage::Finding.as_json(f) }
+          end
+          puts Yeptris::JSON.dump(payload, pretty: true)
+        when "sarif"
+          puts format_as_sarif(result, path, application: application)
+        else
+          text = format_as_text(result, path, application: application)
+          if options[:commit_conventions]
+            lines = [text, ""]
+            if findings.empty?
+              lines << "Commit message conventions: OK"
+            else
+              lines << "Commit message conventions:"
+              findings.each do |finding|
+                lines << "  line #{finding.line}: [#{finding.rule_id}] #{finding.message}"
+              end
+            end
+            text = lines.join("\n")
+          end
+          puts text
+        end
+      end
+
+      # ---- Explain helpers (issue #526) ----
+
+      def read_explain_input(text)
+        if text.nil?
+          raise Errors::UsageError, "no text given (pass TEXT or pipe it on stdin)" if $stdin.tty?
+
+          [$stdin.read, "<stdin>"]
+        elsif File.file?(text)
+          [File.read(text, encoding: Kotoshu.configuration.encoding), text]
+        else
+          [text, "<text>"]
+        end
+      end
+
+      def explain_language
+        raw = options[:language]
+        raw = Kotoshu.configuration.default_language if raw.nil? || raw == "auto"
+        code = raw.to_s.split("-").first.to_s.downcase
+        code.empty? ? "en" : code
+      end
+
+      def explain_text(report, source)
+        taxonomy = Kotoshu::Explain::Taxonomy
+        lines = []
+        lines << "Explain #{source}: #{report.edit_count} edit(s)"
+        lines << format("Taxonomy v%s; grammar: %s; spelling: %s",
+                        report.taxonomy_version,
+                        report.sources["grammar"],
+                        report.sources["spelling"] ? "on" : "off (dictionary not set up)")
+        lines << ""
+        lines << "Counts by class:"
+        present = taxonomy::CLASSES.select { |klass| report.counts[klass].to_i.positive? }
+        if present.empty?
+          lines << "  (no edits found)"
+        else
+          present.each do |klass|
+            lines << format("  %-15s %d", klass, report.counts[klass])
+          end
+        end
+        unless report.edits.empty?
+          lines << ""
+          lines << "Edits:"
+          report.edits.each_with_index do |edit, index|
+            origin = if edit.rule_id
+                       " (#{edit.rule_id})"
+                     elsif edit.label
+                       " (#{edit.label})"
+                     else
+                       ""
+                     end
+            lines << format("  %d. line %d [%s] %s -> %s%s",
+                            index + 1, edit.line, edit.error_class,
+                            edit.before.inspect, edit.after.inspect, origin)
+          end
+          lines << ""
+          lines << "Class notes:"
+          report.why.each do |klass, why|
+            lines << "  #{klass}: #{why}"
+          end
+        end
+        lines << ""
+        lines << "Vocabulary (Kelly frequency tiers):"
+        frequency = report.frequency
+        if frequency.available
+          band_counts = frequency.counts.map { |band, count| "#{band}=#{count}" }.join(" ")
+          lines << "  bands: #{band_counts}"
+          lines << "  document band: #{frequency.document_band || '(none)'}"
+          if frequency.rarer_words.empty?
+            lines << "  rarer than the rest of the text: (none)"
+          else
+            words = frequency.rarer_words.map { |entry| "#{entry.word} (#{entry.band}, #{entry.count})" }
+            lines << "  rarer than the rest of the text: #{words.join(', ')}"
+          end
+        else
+          lines << "  (frequency tiers not available for this language)"
+        end
+        lines << ""
+        lines << "Note: classes come from model edit labels and rule IDs; they are a teaching aid, not a graded rubric."
+        lines.join("\n")
+      end
+
+      # ---- Fix helpers (issue #527) ----
+
+      def fix_target_files(targets)
+        walker = DirectoryWalker.new
+        files = []
+        targets.each do |target|
+          if File.file?(target)
+            files << target
+          else
+            files.concat(walker.files(target))
+          end
+        end
+        files.uniq
+      end
+
+      def fix_one_file(path, dry_run:)
+        raw = File.read(path, encoding: Kotoshu.configuration.encoding)
+        text = raw.scrub
+        language = resolve_language(text)
+        checker = Kotoshu.spellchecker_for(language)
+        fixer = Kotoshu::Fixer.new(
+          language: language, spellchecker: checker,
+          threshold: options[:threshold].to_f, grammar: options[:grammar],
+          model_dir: options[:model_dir], code: options[:code]
+        )
+        plan = fixer.plan(text)
+        written = plan.changed? && !dry_run
+        File.write(path, plan.fixed_text, encoding: Kotoshu.configuration.encoding) if written
+        { path: path, plan: plan, text: text, written: written,
+          diff: Kotoshu::Fixer.unified_diff(path, text, plan.fixed_text) }
+      rescue Kotoshu::DictionaryNotFoundError => e
+        raise Errors::ResourceUnavailable, e.message
+      rescue Kotoshu::Grammar::Corrector::ModelUnavailable => e
+        raise Errors::ResourceUnavailable, e.message
+      end
+
+      def fix_json_payload(results, dry_run:)
+        {
+          "dryRun" => dry_run,
+          "files" => results.map do |result|
+            plan = result[:plan]
+            {
+              "path" => result[:path],
+              "changed" => plan.changed?,
+              "written" => result[:written],
+              "edits" => plan.edits.map { |edit| Kotoshu::Fixer::Edit.as_json(edit) },
+              "skipped" => plan.skipped.map { |skip| Kotoshu::Fixer::Skipped.as_json(skip) },
+              "diff" => result[:diff]
+            }
+          end,
+          "appliedCount" => results.sum { |result| result[:plan].edits.size },
+          "skippedCount" => results.sum { |result| result[:plan].skipped.size }
+        }
+      end
+
+      def fix_text(results, dry_run:)
+        if options[:diff]
+          diffs = results.filter_map { |result| result[:diff].empty? ? nil : result[:diff].chomp }
+          lines = diffs.empty? ? ["No fixes proposed"] : diffs
+          lines << fix_summary(results, dry_run: true)
+          return lines.join("\n")
+        end
+
+        lines = []
+        results.each do |result|
+          plan = result[:plan]
+          next if plan.edits.empty? && plan.skipped.empty?
+
+          lines << "#{result[:path]}: #{plan.edits.size} fix(es), #{plan.skipped.size} skipped"
+          plan.edits.each do |edit|
+            line = Documents::SourcePosition.line_for_offset(plan.text, edit.offset)
+            lines << "  line #{line}: '#{edit.before}' -> '#{edit.after}' " \
+                     "(#{edit.kind}, confidence #{format_confidence(edit.confidence)})"
+          end
+          plan.skipped.each do |skip|
+            line = Documents::SourcePosition.line_for_offset(plan.text, skip.offset.to_i)
+            confidence = skip.confidence ? ", confidence #{format_confidence(skip.confidence)}" : ""
+            suggestion = skip.suggestion ? ", top '#{skip.suggestion}'" : ""
+            lines << "  skipped line #{line}: '#{skip.before}' " \
+                     "(#{skip.reason}#{confidence}#{suggestion})"
+          end
+        end
+        lines << fix_summary(results, dry_run: dry_run)
+        lines.join("\n")
+      end
+
+      def fix_summary(results, dry_run:)
+        edits = results.sum { |result| result[:plan].edits.size }
+        skipped = results.sum { |result| result[:plan].skipped.size }
+        files = results.count { |result| result[:plan].changed? }
+        noun = edits == 1 ? "fix" : "fixes"
+        if dry_run
+          "Dry run: #{edits} #{noun} proposed in #{files} file(s), #{skipped} skipped; no files written"
+        else
+          "Applied #{edits} #{noun} in #{files} file(s), #{skipped} skipped"
+        end
+      end
+
+      def format_confidence(value)
+        value.nil? ? "n/a" : format("%.2f", value)
       end
 
       # Single-file / stdin check (the pre-directory-mode behavior,
