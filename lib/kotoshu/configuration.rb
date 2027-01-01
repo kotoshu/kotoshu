@@ -213,14 +213,8 @@ module Kotoshu
       typo_retrieval: {
         env: "KOTOSHU_TYPO_RETRIEVAL",
         default: false,
-        description: "Force hybrid typo retrieval (plan 131) on for every language; the native bi-encoder slate merges ahead of frequency ranking",
+        description: "Opt-in hybrid typo retrieval (plan 131): the native bi-encoder slate merges ahead of frequency ranking; needs the native backend",
         type: :boolean
-      },
-      typo_retrieval_languages: {
-        env: "KOTOSHU_TYPO_RETRIEVAL_LANGUAGES",
-        default: %w[en].freeze,
-        description: "Languages where the typo-retrieval layer is on by default when its artifacts are cached (measured gain, issue #532); empty disables the default",
-        type: Array
       },
       personal_dictionary: {
         env: "KOTOSHU_PERSONAL_DICTIONARY",
@@ -271,7 +265,6 @@ module Kotoshu
       # with the pure fallback, never a failure.
       backend: "auto",
       typo_retrieval: false,
-      typo_retrieval_languages: %w[en].freeze,
       personal_dictionary: true,
       phonetic_algorithm: "soundex",
       personalization: false
@@ -334,21 +327,11 @@ module Kotoshu
     #   NativeBackend for the boundary — the semantic path stays Ruby.
     attr_accessor :backend
 
-    # @return [Boolean] Force hybrid typo retrieval (plan 131) on for
-    #   every language: the native bi-encoder's rescored slate merges
-    #   ahead of frequency ranking when the native backend serves the
-    #   language. Env: KOTOSHU_TYPO_RETRIEVAL. An explicit false in the
-    #   environment is the master off switch; when unset the per-language
-    #   default in {#typo_retrieval_languages} applies.
+    # @return [Boolean] Opt-in hybrid typo retrieval (plan 131): the
+    #   native bi-encoder's rescored slate merges ahead of frequency
+    #   ranking when the native backend serves the language. Env:
+    #   KOTOSHU_TYPO_RETRIEVAL.
     attr_accessor :typo_retrieval
-
-    # @return [Array<String>] Languages where typo retrieval is on by
-    #   default when its artifacts are cached (measured gain, issue
-    #   #532: English). Other languages stay opt-in through
-    #   {#typo_retrieval}. Set to [] (or
-    #   KOTOSHU_TYPO_RETRIEVAL_LANGUAGES=) to disable the default. Env:
-    #   KOTOSHU_TYPO_RETRIEVAL_LANGUAGES (comma-separated).
-    attr_accessor :typo_retrieval_languages
 
     # @return [Boolean] Whether Spellchecker#check accepts words from
     #   the user personal dictionary (~/.config/kotoshu/personal.dic,
@@ -576,7 +559,6 @@ module Kotoshu
         semantic_cascade_threshold: @semantic_cascade_threshold,
         backend: @backend,
         typo_retrieval: @typo_retrieval,
-        typo_retrieval_languages: @typo_retrieval_languages,
         personal_dictionary: @personal_dictionary,
         phonetic_algorithm: @phonetic_algorithm,
         personalization: @personalization
@@ -699,7 +681,6 @@ module Kotoshu
       @semantic_cascade_threshold = DEFAULTS[:semantic_cascade_threshold]
       @backend = DEFAULTS[:backend]
       @typo_retrieval = DEFAULTS[:typo_retrieval]
-      @typo_retrieval_languages = DEFAULTS[:typo_retrieval_languages].dup
       @personal_dictionary = DEFAULTS[:personal_dictionary]
       @phonetic_algorithm = DEFAULTS[:phonetic_algorithm]
       @personalization = DEFAULTS[:personalization]
@@ -754,9 +735,6 @@ module Kotoshu
         value.is_a?(Float) ? value : value.to_f
       elsif type == Symbol
         value.is_a?(Symbol) ? value : value.to_sym
-      elsif type == Array
-        items = value.is_a?(String) ? value.split(",") : Array(value)
-        items.map { |item| item.to_s.strip.downcase }.reject(&:empty?)
       else
         value
       end

@@ -85,19 +85,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first 1,000 pairs of each public English split the switch left
   top-1/3/5 identical (0.901/0.953/0.960 nonword, 0.143/0.161/0.166
   realword for both keys), so it stays off by default.
-- Typo-retrieval default for English (issue #532): the hybrid layer
-  (character bi-encoder top-20 slate, full-tier rescore, merged ahead of
-  frequency ranking) is now on by default for English when its cached
-  artifacts resolve — `Configuration#typo_retrieval_languages` defaults to
-  `["en"]`; other languages stay opt-in via `KOTOSHU_TYPO_RETRIEVAL=1`,
-  `KOTOSHU_TYPO_RETRIEVAL=false` is the master off switch, and
-  `KOTOSHU_TYPO_RETRIEVAL_LANGUAGES` overrides the list. Without the
-  native engine or `setup --typo` artifacts the layer is a byte-identical
-  passthrough. Measured on the public English split (first 300 pairs per
-  class, published 1.0.24 x86_64-linux + onnxruntime 0.11.9): nonword
-  top-1/3/5 unchanged at 0.9467/0.9767/0.9800; realword top-1/3/5 from
-  0.2267/0.2467/0.2467 to 0.3467/0.5267/0.6467 (+12.0/+28.0/+40.0
-  points); the branch default reproduces the on-arm numbers exactly.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with

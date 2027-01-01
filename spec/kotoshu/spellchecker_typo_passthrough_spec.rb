@@ -9,10 +9,7 @@ RSpec.describe "Spellchecker typo-retrieval integration" do
     )
   end
 
-  # No measured-default language list: this spec pins the explicit
-  # opt-out/opt-in passthrough, independent of the promoted English
-  # default tested in spellchecker_typo_default_spec.rb.
-  let(:config) { Kotoshu::Configuration.new(typo_retrieval_languages: []) }
+  let(:config) { Kotoshu::Configuration.new }
 
   let(:spellchecker) { Kotoshu::Spellchecker.new(dictionary: dictionary, config: config) }
 
