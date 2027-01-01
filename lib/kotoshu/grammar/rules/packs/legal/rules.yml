@@ -1,0 +1,179 @@
+# Legal-drafting rule pack (issue #524). Original rules: shall/may/must
+# obligations, defined terms, cross-reference forms and numbering.
+
+- id: LEGAL_SHALL_NOT_MUST
+  name: Obligation wording
+  category: obligations
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words: ["must"]
+  message: "Use 'shall' for obligations and 'may' for permissions; 'must' is reserved for external constraints"
+  rationale: >-
+    One word per force: "shall" imposes an obligation on the named
+    subject, "may" grants a permission. "Must" drifts between the two
+    and between parties.
+  suggestions:
+    - replace: { word: must, with: shall }
+  examples:
+    - bad: "The supplier must deliver the goods by 1 March."
+      good: "The supplier shall deliver the goods by 1 March."
+
+- id: LEGAL_MAY_NOT
+  name: Ambiguous 'may not'
+  category: obligations
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words: ["may not"]
+  message: "'May not' is ambiguous (prohibition or discretion); use 'shall not' for a prohibition or 'need not' for discretion"
+  rationale: >-
+    "May not" can withhold a permission or forbid an act. A drafter
+    must pick one reading explicitly.
+  suggestions: []
+  examples:
+    - bad: "The buyer may not resell the goods."
+      good: "The buyer shall not resell the goods."
+
+- id: LEGAL_AND_OR
+  name: Ambiguous 'and/or'
+  category: obligations
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words: ["and / or", "and/or"]
+  message: "'And/or' is ambiguous; state whether both apply or either applies"
+  rationale: >-
+    "And/or" leaves open whether both alternatives must hold; a court
+    or reader has to guess the intended joint or alternative meaning.
+  suggestions: []
+  examples:
+    - bad: "The notice shall be sent by post and/or email."
+      good: "The notice shall be sent by post or email."
+
+- id: LEGAL_HEREINAFTER
+  name: Inline term definition
+  category: defined_terms
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words:
+      - "hereinafter"
+      - "hereinafter referred to as"
+      - "hereinafter called"
+      - "hereinafter the"
+  message: "Define the term inline as '\"Term\"' instead of using 'hereinafter'"
+  rationale: >-
+    An inline quotation ties the defined label to the exact words that
+    are defined; "hereinafter" leaves the scope of the label to
+    inference.
+  suggestions: []
+  examples:
+    - bad: "Acme Ltd (hereinafter the Supplier) shall deliver the goods."
+      good: "Acme Ltd (the \"Supplier\") shall deliver the goods."
+
+- id: LEGAL_DEFINED_TERM_CASE
+  name: Defined-term capitalisation
+  category: defined_terms
+  severity: error
+  language: en
+  matcher: document
+  check: defined_term_case
+  message: "Defined term '{{term}}' appears as '{{found}}'; use the defined capitalisation"
+  rationale: >-
+    A defined term is a label with a single meaning; a lower-case use
+    reads as an ordinary word and creates doubt about scope.
+  suggestions: []
+  examples:
+    - bad: 'The "Supply Agreement" means the contract between the parties. The supply agreement takes effect on 1 May.'
+      good: 'The "Supply Agreement" means the contract between the parties. The Supply Agreement takes effect on 1 May.'
+
+- id: LEGAL_AMBIGUOUS_CROSSREF
+  name: Explicit cross-references
+  category: cross_references
+  severity: error
+  language: en
+  matcher: document
+  check: ambiguous_crossref
+  message: "Ambiguous cross-reference ({{match}}): cite the clause or subclause by number"
+  rationale: >-
+    Relative words ("above", "the preceding clause") change meaning
+    when a clause is inserted or moved; a numbered reference is stable.
+  patterns:
+    - '\b(?:as\s+(?:mentioned|stated|described|shown|given|listed|specified|defined|set\s+out))\s+(?:above|below|previously|earlier|hereinbefore|hereinafter)\b'
+    - '\bthe\s+(?:preceding|following|above|below|foregoing)\s+(?:section|clause|paragraph|subclause|article|table|figure|annex|chapter)\b'
+    - '\bthe\s+(?:section|clause|paragraph|subclause|article|table|figure|annex|chapter)\s+(?:above|below)\b'
+  suggestions: []
+  examples:
+    - bad: "As stated above, the buyer bears the risk."
+      good: "As stated in Clause 7.2, the buyer bears the risk."
+
+- id: LEGAL_CROSSREF_ABBREVIATION
+  name: Cross-reference form
+  category: cross_references
+  severity: error
+  language: en
+  matcher: document
+  check: crossref_abbreviation
+  message: "Spell out the cross-reference ('cl. 4.2' -> 'Clause 4.2')"
+  rationale: >-
+    Abbreviated references ("cl.", "para.", "s.") are easy to misread
+    and leave the unit of reference implicit.
+  patterns:
+    - '\b(?:cl|cll|para|paras|par|s|ss|art|arts|fig|figs|tab|tabs)\.\s*\d'
+  suggestions: []
+  examples:
+    - bad: "See cl. 4.2 for the delivery date."
+      good: "See Clause 4.2 for the delivery date."
+
+- id: LEGAL_NUMBERING_LIST
+  name: Consecutive list numbering
+  category: numbering
+  severity: error
+  language: en
+  matcher: document
+  check: ordered_list_sequence
+  message: "Number list items consecutively: item {{found}} follows {{expected}}"
+  rationale: >-
+    A gap or repeat in numbered items makes cross-references to those
+    items point at the wrong step.
+  suggestions: []
+  examples:
+    - bad: "The steps are:\n\n1. Sign the form.\n2. Pay the fee.\n4. Send the receipt."
+      good: "The steps are:\n\n1. Sign the form.\n2. Pay the fee.\n3. Send the receipt."
+
+- id: LEGAL_NUMBERING_HEADINGS
+  name: Consecutive heading levels
+  category: numbering
+  severity: error
+  language: en
+  matcher: document
+  check: heading_level_order
+  message: "Heading numbering skips a level: {{problem}}"
+  rationale: >-
+    Heading levels are the clause hierarchy; a skipped level makes the
+    numbering of the following clauses ambiguous.
+  suggestions: []
+  examples:
+    - bad: "# Agreement\n\n### Delivery"
+      good: "# Agreement\n\n## Delivery"
+
+- id: LEGAL_CONTRACTIONS
+  name: No contractions
+  category: style
+  severity: error
+  language: en
+  matcher: document
+  check: contractions
+  policy: forbid
+  message: "Avoid contractions in legal text: write '{{expansion}}'"
+  rationale: >-
+    Contract language is construed literally and translated; expanded
+    forms remove an unnecessary source of ambiguity.
+  examples:
+    - bad: "The buyer isn't liable for the delay."
+      good: "The buyer is not liable for the delay."

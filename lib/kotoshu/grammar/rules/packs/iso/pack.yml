@@ -1,0 +1,10 @@
+name: iso
+title: ISO/IEC house style
+standard: ISO/IEC Directives house-style conventions for standards deliverables
+description: >-
+  Original rule pack for ISO and IEC standards editors working in
+  AsciiDoc through Metanorma: requirement wording (shall versus must
+  and will), normative reference forms, unit and date style, heading
+  capitalisation, defined-term consistency, unambiguous cross-references
+  and heading numbering.
+language: en
