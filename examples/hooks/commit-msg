@@ -1,0 +1,14 @@
+#!/bin/sh
+# Example kotoshu commit-msg hook (issue #527).
+#
+# $1 is the commit message file git passes to the hook. Git comment
+# lines and everything from the scissors line down are ignored.
+# Add `--commit-conventions` to also enforce the opt-in convention
+# tier (subject length, imperative mood, subject period, blank line
+# before the body).
+#
+# Install:
+#   cp examples/hooks/commit-msg .git/hooks/commit-msg
+#   chmod +x .git/hooks/commit-msg
+set -e
+exec kotoshu check --commit-msg "$1" --language en
