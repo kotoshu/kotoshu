@@ -291,6 +291,21 @@ module Kotoshu
       desc "baseline SUBCOMMAND", "CI baseline management (see `check --baseline`)"
       subcommand "baseline", BaselineCommand
 
+      desc "mcp", "Run the Model Context Protocol server on stdio"
+      long_desc <<~DESC
+        Speaks the Model Context Protocol over stdin/stdout so an agent
+        or editor can call Kotoshu's local spelling, suggestion, neural
+        grammar correction and language detection tools. The same
+        server is installed as `kotoshu-mcp`. Messages are
+        newline-delimited JSON-RPC 2.0; diagnostics go to stderr.
+      DESC
+      # Start the MCP stdio server (see Kotoshu::Mcp::Server).
+      #
+      # @return [void]
+      def mcp
+        Kotoshu::Mcp::Server.new.run
+      end
+
       desc "status", "Show setup, cache, and runtime status"
       long_desc <<~DESC
         Prints a snapshot of the kotoshu installation: which languages are

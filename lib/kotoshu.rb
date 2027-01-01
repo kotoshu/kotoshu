@@ -36,6 +36,7 @@ module Kotoshu
   autoload :Language, "kotoshu/language"
   autoload :Languages, "kotoshu/languages"
   autoload :LutamlCompat, "kotoshu/lutaml_compat"
+  autoload :Mcp, "kotoshu/mcp"
   autoload :Models, "kotoshu/models"
   autoload :Paths, "kotoshu/paths"
   autoload :PersonalDictionary, "kotoshu/personal_dictionary"
