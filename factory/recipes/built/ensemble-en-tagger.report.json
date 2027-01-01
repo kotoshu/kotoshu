@@ -1,0 +1,264 @@
+{
+ "code": "factory/ensemble_vote.py",
+ "description": "English tagger ensemble: edit-level majority voting over four calibrated GECToR taggers decoded on CoNLL-14 sources (ROUNDS=4), scored with the official M2 scorer (max_unchanged_words=2).",
+ "instrument": {
+  "artifacts_collection_sha256": "a68702fc74f3a209ca7d82dd42de8f640c3e9053bcc8f649a1ed97c7e960fb69",
+  "artifacts_dataset": "kotoshu/gec-artifacts",
+  "artifacts_dataset_rev": "b62d36bec4c733f967620f9fc03d754add5efcf8",
+  "decode_image": "ruby:3.4",
+  "decode_script": "scripts/grammar_gector_decode.rb",
+  "gold": "official-2014.combined.m2",
+  "gold_sha256": "07771f4653844f2732e1d93a5711181995ff2ae0828016a276ad1e7335c86085",
+  "note": "collection sha is the fresh harvest on 2027-01-01; the committed hf-gec-artifacts pin fd6eed58 predates the deberta-en-fce-mix upload (kotoshu/sources#76)",
+  "rounds": 4,
+  "scorer": "kotoshu/kotoshu-code m2scorer/scripts/m2scorer.py",
+  "scorer_sha256": "624acf03e268fc820c303faac4adca76ecf021741aa7d860bd88d3290ec4b940",
+  "sentences": 1312,
+  "slice": "conll14_sources.txt",
+  "slice_sha256": "4c12b583dbd297f160a8fd0671ade1adadfccf3129aac630fc8e821c8a676f77"
+ },
+ "members": {
+  "deberta-en-fce-mix": {
+   "accept_head": null,
+   "artifact": "kotoshu/gec-artifacts/deberta-en-fce-mix",
+   "changed_rows": 780,
+   "f0_5": 0.6161,
+   "job": "6b380ac68ed4b5948fa45111",
+   "min_confidence": 0.9,
+   "precision": 0.7223,
+   "recall": 0.3879
+  },
+  "deberta-en-large": {
+   "accept_head": null,
+   "artifact": "kotoshu/gec-artifacts/deberta-en-large",
+   "changed_rows": 795,
+   "f0_5": 0.6126,
+   "job": "6b380aca96fdc27e8a6704db",
+   "min_confidence": 0.9,
+   "precision": 0.7128,
+   "recall": 0.392
+  },
+  "deberta-en-large-merged": {
+   "accept_head": null,
+   "artifact": "kotoshu/gec-artifacts/deberta-en-large-merged",
+   "changed_rows": 821,
+   "f0_5": 0.6172,
+   "job": "6b380ac28ed4b5948fa4510d",
+   "min_confidence": 0.8,
+   "precision": 0.7069,
+   "recall": 0.4093
+  },
+  "deberta-en-real-mix": {
+   "accept_head": {
+    "enabled": true,
+    "threshold": 0.25
+   },
+   "artifact": "kotoshu/gec-artifacts/deberta-en-real-mix",
+   "changed_rows": 832,
+   "f0_5": 0.6058,
+   "job": "6b380ace8ed4b5948fa45119",
+   "min_confidence": 0.3,
+   "precision": 0.6685,
+   "recall": 0.4404
+  }
+ },
+ "members_summary": {
+  "all_four_identical_rows": 662,
+  "unchanged_by_all_rows": 380
+ },
+ "paired_bootstrap": {
+  "voted_tau2 vs deberta-en-fce-mix": {
+   "ci95": [
+    0.0026,
+    0.02
+   ],
+   "delta_f0_5": 0.0113,
+   "p_two_sided": 0.0108,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau2 vs deberta-en-large": {
+   "ci95": [
+    0.0059,
+    0.0238
+   ],
+   "delta_f0_5": 0.0148,
+   "p_two_sided": 0.001,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau2 vs deberta-en-large-merged": {
+   "ci95": [
+    0.0022,
+    0.0182
+   ],
+   "delta_f0_5": 0.0102,
+   "p_two_sided": 0.0144,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau2 vs deberta-en-real-mix": {
+   "ci95": [
+    0.0086,
+    0.0339
+   ],
+   "delta_f0_5": 0.0216,
+   "p_two_sided": 0.0008,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau2 vs voted_tau1": {
+   "ci95": [
+    0.0131,
+    0.0328
+   ],
+   "delta_f0_5": 0.0231,
+   "p_two_sided": 0.0002,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau2 vs voted_tau3": {
+   "ci95": [
+    -0.0049,
+    0.0121
+   ],
+   "delta_f0_5": 0.0037,
+   "p_two_sided": 0.391,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau3 vs deberta-en-large-merged": {
+   "ci95": [
+    -0.0027,
+    0.0156
+   ],
+   "delta_f0_5": 0.0065,
+   "p_two_sided": 0.1526,
+   "resamples": 10000,
+   "seed": 7
+  },
+  "voted_tau4 vs deberta-en-large-merged": {
+   "ci95": [
+    -0.0279,
+    -0.0012
+   ],
+   "delta_f0_5": -0.0146,
+   "p_two_sided": 0.0324,
+   "resamples": 10000,
+   "seed": 7
+  }
+ },
+ "paired_bootstrap_method": "10,000 resamples of the 1,312 sentences with replacement (seed 7), percentile 95% CI, two-sided p from the share of resamples on the opposite side of zero",
+ "strategies": {
+  "row_agreement": {
+   "accepted_rows": 282,
+   "changed_rows": 282,
+   "edits_kept": 425,
+   "edits_proposed_by_candidates": 3228,
+   "f0_5": 0.4418,
+   "kept_edit_vote_histogram": {
+    "4": 425
+   },
+   "params": {
+    "mode": "row_agreement"
+   },
+   "precision": 0.8028,
+   "recall": 0.1579,
+   "rejected_rows": 1030,
+   "rejection_reasons": {
+    "no_edits_proposed": 380,
+    "row_disagreement": 650
+   },
+   "yield": 0.2149
+  },
+  "tau1": {
+   "accepted_rows": 932,
+   "changed_rows": 932,
+   "edits_kept": 2097,
+   "edits_proposed_by_candidates": 3228,
+   "f0_5": 0.6043,
+   "kept_edit_vote_histogram": {
+    "1": 526,
+    "2": 267,
+    "3": 341,
+    "4": 963
+   },
+   "params": {
+    "tau": 1
+   },
+   "precision": 0.647,
+   "recall": 0.4782,
+   "rejected_rows": 380,
+   "rejection_reasons": {
+    "no_edits_proposed": 380
+   },
+   "yield": 0.7104
+  },
+  "tau2": {
+   "accepted_rows": 820,
+   "changed_rows": 820,
+   "edits_kept": 1571,
+   "edits_proposed_by_candidates": 3228,
+   "f0_5": 0.6274,
+   "kept_edit_vote_histogram": {
+    "2": 267,
+    "3": 341,
+    "4": 963
+   },
+   "params": {
+    "tau": 2
+   },
+   "precision": 0.7167,
+   "recall": 0.4187,
+   "rejected_rows": 492,
+   "rejection_reasons": {
+    "below_threshold": 112,
+    "no_edits_proposed": 380
+   },
+   "yield": 0.625
+  },
+  "tau3": {
+   "accepted_rows": 751,
+   "changed_rows": 751,
+   "edits_kept": 1304,
+   "edits_proposed_by_candidates": 3228,
+   "f0_5": 0.6237,
+   "kept_edit_vote_histogram": {
+    "3": 341,
+    "4": 963
+   },
+   "params": {
+    "tau": 3
+   },
+   "precision": 0.7476,
+   "recall": 0.375,
+   "rejected_rows": 561,
+   "rejection_reasons": {
+    "below_threshold": 181,
+    "no_edits_proposed": 380
+   },
+   "yield": 0.5724
+  },
+  "tau4": {
+   "accepted_rows": 623,
+   "changed_rows": 623,
+   "edits_kept": 963,
+   "edits_proposed_by_candidates": 3228,
+   "f0_5": 0.6026,
+   "kept_edit_vote_histogram": {
+    "4": 963
+   },
+   "params": {
+    "tau": 4
+   },
+   "precision": 0.7938,
+   "recall": 0.3069,
+   "rejected_rows": 689,
+   "rejection_reasons": {
+    "below_threshold": 309,
+    "no_edits_proposed": 380
+   },
+   "yield": 0.4748
+  }
+ }
+}

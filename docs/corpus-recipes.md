@@ -227,6 +227,63 @@ rows (65.09% yield), exact restore 38.88%, F0.5 0.5539 — so the
 edit-level vote dominates the row-level filter on yield, recall and F0.5
 at a modest precision cost (0.4985 vs 0.5911).
 
+### Measured: English tagger ensemble on CoNLL-14
+
+The same vote was applied to four calibrated English GECToR taggers
+already in `kotoshu/gec-artifacts` (dataset rev `b62d36be…`, fresh
+collection `a68702fc…`; the committed `hf-gec-artifacts` pin `fd6eed58…`
+predates the `deberta-en-fce-mix` upload, tracked in
+`kotoshu/sources#76`): `deberta-en-large-merged` (MIN_CONFIDENCE 0.8),
+`deberta-en-fce-mix` (0.9), `deberta-en-large` (0.9) and
+`deberta-en-real-mix` (0.3, with its `accept_head.json` enabled at
+threshold 0.25 by its `serving.json`). Each was decoded on
+`conll14_sources.txt` (sha256 `4c12b583…`, 1,312 sentences) with
+`ROUNDS=4` on HF Jobs (ruby:3.4; jobs `6b380ac2…`, `6b380ac6…`,
+`6b380aca…`, `6b380ace…`) at its own serving threshold; the four outputs
+were joined 1:1 and voted on whitespace tokens. Every member and every
+voted output was scored with the official M² scorer (`m2scorer.py
+--max_unchanged_words 2` against `official-2014.combined.m2`, both from
+the pinned `kotoshu/kotoshu-code` dataset at rev `8b7d36f`). Paired 95%
+CIs come from a sentence bootstrap (10,000 resamples, seed 7). Report:
+`factory/recipes/built/ensemble-en-tagger.report.json`.
+
+| strategy | rows changed / accepted | P | R | F0.5 | ΔF0.5 vs best member [95% CI], p |
+|---|---:|---:|---:|---:|---|
+| `deberta-en-large-merged` alone (mc 0.8) | 821 changed | 0.7069 | 0.4093 | 0.6172 | — |
+| `deberta-en-fce-mix` alone (mc 0.9) | 780 changed | 0.7223 | 0.3879 | 0.6161 | |
+| `deberta-en-large` alone (mc 0.9) | 795 changed | 0.7128 | 0.3920 | 0.6126 | |
+| `deberta-en-real-mix` alone (mc 0.3, accept head on) | 832 changed | 0.6685 | 0.4404 | 0.6058 | |
+| edit vote τ=2 (majority of four) | 820 accepted (62.50% yield) | 0.7167 | 0.4187 | 0.6274 | +1.02 pt [+0.22, +1.82], p = 0.014 |
+| edit vote τ=3 | 751 accepted (57.24%) | 0.7476 | 0.3750 | 0.6237 | +0.65 pt [−0.27, +1.56], p = 0.153 |
+| edit vote τ=4 (unanimous) | 623 accepted (47.48%) | 0.7938 | 0.3069 | 0.6026 | −1.46 pt [−2.79, −0.12], p = 0.032 |
+| edit vote τ=1 (union) | 932 accepted (71.04%) | 0.6470 | 0.4782 | 0.6043 | |
+| row agreement | 282 accepted (21.49%) | 0.8028 | 0.1579 | 0.4418 | |
+
+The best member alone is `deberta-en-large-merged` at 0.6172 (its
+calibration point, reproduced exactly); `deberta-en-fce-mix` and
+`deberta-en-large` reproduce their calibration rows exactly too, and
+`deberta-en-real-mix` measures 0.6058 with its accept head on (0.5884
+head-off at the same threshold). The τ=2 vote beats every member
+individually: vs large-merged +1.02 pt [+0.22, +1.82] (p = 0.014), vs
+fce-mix +1.13 pt [+0.26, +2.00] (p = 0.011), vs large +1.48 pt [+0.59,
++2.38] (p = 0.001), vs real-mix +2.16 pt [+0.86, +3.39] (p = 0.001),
+and vs the τ=1 union +2.31 pt [+1.31, +3.28] (p = 0.0002); τ=2 vs τ=3
+is not significant (p = 0.39). Of the 5,248 candidate outputs (1,312 ×
+4), 3,228 changed the source and proposed 5,935 token-edit instances
+that collapse to 2,097 distinct edits: 526 proposed by one tagger only,
+267 by two, 341 by three, 963 by all four. τ=2 keeps the 1,571 edits
+with two or more votes (`below_threshold` 112 rows,
+`no_edits_proposed` 380 rows rejected); all four outputs are identical
+on 662 rows, 380 of them unchanged, and row agreement accepts the 282
+rows where all four agree on a correction.
+
+The shipped `grammar-en` v0.6.0 served row (the `deberta-en-large-merged`
+tagger with the accept head at 0.5) is 0.6238 on the same instrument;
+the τ=2 vote point estimate is 0.6274, +0.36 pt above it, but that is
+not a paired comparison (the served row was not decoded in this run).
+The vote is an inference-time aggregation of four taggers, not a single
+shipped artifact and not the #513 distillation gate.
+
 ### Per-language teacher yield
 
 Exact-restore yield (teacher output == gold) on the stored teacher state
@@ -251,13 +308,16 @@ reference for ru (93.9% exact / 94.8% edit-span) and ja (29.7% / 51.7%).
 The English ensemble-teacher distillation gate (official CoNLL-14 M²
 F0.5 ≥ 0.670 from a shipped artifact) was not run: no teacher API
 credential is present on the host and the English teacher outputs are in
-private datasets the available token cannot read. The voting pipeline,
-acceptance rule and evaluation above are language-independent and
-measured on real two-teacher outputs; the remaining steps are the
-English teacher pass (GLM-5.3-Flash plus a second teacher over the
-English corruption and learner inputs), the voted-teacher corpus, and the
-deberta-v3-large (or smaller) distillation train + package + official M²
-gate on HF Jobs.
+private datasets the available token cannot read. The voting aggregation
+itself is measured on the English benchmark with the four existing
+calibrated taggers (τ=2: F0.5 0.6274, +1.02 pt over the best member);
+that is an inference-time ensemble, not a distilled artifact. The
+voting pipeline, acceptance rule and evaluation above are
+language-independent and measured on real two-teacher outputs; the
+remaining steps are the English teacher pass (GLM-5.3-Flash plus a
+second teacher over the English corruption and learner inputs), the
+voted-teacher corpus, and the deberta-v3-large (or smaller) distillation
+train + package + official M² gate on HF Jobs.
 
 ## 3. Licence-clean open corpora recipes
 
