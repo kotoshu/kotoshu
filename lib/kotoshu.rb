@@ -367,13 +367,13 @@ module Kotoshu
   end
 
   # Check text against a rule pack and return the full result: the
-  # findings plus the document-level readability report (nil for packs
-  # that do not compute one).
+  # findings plus the document-level readability report (a Hash for the
+  # +plain+ profile, nil otherwise).
   #
   # @param text [String] text or document source
   # @param language [String, Symbol] language code (default "en")
-  # @param profile [String, Symbol, nil] named pack (+iso+, +oiml+,
-  #   +legal+, +default+)
+  # @param profile [String, Symbol, nil] named pack (+plain+, +iso+,
+  #   +oiml+, +legal+, +default+)
   # @param rules [String, Symbol, Array<String>, nil] a pack name or
   #   explicit rule ids (see {.rule_packs})
   # @param format [Symbol] +:plain+ (default), +:asciidoc+ to check only
@@ -382,6 +382,22 @@ module Kotoshu
   def self.grammar_result(text, language: "en", profile: nil, rules: nil, format: :plain)
     grammar_checker(language: language, profile: profile, rules: rules,
                     format: format).result(text)
+  end
+
+  # The readability report for +text+: local estimates with the formula
+  # and language applicability named (Flesch Reading Ease,
+  # Flesch-Kincaid grade, LIX, ARI and Coleman-Liau, per document and
+  # per paragraph). Scores are advisory heuristics, not a conformance
+  # test.
+  #
+  # @param text [String] prose text or document source
+  # @param language [String, Symbol] language code; syllable-based
+  #   scores apply to English only
+  # @param format [Symbol] +:plain+, +:asciidoc+, +:markdown+ or +:auto+
+  # @return [Hash]
+  def self.readability(text, language: "en", format: :plain)
+    checker = Grammar::Checker.new(language: language.to_s, profile: "plain", format: format)
+    Grammar::Readability.scores(checker.prose_text(text), language: language.to_s)
   end
 
   # Every selectable rule pack with its title, description and rule
