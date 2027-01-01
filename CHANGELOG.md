@@ -36,6 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Docs in `docs/cjk-lane.md`, method and tables in
     `eval/cjk/README.md`; homophone candidate rows in
     `suggesters-benchmark`.
+- Accept-head sweep tools for grammar-en v0.6.0 (issue #512):
+  `scripts/grammar_accept_head_sweep.rb` decodes through the serving path
+  with the loaded `AcceptHead` at threshold 0 and records p(accept) per
+  sentence; `scripts/grammar_accept_head_eval.py` applies a threshold
+  sweep and scores each point with the official M² scorer. Measured on
+  the shipped v0.6.0 artifact: the unchanged #459 linear head lifts the
+  gate row 0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 at
+  threshold 0.5 (0.6109 / 0.6200 at the dev-selected 0.25), with paired
+  95% intervals excluding zero; the full sweep is in
+  `docs/calibration-sweep.md`. Not published yet.
 - Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
   gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
   `.strings`/`.xcstrings` catalogs into segments preserving ids, line

@@ -97,6 +97,11 @@ model lands, these apply without re-litigating.
   `MIN_CONFIDENCE=0.3` F0.5 0.5884 -> 0.6029 (P 0.6641, R 0.4405);
   at `MIN_CONFIDENCE=0.0` 0.5835 -> 0.5987. Feature extraction plus
   scoring costs under 0.3 ms per sentence (<0.2% of decode time).
+  Ported unchanged to the v0.6.0 artifact on 2027-01-02 (issue #512):
+  at threshold 0.5 through the same serving path the gate row moves
+  0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 (paired 95%
+  intervals exclude zero); the full sweep and ship status are in
+  `docs/calibration-sweep.md`.
 - **N-best rescoring is a hook, not a bundled model** (issues #460,
   #477): `GectorDecoder#correct_nbest` emits candidates with
   `delta_channel`; `GectorDecoder#select_nbest` picks the maximum of
