@@ -69,3 +69,89 @@ the same two files at the root of `kotoshu/grammar-ur`.
   table `calibration.json` next to the weights, and their model cards
   point to this document. `factory/run.py publish` copies both files
   when the artifact carries them.
+
+## Serving lanes — English ceiling, batching and link to quantization (#517)
+
+Measured 2027-01-02 on HF Jobs `cpu-performance` (x86-64), `ruby:3.4`,
+kotoshu 1.0.24 + the `feat/e1-serving-lanes` lib (`GectorDecoder#correct_batch`),
+onnxruntime 0.11.9, on the shipped `kotoshu/grammar-en` v0.6.0 artifact
+(sha256 `45c1b050…149c701`, 844,761,900 B). All lanes use 4 rounds and
+`MIN_CONFIDENCE 0.8` (the artifact's `serving.json`); the script is
+`scripts/serving_lane_bench.rb`, which reports decode wall time
+per sentence, per-sentence p50/p95 (excluding model load), peak RSS and the
+output sha256. Every lane below produced the **same output sha256**
+(`57e15c8920a31996512d88fbbb037c294d00ca353f8013ce4d6fc93beebb7a21`), the
+CoNLL-14 decode that scores P 0.7069 / R 0.4093 / F0.5 0.6172 with the
+official M² scorer; the base lane re-scored to 0.6172 in the same job.
+
+### SentencePiece pruned vocabulary lane (shipped)
+
+The v0.6.0 English path already serves through the slow SentencePiece
+tokenizer with a pruned vocabulary: `pieces.json` carries 110,783 pieces
+(110,522 normal, 256 byte entries, 3 control, 1 unknown, 1 user; 7,124,902
+bytes, sha256 `e7033113697d657b449ac9522e0b62a46f3897b279507b8a5f223fa55ea5b39e`)
+with `charsmap.json` through `Kotoshu::Grammar::SpmBpe`; the tokenizer port
+is fixture-pinned to HF `DebertaV2TokenizerFast` (`spec/kotoshu/grammar/spm_bpe_spec.rb`)
+and the artifact's `parity.json` records ORT-vs-torch fp32 row agreement 1.0
+(max abs diff 4e-5) and batched-vs-single row agreement 1.0 (max abs diff
+0.0, 60 rows). The frozen gate/serving rows are decoded through this path:
+F0.5 0.6082 [0.5899, 0.6264] / 0.6172 [0.5975, 0.6366]. No separate lane
+was needed; the served artifact is this lane.
+
+### Batching and threading lanes — full CoNLL-14 (1,312 sentences, 4 rounds)
+
+| lane | BATCH_SIZE | SORT_BATCH | ORT_THREADS | ms/sentence decode | incl load | p50 | p95 | peak RSS |
+|---|---:|---|---|---:|---:|---:|---:|---:|
+| baseline (shipped default) | 1 | no | default | 160.4 | 166.1 | 146.6 | 336.4 | 3256.7 MB |
+| threads 16 | 1 | no | 16 | 153.6 | 158.3 | 143.3 | 323.9 | 3262.6 MB |
+| batch 4 | 4 | no | default | 150.0 | 154.2 | 135.6 | 249.0 | 3257.0 MB |
+| **batch 8, length-sorted** | 8 | yes | default | **122.7** | **127.4** | 105.1 | 216.2 | 3263.0 MB |
+| batch 16, length-sorted | 16 | yes | default | 123.9 | 128.2 | 103.0 | 200.6 | 3276.9 MB |
+| **batch 8, length-sorted, threads 16** | 8 | yes | 16 | **122.4** | **126.4** | 104.0 | 215.4 | 3262.4 MB |
+
+Run-to-run/load note: the frozen 2026-12-31 serving row is 157.6 ms/sentence
+including load (p50 142.9, p95 314.3, RSS 3296.1 MB); the baseline lane in
+this job measured 166.1 (about 5% slower, other jobs were running on the
+grid), so compare lanes within the table and against the frozen row with
+that caveat. The 256-sentence thread sweep in the same job: default 194.1,
+threads 1 = 488.4, 4 = 218.9, 8 = 176.3, 16 = 163.1, 32 = 229.1; batch 4
+= 146.8, batch 8 sorted = 130.0, batch 16 sorted = 131.8 ms/sentence.
+
+Adopted: `GectorDecoder#correct_batch` (padding mask 0, id 0, converged
+sentences drop out) and `scripts/serving_lane_bench.rb`. Server batching
+with length-sorted chunks at batch 8 cuts decode time per sentence from
+160.4 to 122.4–122.7 ms (1.31x) with token-identical output and unchanged
+peak RSS. Single-request latency (batch 1) improves only to 153.6 ms with
+16 threads. **Targets**: <=100 ms/sentence is not met (best measured 122.4
+ms decode, 126.4 incl load); <=1 GB peak RSS is not met (3.26 GB); <=250 MB
+artifact is not met (844.8 MB). The remaining gap is the encoder itself.
+
+### Quantization / QAT lanes
+
+| lane | status | size | F0.5 | ms/sentence | peak RSS | source |
+|---|---|---:|---:|---:|---:|---|
+| shipped fp16 + pruned SpmBpe | shipped | 844,761,900 B | 0.6082 gate / 0.6172 serving | 169.2 / 157.6 frozen (160.4 baseline here) | 3255.9 / 3296.1 MB | `grammar-en` v0.6.0 |
+| dynamic `quantize_dynamic` | measured negative (not re-run) | — | 0 edits on the gate | — | — | `docs/serving.md` packaging law |
+| static W8A8 (QDQ / QOperator) | measured negative (not re-run) | 177.0–205.4 MB on v0.5.0 | edit recall 0.00–0.14 | 28–300 ms/forward | — | `models-fasttext-onnx/docs/static-int8-lane.md` |
+| weight-only outlier-protected int8 | measured on v0.5.0, not adopted | 177,830,118 B (1.967x smaller than 349,733,531 B) | 0.5830 vs 0.5835 parity (P 0.6232 / R 0.4637) | forward 5.5x slower | 470.1 MB vs 1444.8 MB | `docs/static-int8-lane.md` |
+| weight-only outlier int8 on v0.6.0 | not run (projected) | ~429 MB at the measured 1.967x ratio | — | slower (same 5.5x forward) | — | arithmetic from the measured lane; still 1.7x over the 250 MB ceiling |
+| QAT int8 on v0.6.0 | not run — blocked | >= ~422 MB even lossless | — | — | — | no pinned v0.6.0 training checkpoint in the tree; see below |
+
+Why QAT / int8 cannot reach the 250 MB ceiling on v0.6.0: the fp16 artifact
+is 844,761,900 B, about 422M parameters at 2 bytes each. At 1 byte/parameter
+a lossless int8 copy is ~422 MB, and the non-embedding weights alone
+(~309M parameters, after the 110,783 x 1024 embedding = 113.4M parameters)
+are ~309 MB — above 250 MB before any embedding, scales or quality loss.
+Reaching <=250 MB needs a smaller or distilled encoder (a training
+programme, e.g. deberta-v3-base-class <=250 MB) or <=4-bit-class
+training/compression; it is not a post-training quantization lane. QAT was
+not run: no pinned v0.6.0 training checkpoint is published in the model
+repos (only ONNX artifacts) and the public repos carry no checkpoint; the
+same-model weight-only PTQ measurements above define the link.
+
+Verdict for #517: the SPM pruned-vocab lane is shipped and measured; the
+batching lane is adopted (token-identical, 1.31x decode throughput gain);
+the quantization lanes are measured negatives or blocked by parameter-count
+arithmetic; none of the three targets (<=250 MB, <=100 ms/sentence, ~1 GB)
+is met by this artifact, and closing them requires a trained smaller
+encoder.
