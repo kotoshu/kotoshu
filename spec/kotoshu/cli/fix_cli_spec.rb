@@ -17,7 +17,7 @@ RSpec.describe "kotoshu fix (issue #527)" do
 
   it "leaves clean text byte-identical" do
     clean = "Hello world. This is a clean sentence.\n"
-    File.write(@doc, clean)
+    File.binwrite(@doc, clean)
     _stdout, stderr, status = run_kotoshu("fix", "--language", "en", @doc)
     expect(status.exitstatus).to eq(0), stderr
     expect(File.binread(@doc)).to eq(clean.b)
