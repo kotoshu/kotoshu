@@ -1,0 +1,96 @@
+{
+  "seed": 20270102,
+  "generator": "eval/postcorrect/build_fixtures.rb",
+  "fixtures": {
+    "en.asr": {
+      "items": 24,
+      "classes": {
+        "asr_nonword": 10,
+        "split": 4,
+        "merge": 4,
+        "clean": 4,
+        "clean_realword": 2
+      }
+    },
+    "en.ocr": {
+      "items": 26,
+      "classes": {
+        "ocr_confusion": 14,
+        "split": 3,
+        "merge": 3,
+        "clean": 4,
+        "clean_realword": 2
+      }
+    },
+    "fr.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "de.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "es.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "pl.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "vi.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "tr.ocr": {
+      "items": 19,
+      "classes": {
+        "diacritic_drop": 8,
+        "ocr_confusion": 6,
+        "clean": 3,
+        "clean_realword": 2
+      }
+    },
+    "ru.ocr": {
+      "items": 18,
+      "classes": {
+        "homoglyph": 8,
+        "ocr_confusion": 6,
+        "clean": 4
+      }
+    },
+    "el.ocr": {
+      "items": 18,
+      "classes": {
+        "homoglyph": 8,
+        "ocr_confusion": 6,
+        "clean": 4
+      }
+    }
+  }
+}
