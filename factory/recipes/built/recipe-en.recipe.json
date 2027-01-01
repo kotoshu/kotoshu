@@ -1,0 +1,267 @@
+{
+ "by_rule": {
+  "article_drop": 5000,
+  "articles": 5000,
+  "capitalization": 6000,
+  "confusables": 8000,
+  "det_number": 5000,
+  "insert_word": 4000,
+  "keyboard_noise": 6000,
+  "noun_number": 6000,
+  "prepositions": 8000,
+  "punct_comma_drop": 5000,
+  "punct_comma_insert": 4000,
+  "spacing": 6000,
+  "sva_suffix": 6000,
+  "sva_verb": 6000,
+  "the_drop": 5000,
+  "verb_form": 8000,
+  "verb_tense": 8000,
+  "word_drop": 6000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "clean_corpus": {
+  "asset": "base-corpus-en-xl",
+  "file_sha256": "7e88771186a1e7d5f6b3428a64b17c621fd43ceea3da8069df222833f060b7f9",
+  "lines": 739358
+ },
+ "clean_gate": {
+  "max_tokens": 60,
+  "min_prose_ratio": 0.85,
+  "min_tokens": 4,
+  "require_end_punct": true,
+  "sentence_case": true
+ },
+ "clean_lines": 739358,
+ "error_class_coverage": {
+  "agreement": {
+   "classes": [
+    "sva_verb",
+    "sva_suffix"
+   ],
+   "gector_rows": 12000,
+   "gector_share": 0.1026,
+   "pairs": 12000,
+   "pairs_share": 0.1026
+  },
+  "article": {
+   "classes": [
+    "articles",
+    "the_drop",
+    "article_drop",
+    "det_number"
+   ],
+   "gector_rows": 20000,
+   "gector_share": 0.1709,
+   "pairs": 20000,
+   "pairs_share": 0.1709
+  },
+  "capitalization": {
+   "classes": [
+    "capitalization"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0513,
+   "pairs": 6000,
+   "pairs_share": 0.0513
+  },
+  "deletion": {
+   "classes": [
+    "word_drop"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0513,
+   "pairs": 6000,
+   "pairs_share": 0.0513
+  },
+  "homophone_confusion": {
+   "classes": [
+    "confusables"
+   ],
+   "gector_rows": 8000,
+   "gector_share": 0.0684,
+   "pairs": 8000,
+   "pairs_share": 0.0684
+  },
+  "inflection": {
+   "classes": [
+    "noun_number",
+    "verb_form"
+   ],
+   "gector_rows": 14000,
+   "gector_share": 0.1197,
+   "pairs": 14000,
+   "pairs_share": 0.1197
+  },
+  "insertion": {
+   "classes": [
+    "word_dup",
+    "insert_word"
+   ],
+   "gector_rows": 8000,
+   "gector_share": 0.0684,
+   "pairs": 8000,
+   "pairs_share": 0.0684
+  },
+  "keyboard_noise": {
+   "classes": [
+    "keyboard_noise"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0513,
+   "pairs": 6000,
+   "pairs_share": 0.0513
+  },
+  "preposition": {
+   "classes": [
+    "prepositions"
+   ],
+   "gector_rows": 8000,
+   "gector_share": 0.0684,
+   "pairs": 8000,
+   "pairs_share": 0.0684
+  },
+  "punctuation": {
+   "classes": [
+    "punct_comma_drop",
+    "punct_comma_insert"
+   ],
+   "gector_rows": 9000,
+   "gector_share": 0.0769,
+   "pairs": 9000,
+   "pairs_share": 0.0769
+  },
+  "spacing": {
+   "classes": [
+    "spacing"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0513,
+   "pairs": 6000,
+   "pairs_share": 0.0513
+  },
+  "tense": {
+   "classes": [
+    "verb_tense"
+   ],
+   "gector_rows": 8000,
+   "gector_share": 0.0684,
+   "pairs": 8000,
+   "pairs_share": 0.0684
+  },
+  "word_order": {
+   "classes": [
+    "word_order"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0513,
+   "pairs": 6000,
+   "pairs_share": 0.0513
+  }
+ },
+ "exclusion": {
+  "jaccard": 0.8,
+  "registered": {
+   "conll14": 4607,
+   "eval_clean": 105629,
+   "eval_context": 21696
+  },
+  "sources": [
+   {
+    "name": "conll14_sources.txt",
+    "sha256": "4c12b583dbd297f160a8fd0671ade1adadfccf3129aac630fc8e821c8a676f77"
+   },
+   {
+    "name": "official-2014.combined.m2",
+    "sha256": "07771f4653844f2732e1d93a5711181995ff2ae0828016a276ad1e7335c96085"
+   },
+   {
+    "name": "en.realword.json",
+    "sha256": "be8456df8cc375ca2192fc09d4e50a2e139b88855bba5b71a01962c9aff778d0"
+   },
+   {
+    "name": "en.clean.jsonl",
+    "sha256": "cfd6e146ff2f57b31355bd7c3caa8209d69844123ce2fb007db0146976c6610d"
+   }
+  ]
+ },
+ "gector": {
+  "delete_share": 0.1704,
+  "density_gate": "PASS",
+  "inert_rows": 0,
+  "labels": {
+   "APPEND": 26503,
+   "DELETE": 21565,
+   "MERGE": 3565,
+   "REPLACE": 66414,
+   "TRANSFORM": 8518
+  },
+  "mean_edits": 1.082,
+  "path": "en-recipe.gector.jsonl",
+  "rows": 117000,
+  "sha256": "65a01cbfcb84991ee00d4ec1b8d20fd914d770b592168605bded9a170d72f8ff"
+ },
+ "gector_rows_by_rule": {
+  "article_drop": 5000,
+  "articles": 5000,
+  "capitalization": 6000,
+  "confusables": 8000,
+  "det_number": 5000,
+  "insert_word": 4000,
+  "keyboard_noise": 6000,
+  "noun_number": 6000,
+  "prepositions": 8000,
+  "punct_comma_drop": 5000,
+  "punct_comma_insert": 4000,
+  "spacing": 6000,
+  "sva_suffix": 6000,
+  "sva_verb": 6000,
+  "the_drop": 5000,
+  "verb_form": 8000,
+  "verb_tense": 8000,
+  "word_drop": 6000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "issue": "kotoshu/kotoshu#519",
+ "lang": "en-recipe",
+ "lines_visited": 543218,
+ "mode": "counts",
+ "pairs": 117000,
+ "pairs_path": "en-recipe.pairs.jsonl",
+ "pairs_sha256": "4e047859b0559b0308d5f06c666560639f349e796869b67ff0d13277fe29117b",
+ "quotas": {
+  "article_drop": 5000,
+  "articles": 5000,
+  "capitalization": 6000,
+  "confusables": 8000,
+  "det_number": 5000,
+  "insert_word": 4000,
+  "keyboard_noise": 6000,
+  "noun_number": 6000,
+  "prepositions": 8000,
+  "punct_comma_drop": 5000,
+  "punct_comma_insert": 4000,
+  "spacing": 6000,
+  "sva_suffix": 6000,
+  "sva_verb": 6000,
+  "the_drop": 5000,
+  "verb_form": 8000,
+  "verb_tense": 8000,
+  "word_drop": 6000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "recipe": "recipe-en.yaml",
+ "recipe_sha256": "e798e16ad148e74e5d622c824e91cd5f4b07fa75520d34c7f7f85837cedad1d8",
+ "rejected_lines": {
+  "code_chars": 12526,
+  "double_space": 68066,
+  "end_punct": 619,
+  "prose_ratio": 3283,
+  "start_case": 21776
+ },
+ "seed": 20270101,
+ "shortfall": {}
+}

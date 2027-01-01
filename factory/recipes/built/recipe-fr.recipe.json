@@ -1,0 +1,188 @@
+{
+ "by_rule": {
+  "accord_nom_adjectif": 6000,
+  "accord_sujet_verbe": 6000,
+  "article_drop": 5000,
+  "articles": 8000,
+  "homophones": 10000,
+  "keyboard_noise": 6000,
+  "prepositions": 8000,
+  "punctuation_finale": 5000,
+  "punctuation_virgule": 5000,
+  "spacing": 6000,
+  "temps_verbe": 4000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "clean_corpus": {
+  "asset": "base-corpus-fr",
+  "file_sha256": "59e3207f1304083390a35f5c6632bb492e6ac94153d80219a4cd63fe1da03d23",
+  "lines": 588874
+ },
+ "clean_gate": {
+  "max_tokens": 60,
+  "min_prose_ratio": 0.85,
+  "min_tokens": 4,
+  "require_end_punct": true,
+  "sentence_case": true
+ },
+ "clean_lines": 588874,
+ "error_class_coverage": {
+  "agreement": {
+   "classes": [
+    "accord_nom_adjectif",
+    "accord_sujet_verbe"
+   ],
+   "gector_rows": 12000,
+   "gector_share": 0.1519,
+   "pairs": 12000,
+   "pairs_share": 0.1519
+  },
+  "article": {
+   "classes": [
+    "articles",
+    "article_drop"
+   ],
+   "gector_rows": 13000,
+   "gector_share": 0.1646,
+   "pairs": 13000,
+   "pairs_share": 0.1646
+  },
+  "homophone_confusion": {
+   "classes": [
+    "homophones"
+   ],
+   "gector_rows": 10000,
+   "gector_share": 0.1266,
+   "pairs": 10000,
+   "pairs_share": 0.1266
+  },
+  "insertion": {
+   "classes": [
+    "word_dup"
+   ],
+   "gector_rows": 4000,
+   "gector_share": 0.0506,
+   "pairs": 4000,
+   "pairs_share": 0.0506
+  },
+  "keyboard_noise": {
+   "classes": [
+    "keyboard_noise"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0759,
+   "pairs": 6000,
+   "pairs_share": 0.0759
+  },
+  "preposition": {
+   "classes": [
+    "prepositions"
+   ],
+   "gector_rows": 8000,
+   "gector_share": 0.1013,
+   "pairs": 8000,
+   "pairs_share": 0.1013
+  },
+  "punctuation": {
+   "classes": [
+    "punctuation_virgule",
+    "punctuation_finale"
+   ],
+   "gector_rows": 10000,
+   "gector_share": 0.1266,
+   "pairs": 10000,
+   "pairs_share": 0.1266
+  },
+  "spacing": {
+   "classes": [
+    "spacing"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0759,
+   "pairs": 6000,
+   "pairs_share": 0.0759
+  },
+  "tense": {
+   "classes": [
+    "temps_verbe"
+   ],
+   "gector_rows": 4000,
+   "gector_share": 0.0506,
+   "pairs": 4000,
+   "pairs_share": 0.0506
+  },
+  "word_order": {
+   "classes": [
+    "word_order"
+   ],
+   "gector_rows": 6000,
+   "gector_share": 0.0759,
+   "pairs": 6000,
+   "pairs_share": 0.0759
+  }
+ },
+ "gector": {
+  "delete_share": 0.154,
+  "density_gate": "PASS",
+  "inert_rows": 0,
+  "labels": {
+   "APPEND": 10405,
+   "DELETE": 13649,
+   "MERGE": 3649,
+   "REPLACE": 60946
+  },
+  "mean_edits": 1.122,
+  "path": "fr-recipe.gector.jsonl",
+  "rows": 79000,
+  "sha256": "97d3b00fece4d784f7a7f91335a45abb27dddb03896037c7c780ab969ae8ff59"
+ },
+ "gector_rows_by_rule": {
+  "accord_nom_adjectif": 6000,
+  "accord_sujet_verbe": 6000,
+  "article_drop": 5000,
+  "articles": 8000,
+  "homophones": 10000,
+  "keyboard_noise": 6000,
+  "prepositions": 8000,
+  "punctuation_finale": 5000,
+  "punctuation_virgule": 5000,
+  "spacing": 6000,
+  "temps_verbe": 4000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "issue": "kotoshu/kotoshu#519",
+ "lang": "fr-recipe",
+ "lines_visited": 587707,
+ "mode": "counts",
+ "pairs": 79000,
+ "pairs_path": "fr-recipe.pairs.jsonl",
+ "pairs_sha256": "f575e857be5ac1f51877c83f05fd0d42081638f3b6bd6869b8a5abf8679bcd26",
+ "quotas": {
+  "accord_nom_adjectif": 6000,
+  "accord_sujet_verbe": 6000,
+  "article_drop": 5000,
+  "articles": 8000,
+  "homophones": 10000,
+  "keyboard_noise": 6000,
+  "prepositions": 8000,
+  "punctuation_finale": 5000,
+  "punctuation_virgule": 5000,
+  "spacing": 6000,
+  "temps_verbe": 4000,
+  "word_dup": 4000,
+  "word_order": 6000
+ },
+ "recipe": "recipe-fr.yaml",
+ "recipe_sha256": "f8008d51feaa94d3a571e1aa59dd5b050f3c25706ac062d64bb8351239817226",
+ "rejected_lines": {
+  "code_chars": 5564,
+  "double_space": 134285,
+  "end_punct": 244,
+  "prose_ratio": 30757,
+  "start_case": 95671
+ },
+ "seed": 20270101,
+ "shortfall": {}
+}

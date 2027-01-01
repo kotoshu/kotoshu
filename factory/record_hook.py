@@ -19,14 +19,28 @@ def emit_from_job_locals(job_locals: dict, purpose: str = "package", target: str
 
     g = {k: job_locals.get(k) for k in KNOWN}
     line = str(g.get("line") or g.get("lang") or "unknown")
+    from run_envelope import input_entry
+
+    def observed_sha(path):
+        """Hash a local input file the job actually holds, so the registry
+        can cross-check it against the harvested pin (issue #519)."""
+        try:
+            if path and os.path.isfile(str(path)):
+                from run_envelope import _sha256
+                return _sha256(str(path))
+        except Exception:  # noqa: BLE001
+            return None
+        return None
+
     inputs = []
     checkpoint = None if g.get("vol_dir") else g.get("repo")
     if checkpoint:
-        inputs.append({"kind": "checkpoint", "locator": str(checkpoint)})
+        inputs.append(input_entry("checkpoint", str(checkpoint)))
     if g.get("prune_corpus"):
-        inputs.append({"kind": "corpus", "locator": str(g["prune_corpus"])})
+        inputs.append(input_entry("corpus", str(g["prune_corpus"]),
+                                  sha256=observed_sha(g["prune_corpus"])))
     if g.get("tokenizer"):
-        inputs.append({"kind": "base-model", "locator": str(g["tokenizer"])})
+        inputs.append(input_entry("base-model", str(g["tokenizer"])))
     directory = target or g.get("target") or line
     gates = []
     if g.get("gate"):

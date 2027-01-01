@@ -1,0 +1,613 @@
+# French corruption recipe (kotoshu/kotoshu#519).
+#
+# Per-language config of the published recipe set: seeded generators over
+# the clean base corpus (base_fr.txt, registry asset base-corpus-fr) with
+# per-class quotas (`count`) and recipe-family labels (`error_class`).
+# Tables are original to this repository (no third-party rule data).
+#
+# Build (from a fresh clone; pinned clean corpus):
+#   python3 factory/recipe_build.py --recipe factory/recipes/recipe-fr.yaml \
+#     --clean <base_fr.txt> --clean-asset base-corpus-fr --out-dir OUT
+lang: fr-recipe
+script: latin
+segmentation: whitespace
+prompt_lang: fr
+base:
+  source: wikipedia
+  config: 20231101.fr
+  prune_corpus: base_fr.txt
+seed: 20270101
+clean_gate:
+  min_tokens: 4
+  max_tokens: 60
+  min_prose_ratio: 0.85
+  sentence_case: true
+  require_end_punct: true
+classes:
+  keyboard_noise:
+    op: keyboard_typo
+    error_class: keyboard_noise
+    layout: azerty
+    min_len: 4
+    modes:
+    - mode: substitute
+      weight: 3
+    - mode: transpose
+      weight: 2
+    - mode: double
+      weight: 1
+    - mode: omit
+      weight: 1
+    count: 6000
+  homophones:
+    op: swap
+    error_class: homophone_confusion
+    case_fold: true
+    table:
+      a:
+      - à
+      à:
+      - a
+      ou:
+      - où
+      où:
+      - ou
+      et:
+      - est
+      est:
+      - et
+      ce:
+      - se
+      se:
+      - ce
+      ces:
+      - ses
+      ses:
+      - ces
+      c'est:
+      - s'est
+      s'est:
+      - c'est
+      la:
+      - là
+      là:
+      - la
+      son:
+      - sont
+      sont:
+      - son
+      'on':
+      - ont
+      ont:
+      - 'on'
+      peu:
+      - peut
+      peut:
+      - peu
+      sa:
+      - ça
+      ça:
+      - sa
+      leur:
+      - leurs
+      leurs:
+      - leur
+      quel:
+      - quelle
+      quelle:
+      - quel
+      dont:
+      - don
+      davantage:
+      - d'avantage
+      quoique:
+      - quoi que
+      parce que:
+      - par ce que
+      par ce que:
+      - parce que
+      plutôt:
+      - plus tôt
+      plus tôt:
+      - plutôt
+      bientôt:
+      - bien tôt
+      autant:
+      - au temps
+      au temps:
+      - autant
+      près:
+      - prêt
+      prêt:
+      - près
+      vert:
+      - verre
+      verre:
+      - vers
+      vers:
+      - verre
+      foi:
+      - fois
+      fois:
+      - foi
+      cours:
+      - court
+      court:
+      - cours
+      compte:
+      - conte
+      - comte
+      conte:
+      - compte
+      comte:
+      - compte
+      cynique:
+      - sinnique
+      sceptique:
+      - septique
+    count: 10000
+  accord_nom_adjectif:
+    op: suffix_toggle
+    error_class: agreement
+    suffix: s
+    min_len: 4
+    only_any:
+    - maison
+    - maisons
+    - chien
+    - chiens
+    - chat
+    - chats
+    - livre
+    - livres
+    - ville
+    - villes
+    - pays
+    - homme
+    - hommes
+    - femme
+    - femmes
+    - enfant
+    - enfants
+    - jour
+    - jours
+    - année
+    - années
+    - monde
+    - mondes
+    - chose
+    - choses
+    - vie
+    - vies
+    - main
+    - mains
+    - route
+    - routes
+    - arbre
+    - arbres
+    - table
+    - tables
+    - porte
+    - portes
+    - voiture
+    - voitures
+    - guerre
+    - guerres
+    - temps
+    - grand
+    - grands
+    - grande
+    - grandes
+    - petit
+    - petits
+    - petite
+    - petites
+    - nouveau
+    - nouveaux
+    - nouvelle
+    - nouvelles
+    - premier
+    - premiers
+    - première
+    - premières
+    - dernier
+    - derniers
+    - dernière
+    - dernières
+    - français
+    - française
+    - françaises
+    - important
+    - importants
+    - importante
+    - importantes
+    - public
+    - publics
+    - publique
+    - publiques
+    - ancien
+    - anciens
+    - ancienne
+    - anciennes
+    - jeune
+    - jeunes
+    - beau
+    - beaux
+    - belle
+    - belles
+    - long
+    - longs
+    - longue
+    - longues
+    - vrai
+    - vrais
+    - vraie
+    - vraies
+    count: 6000
+  accord_sujet_verbe:
+    op: swap
+    error_class: agreement
+    case_fold: true
+    table:
+      est:
+      - sont
+      sont:
+      - est
+      a:
+      - ont
+      ont:
+      - a
+      était:
+      - étaient
+      étaient:
+      - était
+      fait:
+      - font
+      font:
+      - fait
+      peut:
+      - peuvent
+      peuvent:
+      - peut
+      va:
+      - vont
+      vont:
+      - va
+      avait:
+      - avaient
+      avaient:
+      - avait
+      fut:
+      - furent
+      furent:
+      - fut
+      devait:
+      - devaient
+      devaient:
+      - devait
+      doit:
+      - doivent
+      doivent:
+      - doit
+      prend:
+      - prennent
+      prennent:
+      - prend
+      vient:
+      - viennent
+      viennent:
+      - vient
+      voit:
+      - voient
+      voient:
+      - voit
+      sait:
+      - savent
+      savent:
+      - sait
+    count: 6000
+  temps_verbe:
+    op: verb_tense
+    error_class: tense
+    table:
+      était:
+      - est
+      étaient:
+      - sont
+      avait:
+      - a
+      avaient:
+      - ont
+      fut:
+      - est
+      furent:
+      - sont
+      eut:
+      - a
+      eurent:
+      - ont
+      devint:
+      - devient
+      devinrent:
+      - deviennent
+      naquit:
+      - naît
+      mourut:
+      - meurt
+      prit:
+      - prend
+      prirent:
+      - prennent
+      vint:
+      - vient
+      vinrent:
+      - viennent
+      vit:
+      - voit
+      vécut:
+      - vit
+      reçut:
+      - reçoit
+      écrivit:
+      - écrit
+      construisit:
+      - construit
+    cues:
+    - \b(1[0-9]|20)\d\d\b
+    - \bautrefois\b
+    - \bjadis\b
+    - \bhier\b
+    - \bauparavant\b
+    - \bà l'époque\b
+    - \ben \d{4}\b
+    count: 4000
+  articles:
+    op: swap
+    error_class: article
+    case_fold: true
+    table:
+      le:
+      - la
+      - les
+      la:
+      - le
+      - les
+      les:
+      - le
+      - la
+      un:
+      - une
+      une:
+      - un
+      du:
+      - de
+      - des
+      des:
+      - du
+      - de
+      au:
+      - aux
+      - à
+      aux:
+      - au
+    count: 8000
+  article_drop:
+    op: drop
+    error_class: article
+    case_fold: true
+    table:
+      le: []
+      la: []
+      les: []
+      un: []
+      une: []
+      des: []
+      du: []
+    count: 5000
+  prepositions:
+    op: swap
+    error_class: preposition
+    case_fold: true
+    table:
+      de:
+      - à
+      - du
+      à:
+      - de
+      - en
+      en:
+      - à
+      - dans
+      pour:
+      - par
+      par:
+      - pour
+      sur:
+      - sous
+      sous:
+      - sur
+      dans:
+      - en
+      - sur
+      avec:
+      - sans
+      sans:
+      - avec
+      entre:
+      - parmi
+      vers:
+      - envers
+      chez:
+      - à
+      depuis:
+      - pendant
+      pendant:
+      - depuis
+      avant:
+      - après
+      après:
+      - avant
+      contre:
+      - vers
+      selon:
+      - sous
+    count: 8000
+  word_order:
+    op: adjacent_swap
+    error_class: word_order
+    min_len: 3
+    skip:
+    - le
+    - la
+    - les
+    - un
+    - une
+    - des
+    - de
+    - du
+    - à
+    - au
+    - aux
+    - en
+    - et
+    - ou
+    - mais
+    - que
+    - qui
+    - dont
+    - où
+    - ce
+    - cet
+    - cette
+    - ces
+    - son
+    - sa
+    - ses
+    - leur
+    - leurs
+    - mon
+    - ma
+    - mes
+    - ton
+    - ta
+    - tes
+    - notre
+    - nos
+    - votre
+    - vos
+    - est
+    - sont
+    - était
+    - étaient
+    - a
+    - ont
+    - avait
+    - avaient
+    - fut
+    - pas
+    - ne
+    - plus
+    - très
+    - si
+    - aussi
+    - comme
+    - pour
+    - par
+    - sur
+    - sous
+    - dans
+    - avec
+    - sans
+    - entre
+    - chez
+    - vers
+    - il
+    - elle
+    - ils
+    - elles
+    - 'on'
+    - nous
+    - vous
+    - je
+    - tu
+    - se
+    - y
+    - lui
+    - puis
+    - donc
+    - car
+    - quand
+    - alors
+    - tout
+    - tous
+    - toute
+    - toutes
+    - autre
+    - autres
+    - même
+    - mêmes
+    - chaque
+    - plusieurs
+    - quelques
+    - certains
+    - certaines
+    - cela
+    - ceci
+    - celui
+    - celle
+    - ceux
+    - celles
+    - dont
+    count: 6000
+  punctuation_virgule:
+    op: punct_drop
+    error_class: punctuation
+    attached: true
+    punct:
+    - ','
+    count: 5000
+  punctuation_finale:
+    op: punct_drop
+    error_class: punctuation
+    attached: true
+    punct:
+    - .
+    - '?'
+    - '!'
+    count: 5000
+  spacing:
+    op: space_toggle
+    error_class: spacing
+    min_len: 5
+    modes:
+    - mode: join
+      weight: 2
+    - mode: split
+      weight: 2
+    - mode: punct_space
+      weight: 1
+    skip_any:
+    - dans
+    - pour
+    - avec
+    - sans
+    - entre
+    - depuis
+    - pendant
+    - lorsque
+    - puisque
+    - quoique
+    - pourquoi
+    - comment
+    - toujours
+    - encore
+    - aussi
+    - comme
+    - selon
+    - parce
+    count: 6000
+  word_dup:
+    op: word_dup
+    error_class: insertion
+    min_len: 4
+    count: 4000

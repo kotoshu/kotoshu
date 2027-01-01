@@ -31,6 +31,14 @@ Rule kinds of the English rule pack (kotoshu/kotoshu#483):
   word_dup        insertion: duplicate an adjacent word
   insert_word     insertion: add a word after a trigger word
 
+Recipe families of the corpus programme (kotoshu/kotoshu#519):
+
+  keyboard_typo   keyboard noise: adjacent-key substitution, letter
+                  transposition, doubled or dropped letter on one word
+                  (`layout`: qwerty | qwertz | azerty; `modes` weighted)
+  space_toggle    spacing: join two adjacent words, split a word, or
+                  detach trailing punctuation ("dog," -> "dog ,")
+
 `weight` (default 1) sets a class's share of the mixture; `count` sets a
 class's quota in count mode. The engine is seeded (--seed) and writes
 per-rule counts to <out>.report.json.
@@ -576,6 +584,150 @@ def _op_insert_word(words, spec, rng):
     return None
 
 
+# ---------------------------------------------------- keyboard and spacing
+
+_KEYBOARD_ROWS = {
+    "qwerty": ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
+    "qwertz": ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
+    "azerty": ["azertyuiop", "qsdfghjklm", "wxcvbn"],
+}
+
+_KB_CACHE = {}
+
+
+def keyboard_neighbors(layout):
+    """Letter -> list of adjacent keys on `layout` (same-row left/right and
+    the nearest keys of the rows above and below)."""
+    if layout in _KB_CACHE:
+        return _KB_CACHE[layout]
+    rows = _KEYBOARD_ROWS.get(layout)
+    if not rows:
+        raise ValueError(f"unknown keyboard layout: {layout!r}")
+    nbr = {}
+    for r, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            n = set()
+            if i > 0:
+                n.add(row[i - 1])
+            if i + 1 < len(row):
+                n.add(row[i + 1])
+            for rr in (r - 1, r + 1):
+                if 0 <= rr < len(rows):
+                    for off in (0, -1):
+                        j = i + off
+                        if 0 <= j < len(rows[rr]):
+                            n.add(rows[rr][j])
+            n.discard(ch)
+            nbr[ch] = sorted(n)
+    _KB_CACHE[layout] = nbr
+    return nbr
+
+
+def _weighted_mode(modes, rng):
+    total = sum(int(m.get("weight", 1)) for m in modes)
+    r = rng.random() * total
+    acc = 0
+    for m in modes:
+        acc += int(m.get("weight", 1))
+        if r <= acc:
+            return m["mode"]
+    return modes[-1]["mode"]
+
+
+@_op("keyboard_typo")
+def _op_keyboard_typo(words, spec, rng):
+    """Keyboard noise on one eligible word: substitute a letter with an
+    adjacent key, transpose two adjacent letters, double a letter, or
+    omit a letter (`min_len` applies to omit)."""
+    nbr = keyboard_neighbors(spec.get("layout", "qwerty"))
+    modes = spec.get("modes") or [{"mode": "substitute", "weight": 3},
+                                  {"mode": "transpose", "weight": 2},
+                                  {"mode": "double", "weight": 1},
+                                  {"mode": "omit", "weight": 1}]
+    skip = {s.lower() for s in spec.get("skip_any", ())}
+    min_len = spec.get("min_len", 4)
+    cand = [i for i, w in enumerate(words)
+            if w.isalpha() and len(w) >= 2 and w.lower() not in skip]
+    if not cand:
+        return None
+    for i in _shuffled(cand, rng):
+        w = words[i]
+        lw = w.lower()
+        mode = _weighted_mode(modes, rng)
+        if mode == "substitute":
+            pos = [k for k, ch in enumerate(lw) if ch in nbr]
+            if not pos:
+                continue
+            k = pos[rng.randrange(len(pos))]
+            choices = nbr[lw[k]]
+            repl = choices[rng.randrange(len(choices))]
+            if w[k].isupper():
+                repl = repl.upper()
+            nw = w[:k] + repl + w[k + 1:]
+        elif mode == "transpose":
+            if len(lw) < 3:
+                continue
+            k = rng.randrange(len(lw) - 1)
+            if lw[k] == lw[k + 1]:
+                continue
+            nw = w[:k] + w[k + 1] + w[k] + w[k + 2:]
+        elif mode == "double":
+            if len(lw) < 3:
+                continue
+            k = rng.randrange(len(lw))
+            nw = w[:k] + w[k] + w[k:]
+        elif mode == "omit":
+            if len(lw) < min_len:
+                continue
+            k = rng.randrange(1, len(lw) - 1)   # keep the outer letters
+            nw = w[:k] + w[k + 1:]
+        else:
+            raise ValueError(f"unknown keyboard_typo mode: {mode!r}")
+        if nw != w:
+            return words[:i] + [nw] + words[i + 1:]
+    return None
+
+
+@_op("space_toggle")
+def _op_space_toggle(words, spec, rng):
+    """Spacing noise: join two adjacent words ("the dog" -> "thedog"),
+    split a word ("however" -> "how ever"), or detach trailing
+    punctuation ("dog," -> "dog ,")."""
+    modes = spec.get("modes") or [{"mode": "join", "weight": 2},
+                                  {"mode": "split", "weight": 2},
+                                  {"mode": "punct_space", "weight": 1}]
+    skip = {s.lower() for s in spec.get("skip_any", ())}
+    min_len = spec.get("min_len", 4)
+    mode = _weighted_mode(modes, rng)
+    if mode == "join":
+        pairs = [i for i in range(len(words) - 1)
+                 if _alpha(words[i], 3) and _alpha(words[i + 1], 3)
+                 and words[i].lower() not in skip
+                 and words[i + 1].lower() not in skip]
+        if not pairs:
+            return None
+        i = pairs[rng.randrange(len(pairs))]
+        return words[:i] + [words[i] + words[i + 1]] + words[i + 2:]
+    if mode == "split":
+        cand = [i for i, w in enumerate(words)
+                if w.isalpha() and len(w) >= min_len and w.lower() not in skip]
+        if not cand:
+            return None
+        i = cand[rng.randrange(len(cand))]
+        w = words[i]
+        k = rng.randrange(2, len(w) - 1)
+        return words[:i] + [w[:k], w[k:]] + words[i + 1:]
+    if mode == "punct_space":
+        cand = [i for i, w in enumerate(words)
+                if len(w) > 2 and w[-1] in ",.;:!?" and w[-2].isalpha()
+                and w[:-1].lower() not in skip]
+        if not cand:
+            return None
+        i = cand[rng.randrange(len(cand))]
+        return words[:i] + [words[i][:-1], words[i][-1]] + words[i + 1:]
+    raise ValueError(f"unknown space_toggle mode: {mode!r}")
+
+
 def apply_rule(words, name, spec, rng):
     """Apply one rule class; returns the corrupted word list or None."""
     op = spec["op"]
@@ -1092,6 +1244,45 @@ def selftest():
         assert all(r["corrupted"] != r["clean"] for r in rows)
         s3 = build_counts(lines, classes, {"prep": 500}, os.path.join(d, "c.jsonl"), 7)
         assert s3["shortfall"] == {"prep": 500 - s3["by_rule"]["prep"]}
+
+    # keyboard noise and spacing ops
+    kb = {"op": "keyboard_typo", "layout": "qwerty", "min_len": 4,
+          "modes": [{"mode": "substitute", "weight": 1},
+                    {"mode": "transpose", "weight": 1},
+                    {"mode": "double", "weight": 1},
+                    {"mode": "omit", "weight": 1}]}
+    nb = keyboard_neighbors("qwerty")
+    assert "w" in nb["q"] and "s" in nb["a"] and "q" not in nb["q"]
+    assert keyboard_neighbors("azerty")["a"] and "a" in keyboard_neighbors("azerty")["q"]
+    clean_s = "The quick brown fox jumps over the dog."
+    rng2 = random.Random(7)
+    for _ in range(40):
+        out = OPS["keyboard_typo"](words(clean_s), kb, rng2)
+        assert out is not None and len(out) == 8 and out != words(clean_s)
+    sub = {"op": "keyboard_typo", "layout": "qwerty",
+           "modes": [{"mode": "substitute", "weight": 1}]}
+    out = run("keyboard_typo", sub, "Hello world.")
+    assert out is not None and out[0] != "Hello" and out[1] == "world."
+    tr = {"op": "keyboard_typo", "layout": "qwerty",
+          "modes": [{"mode": "transpose", "weight": 1}]}
+    out = run("keyboard_typo", tr, "abcdefg is here.")
+    assert out is not None and len(out[0]) == 7 and sorted(out[0]) == sorted("abcdefg")
+    om = {"op": "keyboard_typo", "layout": "qwerty", "min_len": 4,
+          "modes": [{"mode": "omit", "weight": 1}]}
+    out = run("keyboard_typo", om, "abcdefg is here.")
+    assert out is not None and len(out[0]) == 6 and out[0][0] == "a" and out[0][-1] == "g"
+    jn = {"op": "space_toggle", "modes": [{"mode": "join", "weight": 1}]}
+    assert run("space_toggle", jn, "The big dog runs.") is not None
+    out = run("space_toggle", jn, "The big dog runs.")
+    assert len(out) == 3 and out != words("The big dog runs.") \
+        and "".join(out) == "Thebigdogruns."
+    sp = {"op": "space_toggle", "min_len": 5,
+          "modes": [{"mode": "split", "weight": 1}]}
+    out = run("space_toggle", sp, "However it works.")
+    assert out is not None and len(out) == 4 and (out[0] + out[1]) == "However"
+    ps = {"op": "space_toggle", "modes": [{"mode": "punct_space", "weight": 1}]}
+    assert run("space_toggle", ps, "The dog, a cat.") in (
+        words("The dog , a cat."), words("The dog, a cat ."))
 
     assert density_gate({"mean_edits": 1.0, "delete_share": 0.2,
                          "inert_rows": 0}) == "PASS"
