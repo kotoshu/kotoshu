@@ -45,6 +45,19 @@ model lands, these apply without re-litigating.
 - Parity gate runs on every package; the gate script must count
   unmapped ids before any pruned-vs-full delta is believed
   (old2new.get(i, UNK) fabricates deformation).
+- **Below 250 MB is not a post-training quantization lane (#517).**
+  The English v0.6.0 artifact is 844,761,900 B fp16 with a pruned
+  110,783-piece vocabulary (7,124,902 B `pieces.json`, sha256
+  `e7033113…5b39e`) served through SpmBpe. Weight-only
+  outlier-protected int8 was measured on the base v0.5.0 artifact at
+  177.8 MB (1.97x smaller, F0.5 parity 0.5830 vs 0.5835, 3.07x lower
+  peak RSS, 5.5x slower forward); dynamic int8 and static W8A8 are
+  measured negatives (`models-fasttext-onnx/docs/static-int8-lane.md`).
+  On v0.6.0 the fp16 artifact is ~422M parameters, so a lossless int8
+  copy is ~422 MB (non-embedding weights alone ~309 MB) — above the
+  250 MB ceiling before any quality question; reaching it needs a
+  smaller/distilled encoder or 4-bit-class training, not PTQ. QAT was
+  not run: no pinned v0.6.0 training checkpoint is in the tree.
 
 ## Decoding
 
@@ -93,6 +106,16 @@ model lands, these apply without re-litigating.
   masked-LM scorer of #460 stays outside the gem: the callable hook
   accepts any contextual margin, so no extra runtime dependency is
   added and `#correct_nbest` keeps its defaults.
+- **Batched decode path (#517).** `GectorDecoder#correct_batch` takes a
+  list of tokenized sentences, runs one padded forward pass per round
+  over the still-active sentences (`attention_mask` 0 on padding, token
+  id 0; converged sentences drop out) and returns results identical to
+  `#correct` in input order, accept head included. The padding mask
+  matches the artifact parity gate (`batched_vs_single_row_agreement`
+  1.0). `scripts/serving_lane_bench.rb` measures decode time,
+  per-sentence p50/p95 and peak RSS through the serving path with
+  `BATCH_SIZE` and `ORT_THREADS`; measured lanes are in
+  `docs/calibration-sweep.md`.
 - ROUNDS>1 compounds argmax noise in uncalibrated decoders — R4 scored
   below R1 on the deberta-ur gate until calibration exists.
 
