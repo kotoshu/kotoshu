@@ -142,16 +142,21 @@ gives a smaller, consistent gain (serving 0.6172 → 0.6200, p = 0.0008).
 - The gate target >= 0.65 (GECToR low) is **not met** (best gate 0.6189;
   best calibrated 0.6239). The remaining ~2.6–3.1 points need the n-best /
   contextual rerank stage (Q2 item 2), which is not part of this port.
-- Ship status: the measured candidate meets the issue's ship criterion
-  (gate > 0.6082, calibrated >= 0.6172) but **is not published yet**:
-  publishing requires adding `accept_head.json` and enabling `accept_head`
-  in the `grammar-en` `serving.json` (with the chosen threshold), updating
-  the model card, re-measuring the two frozen English rows (point
-  estimates, counts, attribution, CI, cards), and adding the registry run
-  record and site row. Those changes are deliberately not made here while
-  the 0.65 target is open and the n-best stage is pending; the sweep JSONs
-  and per-sentence traces are in `rhtse/jobs-artifacts` bucket
-  `q2-20270102/`.
+- Ship status (2027-01-02): shipped on `kotoshu/grammar-en` v0.6.0 as a
+  pull request (https://huggingface.co/kotoshu/grammar-en/discussions/1):
+  `accept_head.json` (sha256 `7520003004db…f645`) beside `serving.json`
+  with `min_confidence` 0.8 and `accept_head` enabled at threshold 0.5.
+  Re-measured from that shipped configuration on HF Jobs `cpu-performance`
+  (job `k27-q2-ship`, 2027-01-02): serving F0.5 0.6238 (P 0.7382, R 0.3852,
+  95% CI [0.6040, 0.6431]; head-on minus head-off serving +0.0067, paired
+  95% CI [0.0002, 0.0130], p = 0.043) and paired gate minus serving F0.5
+  −0.0157 [−0.0269, −0.0043], p = 0.0046. The gate row stays 0.6082: the
+  benchmark harness decodes 0.0-floor gate rows with the accept head
+  disabled (`ACCEPT_HEAD=0`), and the fresh gate decode reproduced the
+  frozen en_gate counts and attribution byte-for-byte. The frozen benchmark
+  rows, counts, attribution, CI, cards and site protocol row are refreshed;
+  the gate target >= 0.65 remains open and the n-best / contextual rerank
+  stage (Q2 item 2) is the next rung.
 
 ## Serving lanes — English ceiling, batching and link to quantization (#517)
 
