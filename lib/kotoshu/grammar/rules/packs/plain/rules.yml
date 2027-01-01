@@ -1,0 +1,485 @@
+# Plain-language rule pack (issue #530). Original rules written for
+# this pack. Every finding carries the advisory WCAG 3.1 guideline it
+# relates to; the readability scores are heuristics, not conformance
+# tests.
+
+- id: PLAIN_SENTENCE_LENGTH
+  name: Sentence length
+  category: readability
+  severity: warning
+  language: en
+  matcher: document
+  check: sentence_length
+  max_words: 25
+  message: "Sentence has {{count}} words (limit {{limit}}); split it into shorter sentences"
+  rationale: >-
+    Long sentences load working memory; splitting at about 25 words
+    keeps one idea per sentence.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "The committee reviewed the proposal that the new calibration procedure should be applied to every instrument in the laboratory before the end of the current financial year."
+      good: "The committee reviewed the proposal. It applies to every instrument in the laboratory."
+
+- id: PLAIN_LONG_PARAGRAPH
+  name: Long paragraph
+  category: readability
+  severity: warning
+  language: en
+  matcher: document
+  check: paragraph_length
+  max_sentences: 6
+  max_words: 150
+  message: "Paragraph has {{sentences}} sentences and {{words}} words (limit {{limit}} sentences); split it"
+  rationale: >-
+    A paragraph with many sentences or more than about 150 words is a
+    wall of text; one point per paragraph is easier to scan.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "The instrument is ready. The test begins today. The operator checks the seal. The reading is stable. The record is complete. The report is signed. The file is closed."
+      good: "The instrument is ready. The test begins today. The operator checks the seal."
+
+- id: PLAIN_PASSIVE_VOICE
+  name: Passive voice
+  category: voice
+  severity: warning
+  language: en
+  matcher: pos_sequence
+  pattern:
+    - { pos: AUX, exception: [have, has, had, having] }
+    - { pos: ADV, optional: true }
+    - { pos: [VERB_PARTICIPLE, VERB_PAST] }
+  message: "Passive voice: name the actor and use the active voice"
+  rationale: >-
+    A passive construction (a form of "be" plus a past participle, a
+    part-of-speech pattern, not a word list) hides who does the action
+    and adds words.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "The report was written by the committee."
+      good: "The committee wrote the report."
+    - bad: "The samples were analysed by the team."
+      good: "The team analysed the samples."
+
+- id: PLAIN_NOMINALISATION
+  name: Nominalisation
+  category: word_choice
+  severity: warning
+  language: en
+  matcher: pos_sequence
+  pattern:
+    - pos: NOUN
+      regex: "[[:alpha:]]{4,}(?:tion|sion|ment|ance|ence|ity|ness)$"
+      exception:
+        - information
+        - confidence
+        - precision
+        - exception
+        - section
+        - position
+        - question
+        - condition
+        - action
+        - application
+        - direction
+        - connection
+        - relation
+        - function
+        - production
+        - construction
+        - instruction
+        - introduction
+        - description
+        - definition
+        - specification
+        - documentation
+        - configuration
+        - collection
+        - session
+        - version
+        - conversion
+        - decision
+        - division
+        - conclusion
+        - discussion
+        - extension
+        - dimension
+        - expression
+        - impression
+        - permission
+        - mission
+        - edition
+        - addition
+        - intention
+        - attention
+        - mention
+        - option
+        - portion
+        - nation
+        - station
+        - motion
+        - notion
+        - ration
+        - region
+        - religion
+        - tension
+        - vision
+        - situation
+        - education
+        - population
+        - operation
+        - organization
+        - organisation
+        - location
+        - tradition
+        - document
+        - statement
+        - equipment
+        - management
+        - agreement
+        - environment
+        - development
+        - government
+        - movement
+        - treatment
+        - element
+        - measurement
+        - improvement
+        - achievement
+        - department
+        - apartment
+        - argument
+        - payment
+        - experiment
+        - moment
+        - comment
+        - segment
+        - garment
+        - implement
+        - complement
+        - supplement
+        - requirement
+        - commitment
+        - assessment
+        - settlement
+        - basement
+        - pavement
+        - tournament
+        - cement
+        - ornament
+        - instrument
+        - testament
+        - sediment
+        - distance
+        - difference
+        - experience
+        - reference
+        - audience
+        - sentence
+        - science
+        - presence
+        - absence
+        - influence
+        - evidence
+        - conference
+        - sequence
+        - consequence
+        - circumstance
+        - convenience
+        - maintenance
+        - appearance
+        - performance
+        - importance
+        - balance
+        - instance
+        - insurance
+        - assurance
+        - guidance
+        - entrance
+        - substance
+        - advance
+        - finance
+        - chance
+        - dance
+        - glance
+        - fence
+        - sense
+        - expense
+        - defense
+        - offence
+        - licence
+        - silence
+        - violence
+        - patience
+        - ability
+        - activity
+        - quality
+        - quantity
+        - reality
+        - society
+        - community
+        - university
+        - city
+        - identity
+        - security
+        - authority
+        - priority
+        - majority
+        - minority
+        - responsibility
+        - possibility
+        - reliability
+        - availability
+        - visibility
+        - flexibility
+        - stability
+        - capability
+        - capacity
+        - electricity
+        - opportunity
+        - personality
+        - nationality
+        - disability
+        - facility
+        - utility
+        - variety
+        - anxiety
+        - charity
+        - clarity
+        - dignity
+        - gravity
+        - humidity
+        - immunity
+        - integrity
+        - loyalty
+        - privacy
+        - publicity
+        - seniority
+        - similarity
+        - simplicity
+        - sincerity
+        - solidarity
+        - unity
+        - validity
+        - velocity
+        - vicinity
+        - vulnerability
+        - business
+        - witness
+        - fitness
+        - illness
+        - weakness
+        - darkness
+        - brightness
+        - kindness
+        - happiness
+        - sadness
+        - goodness
+        - awareness
+        - readiness
+        - usefulness
+        - thickness
+        - sweetness
+        - hardness
+        - softness
+        - wellness
+        - harness
+        - likeness
+        - neatness
+        - openness
+        - sharpness
+        - shortness
+        - stillness
+        - tiredness
+        - wilderness
+        - organization
+        - organisation
+  message: "Nominalisation '{{0}}': use the verb form instead"
+  rationale: >-
+    A nominalisation turns a verb into an abstract noun ("the
+    utilisation of" for "using"); the verb form is shorter and names
+    the action directly.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "The utilisation of the new method was approved."
+      good: "We used the new method."
+
+- id: PLAIN_COMPLEX_WORD
+  name: Complex word
+  category: word_choice
+  severity: warning
+  language: en
+  matcher: document
+  check: complex_words
+  band: top_1000
+  min_length: 12
+  message: "Rare word '{{word}}' (outside the {{band}} frequency band); consider a plainer word where it fits"
+  rationale: >-
+    A word outside the top 1,000 English frequency band and twelve or
+    more letters long is likely unfamiliar to part of the audience.
+  wcag: "WCAG 3.1.3 Unusual Words (AAA) - advisory"
+  ignore_suffixes:
+    - tion
+    - sion
+    - ment
+    - ance
+    - ence
+    - ity
+    - ness
+    - isation
+    - ization
+    - ification
+  exceptions:
+    - manufacturer
+    - manufacturers
+    - understanding
+    - misunderstand
+    - conversation
+    - conversations
+  suggestions: []
+  examples:
+    - bad: "Notwithstanding the delay, the test passed."
+      good: "The test passed after the delay."
+
+- id: PLAIN_UNDEFINED_ACRONYM
+  name: Undefined acronym
+  category: terminology
+  severity: warning
+  language: en
+  matcher: document
+  check: acronym_definition
+  message: "Define the acronym '{{acronym}}' at first use, e.g. 'full name ({{acronym}})'"
+  rationale: >-
+    An acronym that is never expanded is opaque to a reader who does
+    not already know it.
+  wcag: "WCAG 3.1.4 Abbreviations (AAA) - advisory"
+  exceptions:
+    - ISO
+    - IEC
+    - OIML
+    - ITU
+    - IEEE
+    - ANSI
+    - CEN
+    - CENELEC
+    - ETSI
+    - PDF
+    - HTML
+    - HTTP
+    - HTTPS
+    - URL
+    - URI
+    - XML
+    - JSON
+    - YAML
+    - TOML
+    - API
+    - CLI
+    - SDK
+    - LSP
+    - MCP
+    - AI
+    - ML
+    - OCR
+    - ASR
+    - SQL
+    - CSV
+    - UTF
+    - ASCII
+    - USB
+    - CPU
+    - GPU
+    - RAM
+    - ROM
+    - UI
+    - UX
+    - ID
+    - US
+    - UK
+    - EU
+    - UN
+    - SI
+    - AC
+    - DC
+    - OK
+    - TODO
+    - NOTE
+  suggestions: []
+  examples:
+    - bad: "The laboratory uses a LIMS to record readings."
+      good: "The laboratory uses a laboratory information management system (LIMS) to record readings."
+
+- id: PLAIN_DOUBLE_NEGATIVE
+  name: Double negative
+  category: clarity
+  severity: warning
+  language: en
+  matcher: pos_sequence
+  pattern:
+    - { pos: [AUX, MODAL, VERB_BASE, VERB_3SG, VERB_PAST, VERB], exception: ["no"] }
+    - { word: ["n't", not, never], skip: 1 }
+    - { word: ["no", nothing, nobody, none, never, nowhere, neither, nor] }
+  message: "Double negative: use one negative element"
+  rationale: >-
+    Two negative words in one clause can cancel or reinforce each
+    other; the reader cannot tell which was meant.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "I don't have no money."
+      good: "I do not have any money."
+
+- id: PLAIN_NESTED_CLAUSE
+  name: Nested clauses
+  category: readability
+  severity: warning
+  language: en
+  matcher: document
+  check: nested_clauses
+  max_subordinators: 3
+  subordinators:
+    - although
+    - though
+    - because
+    - since
+    - unless
+    - until
+    - whereas
+    - while
+    - if
+    - whenever
+    - wherever
+    - which
+    - who
+    - whom
+    - whose
+    - that
+  message: "Sentence nests {{count}} subordinate clauses (limit {{limit}}); split it into shorter sentences"
+  rationale: >-
+    Each subordinate clause adds a dependency the reader must hold;
+    several in one sentence make the main point hard to find.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  suggestions: []
+  examples:
+    - bad: "Although the device is small because it uses a new chip, while it also runs faster since the design is simple, it works well for users who need speed."
+      good: "The device is small and fast. It works well for every user."
+
+- id: PLAIN_CONTRACTIONS
+  name: Negative contractions
+  category: clarity
+  severity: warning
+  language: en
+  matcher: document
+  check: contractions
+  policy: avoid_negative
+  message: "Spell out the negative contraction to avoid misreading: write '{{expansion}}'"
+  rationale: >-
+    A negative contraction ("can't", "don't") is easy to skim past; the
+    expanded form makes the negation visible.
+  wcag: "WCAG 3.1.5 Reading Level (AAA) - advisory"
+  examples:
+    - bad: "The device can't overheat during the test."
+      good: "The device cannot overheat during the test."

@@ -1,0 +1,11 @@
+name: plain
+title: Plain language
+standard: WCAG 3.1 Readable (advisory heuristics)
+description: >-
+  Original plain-language tier: sentence length, passive voice (POS
+  pattern), nominalisations, complex words by frequency band, undefined
+  acronyms, double negatives, nested clauses, long paragraphs and
+  negative contractions, with local readability scores. Every finding
+  names the WCAG 3.1 guideline it relates to in an advisory capacity
+  only; nothing here is a conformance test.
+language: en
