@@ -4,7 +4,7 @@ require "yeptris"
 
 module Kotoshu
   module Suggestions
-    # CJK confusion sets (TODO.sota/4 v1): pinyin homophone tables
+    # CJK confusion sets (confusion layer v1): pinyin homophone tables
     # built from the CC-CEDICT pinyin column, embedded frozen (the
     # FrozenTiers precedent - deterministic, no network). A
     # confusion-hit outranks an equal-distance non-hit: Chinese

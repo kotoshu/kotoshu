@@ -1,6 +1,6 @@
 """KLF card generator — reads eval JSON, enforces the claims law.
 
-The card text is DERIVED from measured results; SOTA-in-class vs
+The card text is DERIVED from measured results; best-in-class vs
 class-exclusive distinction is decided by the data structure, not by
 whoever writes the card.
 """
@@ -11,7 +11,7 @@ import json
 def claim_kind(entry):
     eval_ = entry.get("eval", {})
     if eval_.get("official"):
-        return ("**Measured SOTA in its weight class**",
+        return ("**Measured best in its weight class**",
                 "official benchmark score; no model we know of occupies "
                 "the <=250MB fully-local CPU class at this level")
     return ("**Class-exclusive**",

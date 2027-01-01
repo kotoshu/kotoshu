@@ -1,7 +1,7 @@
 # 71 — Nested (2D-Matryoshka) Single-Artifact Experiment
 
 Executes adopt-now item A4 of
-[68-sota-adoption.md](68-sota-adoption.md) in `models-fasttext-onnx`.
+[68-adoption.md](68-adoption.md) in `models-fasttext-onnx`.
 Literature: plain prefix truncation of embeddings is safe at our
 ratios ([arxiv 2605.16608](https://arxiv.org/html/2605.16608v2));
 2D-MRL nesting along vocab+dims is validated practice

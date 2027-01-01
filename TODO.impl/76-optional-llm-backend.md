@@ -1,6 +1,6 @@
 # 76 — Optional External LLM Backend (adopt-later C5)
 
-From [68-sota-adoption.md](68-sota-adoption.md) item C5 and its
+From [68-adoption.md](68-adoption.md) item C5 and its
 rejection note: LLMs never become the default engine (violates small/
 offline/CPU), but an explicit opt-in "heavy" backend can exist for
 users who want maximum fluency polishing and accept the cost.

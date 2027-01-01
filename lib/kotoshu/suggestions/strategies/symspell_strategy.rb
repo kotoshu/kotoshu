@@ -127,7 +127,7 @@ module Kotoshu
           # and cost 18pp of English top-1 (plan C6/C9). Sort by
           # (distance, frequency rank); rank 1 = most frequent.
           #
-          # Fold-scoped scoring (wave-2 verdict, TODO.sota-impl/11):
+          # Fold-scoped scoring (wave-2 verdict):
           # fold-equal distances are sanctioned only where the folded
           # distinction is orthographically optional — de (ß; its
           # wave-2 #1 was fold-driven), sv (C9's named case). Everywhere
