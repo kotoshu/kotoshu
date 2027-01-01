@@ -176,13 +176,16 @@ of proposed edits that are not in gold (over-correction).
 
 ### Measured: zh-Hans two-teacher ensemble
 
-Inputs: `kotoshu/teacher-corpora` `zh_hans_aligned_pairs.jsonl` (81,678
-corrupted→clean pairs) with the GLM-5.3-Flash pass
-(`zh_hans_teacher_out.txt`, aligned 1:1) and the DeepSeek pass
-(`teacher/zh_hans/ds_out.jsonl`, 81,661 rows) — 81,678 shared inputs,
-81,661 with both teachers. Characters are the edit tokens; `tau=2
---tau-teachers 2` keeps an edit only when both teachers propose it. Gold =
-the clean sentence.
+Inputs: registry asset `teacher-corpus-zh-hans` (pin rev `9b614d44…`;
+files `data/zh_hans_aligned_pairs.jsonl`, 81,678 corrupted→clean pairs,
+`data/zh_hans_teacher_out.txt`, the GLM-5.3-Flash pass aligned 1:1, and
+`data/teacher/zh_hans/ds_out.jsonl`, the DeepSeek pass, 81,661 rows) —
+81,678 shared inputs, 81,661 with both teachers. Characters are the edit
+tokens; `tau=2 --tau-teachers 2` keeps an edit only when both teachers
+propose it. Gold = the clean sentence. The three reports are committed as
+`factory/recipes/built/ensemble-zh-hans-{tau2,tau1,row-agreement}.report.json`.
+The other languages below read the matching pinned assets
+(`teacher-corpus-ko`, `teacher-corpus-ru`, `teacher-corpus-ja`).
 
 | strategy | rows changed / accepted | exact restore | edit P | edit R | edit F0.5 | over-correction share |
 |---|---:|---:|---:|---:|---:|---:|

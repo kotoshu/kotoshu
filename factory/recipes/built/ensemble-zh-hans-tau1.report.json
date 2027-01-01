@@ -1,0 +1,90 @@
+{
+ "accepted_rows": 79285,
+ "candidates_per_input": {
+  "1": 17,
+  "2": 81661
+ },
+ "edits_kept": 314093,
+ "edits_proposed_by_candidates": 136524,
+ "inputs": 81678,
+ "kept_edit_vote_histogram": {
+  "1": 220753,
+  "2": 93340
+ },
+ "mode": "vote",
+ "rejected_rows": 2393,
+ "rejection_reasons": {
+  "no_edits_proposed": 2393
+ },
+ "scores": {
+  "by_teacher": {
+   "deepseek-chat": {
+    "changed_rate": 0.9605,
+    "edit_f05": 0.4832,
+    "edit_precision": 0.1993,
+    "edit_recall": 0.7505,
+    "edits_hit": 61303,
+    "edits_missed": 20375,
+    "edits_proposed": 307623,
+    "edits_wrong": 246320,
+    "exact_restore": 24321,
+    "exact_restore_rate": 0.2978,
+    "over_correction_share": 0.8007,
+    "rows": 81678,
+    "rows_with_edit": 78448,
+    "rows_with_edit_exact": 24321
+   },
+   "glm": {
+    "changed_rate": 0.711,
+    "edit_f05": 0.5525,
+    "edit_precision": 0.4047,
+    "edit_recall": 0.608,
+    "edits_hit": 49661,
+    "edits_missed": 32017,
+    "edits_proposed": 122725,
+    "edits_wrong": 73064,
+    "exact_restore": 29192,
+    "exact_restore_rate": 0.3574,
+    "over_correction_share": 0.5953,
+    "rows": 81678,
+    "rows_with_edit": 58076,
+    "rows_with_edit_exact": 29192
+   }
+  },
+  "unchanged": {
+   "changed_rate": 0.0,
+   "edit_f05": 0.0,
+   "edit_precision": 0.0,
+   "edit_recall": 0.0,
+   "edits_hit": 0,
+   "edits_missed": 81678,
+   "edits_proposed": 0,
+   "edits_wrong": 0,
+   "exact_restore": 0,
+   "exact_restore_rate": 0.0,
+   "over_correction_share": null,
+   "rows": 81678,
+   "rows_with_edit": 0,
+   "rows_with_edit_exact": 0
+  },
+  "voted": {
+   "changed_rate": 0.9707,
+   "edit_f05": 0.4796,
+   "edit_precision": 0.1957,
+   "edit_recall": 0.7526,
+   "edits_hit": 61468,
+   "edits_missed": 20210,
+   "edits_proposed": 314093,
+   "edits_wrong": 252625,
+   "exact_restore": 22357,
+   "exact_restore_rate": 0.2737,
+   "over_correction_share": 0.8043,
+   "rows": 81678,
+   "rows_with_edit": 79285,
+   "rows_with_edit_exact": 22357
+  }
+ },
+ "tau": 1,
+ "tau_teachers": null,
+ "yield": 0.9707
+}
