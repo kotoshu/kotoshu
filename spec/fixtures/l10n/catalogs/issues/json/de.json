@@ -1,0 +1,18 @@
+{
+  "greeting": "Hallo {name}",
+  "menu": {
+    "title": "Menü öffnen",
+    "items": [
+      "Element eins",
+      "Element zwei"
+    ]
+  },
+  "pair": {
+    "source": "Download",
+    "target": "Herunterladen %s"
+  },
+  "same": {
+    "source": "Cancel",
+    "target": "Cancel"
+  }
+}

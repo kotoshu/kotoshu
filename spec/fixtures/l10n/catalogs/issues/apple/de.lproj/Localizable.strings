@@ -1,0 +1,8 @@
+/* Greeting */
+"Hello %@" = "Hallo %@";
+
+// Menu
+"Open" = "Öffnen";
+
+"Multiline" = "Zeile eins\nZeile zwei";
+"Quote \"inside\"" = "Anführung \"drin\"";

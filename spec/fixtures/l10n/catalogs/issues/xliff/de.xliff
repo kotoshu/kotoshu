@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file original="app" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="greeting">
+        <source>Hello {name}</source>
+        <target state="translated">Hallo {nombre}</target>
+      </trans-unit>
+      <trans-unit id="plain">
+        <source>Open the file</source>
+        <target state="needs-review-translation">Open the file</target>
+      </trans-unit>
+      <trans-unit id="quick" xml:space="preserve">
+        <source>Quick test</source>
+        <target state="translated">"Schnell" test</target>
+      </trans-unit>
+      <trans-unit id="plural">
+        <source>{count, plural, one {# item} other {# items}}</source>
+        <target state="translated">{count, plural, one {# Element}}</target>
+      </trans-unit>
+      <trans-unit id="html">
+        <source>Click &lt;b&gt;here&lt;/b&gt; now</source>
+        <target state="final">Klick &lt;i&gt;hier&lt;/i&gt; jetzt</target>
+      </trans-unit>
+      <trans-unit id="login-ok">
+        <source>Log in please</source>
+        <target state="translated">Bitte anmelden</target>
+      </trans-unit>
+      <trans-unit id="login-form">
+        <source>Log in form</source>
+        <target state="translated">einloggen Formular</target>
+      </trans-unit>
+      <trans-unit id="signin">
+        <source>Sign in here</source>
+        <target state="translated">Hier registrieren</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
