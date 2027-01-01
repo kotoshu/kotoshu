@@ -255,6 +255,38 @@ as section 7.3. An envelope whose inputs cannot all be mapped and pinned MUST be
 skipped and reported, never filed with guessed inputs. A package produced without
 its envelope is an incomplete package.
 
+### 7.5 Provenance gate (artifact -> sources)
+
+The registry resolves every published model to its sources mechanically
+(`kotoshu/sources` `scripts/provenance.py`):
+
+1. the artifact's CycloneDX component and its dependency closure in
+   `gen/bom.json` exist and carry a licence;
+2. every asset in the registry lineage closure is declared, carries a
+   licence (name or SPDX id) and holds a harvested pin; `verify: pending`
+   fails; a disposable T4 input is accepted only when its recipe's inputs
+   are declared and pinned;
+3. the producing run record (`published_run`, else the latest run that
+   outputs the artifact) exists, lists the artifact, and its inputs are
+   declared, licensed and pinned; a non-historical run input MUST match
+   the current pin hash (a historical record keeps the pin it observed,
+   so hash drift is noted, not failed); an `unbacked` artifact (published
+   before run evidence existed) is noted and its sources are still
+   checked.
+
+`scripts/record.py` applies the same licence/pin rule to every input
+manifest before a run record is written (fail closed). Run envelopes may
+carry the `sha256` the job observed for an input; `scripts/import_envelopes.py`
+cross-checks it against the harvested pin and fails on mismatch.
+
+The public snapshot `sbom/kotoshu-bom.cdx.json` is checked on its own
+(`kotoshu/kotoshu` `scripts/check_provenance.py`): every published
+grammar model component and its dependency closure carry a licence, and
+every `modelCard.datasets` reference resolves to a data component. Given
+a registry checkout (`--registry-dir`) the client also verifies the
+snapshot is byte-identical to `gen/public/bom.json` and runs the registry
+provenance gate.
+
 ## 8. Projections (generated)
 
 All projections are built by the registry's generator into `gen/` and committed by CI.
@@ -315,6 +347,10 @@ adopted there.
    of the gate's mode. A package with no declared license is surfaced to the owner.
 10. **Public projection leak test** — the public export is scanned for every private
     location string (repositories, paths, URLs, clone directories); any occurrence fails.
+11. **Provenance** — every T0 model resolves through its BOM component to declared,
+    licensed, pinned sources and a producing run record (section 7.5); the gate
+    (`provenance`, strict) runs in the registry CI and the public snapshot check runs
+    in `kotoshu/kotoshu` CI.
 
 ### 9.1 Historical records (back-fill)
 

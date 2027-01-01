@@ -210,6 +210,12 @@ License: CC-BY-NC-SA-4.0
 
 CLE Urdu Digest Corpus 1M (International Package), Catalogue No. CLE12T003; CLE Urdu WordNet (International Package), Catalogue No. CLE12L001; CLE Urdu Digest IOB Tagged Corpus (International Package), Catalogue No. CLE17T015. Center for Language Engineering, Al-Khawarizmi Institute of Computer Science, University of Engineering and Technology, Lahore, Pakistan.
 
+## English real-error mined pairs (scaled strict set; GitHub Typo Corpus + 40 Wikipedia revision-diff windows)
+
+License: GitHub Typo Corpus v1.0.0 repository licence MIT (individual texts follow their source repositories' terms); English Wikipedia revision diffs CC BY-SA 4.0
+
+GitHub Typo Corpus v1.0.0 (Hagiwara & Mita, LREC 2020); English Wikipedia revision diffs (CC BY-SA 4.0), via the MediaWiki API.
+
 ## English real-error mined pairs (strict set; GitHub Typo Corpus + Wikipedia revision diffs)
 
 License: GitHub Typo Corpus v1.0.0 repository licence MIT (individual texts follow their source repositories' terms); English Wikipedia revision diffs CC BY-SA 4.0

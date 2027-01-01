@@ -28,6 +28,19 @@ def _sha256(path: str) -> str:
     return h.hexdigest()
 
 
+def input_entry(kind: str, locator: str, rev: str | None = None,
+                sha256: str | None = None) -> dict:
+    """One envelope input. `sha256` is the hash the job observed for the
+    input bytes; the registry's import_envelopes cross-checks it against
+    the harvested pin (issue #519)."""
+    entry = {"kind": kind, "locator": locator}
+    if rev is not None:
+        entry["rev"] = rev
+    if sha256:
+        entry["sha256"] = sha256
+    return entry
+
+
 def _code_identity() -> dict:
     repo = os.environ.get("KOTOSHU_CODE_REPO", "hf:dataset/kotoshu/kotoshu-code")
     rev = os.environ.get("KOTOSHU_CODE_REV", "")

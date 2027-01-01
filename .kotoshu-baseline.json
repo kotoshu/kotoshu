@@ -11984,6 +11984,738 @@
       "count": 7
     },
     {
+      "file": "docs/corpus-recipes.md",
+      "line": 109,
+      "word": "AZERTY",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 372,
+      "word": "BEA",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 334,
+      "word": "BOM",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 247,
+      "word": "CIs",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 154,
+      "word": "CJK",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 345,
+      "word": "CLC",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "CSCD",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 344,
+      "word": "CoEdIT",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 51,
+      "word": "CoNLL",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 182,
+      "word": "DeepSeek",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 345,
+      "word": "FCE",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 52,
+      "word": "FP",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 55,
+      "word": "GECToR",
+      "count": 11
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 340,
+      "word": "GFDL",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 181,
+      "word": "GLM",
+      "count": 11
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "IME",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 150,
+      "word": "JSONL",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 50,
+      "word": "Jaccard",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "LCSTS",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 342,
+      "word": "LGPL",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 372,
+      "word": "LOCNESS",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 322,
+      "word": "Licence",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 351,
+      "word": "NUCLE",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 156,
+      "word": "SequenceMatcher",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 342,
+      "word": "Sharoff",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 342,
+      "word": "UiO",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 343,
+      "word": "Wiktionary",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 38,
+      "word": "YAML",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 374,
+      "word": "abc",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 242,
+      "word": "aca",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 105,
+      "word": "adjectif",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 68,
+      "word": "af",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 29,
+      "word": "azerty",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 99,
+      "word": "bb",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 90,
+      "word": "bded",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 346,
+      "word": "bea",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 373,
+      "word": "bfe",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 336,
+      "word": "bom",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 25,
+      "word": "capitalisation",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 140,
+      "word": "cbf",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 90,
+      "word": "cbfcb",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 91,
+      "word": "cd",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 373,
+      "word": "cda",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 388,
+      "word": "cdx",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 91,
+      "word": "cedad",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 67,
+      "word": "ceea",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 63,
+      "word": "configs",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 76,
+      "word": "confusables",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 49,
+      "word": "conll",
+      "count": 6
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "cscd",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 67,
+      "word": "da",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 378,
+      "word": "de",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 235,
+      "word": "deberta",
+      "count": 16
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 193,
+      "word": "deepseek",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 26,
+      "word": "det",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 67,
+      "word": "df",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 128,
+      "word": "dir",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 182,
+      "word": "ds",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 27,
+      "word": "dup",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 100,
+      "word": "ead",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 90,
+      "word": "ec",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 68,
+      "word": "ee",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 234,
+      "word": "eed",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 100,
+      "word": "ef",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 49,
+      "word": "eval",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 384,
+      "word": "fasttext",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 234,
+      "word": "fc",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 235,
+      "word": "fce",
+      "count": 7
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 67,
+      "word": "fd",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 89,
+      "word": "fe",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 233,
+      "word": "gec",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 45,
+      "word": "gector",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 59,
+      "word": "github",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 299,
+      "word": "glm",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 179,
+      "word": "hans",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "ime",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 188,
+      "word": "ja",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 49,
+      "word": "json",
+      "count": 15
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 45,
+      "word": "jsonl",
+      "count": 6
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 342,
+      "word": "kelly",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 188,
+      "word": "ko",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 136,
+      "word": "kotoshu",
+      "count": 20
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 299,
+      "word": "labelled",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 45,
+      "word": "lang",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 341,
+      "word": "lcsts",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 34,
+      "word": "len",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 325,
+      "word": "licence",
+      "count": 12
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 346,
+      "word": "locness",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 252,
+      "word": "mc",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 343,
+      "word": "md",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 383,
+      "word": "mdeberta",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 390,
+      "word": "modelCard",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 105,
+      "word": "nom",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 384,
+      "word": "onnx",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 33,
+      "word": "parameterised",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 1,
+      "word": "programme",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 19,
+      "word": "punct",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 9,
+      "word": "py",
+      "count": 26
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 29,
+      "word": "qwertz",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 349,
+      "word": "realmining",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 52,
+      "word": "realword",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 349,
+      "word": "repo",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 138,
+      "word": "reports'",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 188,
+      "word": "ru",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 343,
+      "word": "sbom",
+      "count": 3
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 59,
+      "word": "selftest",
+      "count": 7
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 54,
+      "word": "sha",
+      "count": 12
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 166,
+      "word": "src",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 105,
+      "word": "sujet",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 74,
+      "word": "sva",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 154,
+      "word": "tokenize",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 128,
+      "word": "txt",
+      "count": 6
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 363,
+      "word": "unbacked",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 383,
+      "word": "ur",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 105,
+      "word": "verbe",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 154,
+      "word": "whitespace",
+      "count": 2
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 346,
+      "word": "wi",
+      "count": 4
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 343,
+      "word": "wiktionary",
+      "count": 1
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 66,
+      "word": "xl",
+      "count": 6
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 65,
+      "word": "yaml",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 59,
+      "word": "yml",
+      "count": 5
+    },
+    {
+      "file": "docs/corpus-recipes.md",
+      "line": 177,
+      "word": "zh",
+      "count": 10
+    },
+    {
       "file": "docs/developer-workflow.md",
       "line": 3,
       "word": "CLI",
@@ -16589,7 +17321,7 @@
       "file": "docs/source-registry.md",
       "line": 1,
       "word": "BOM",
-      "count": 7
+      "count": 8
     },
     {
       "file": "docs/source-registry.md",
@@ -16613,11 +17345,11 @@
       "file": "docs/source-registry.md",
       "line": 23,
       "word": "CycloneDX",
-      "count": 6
+      "count": 7
     },
     {
       "file": "docs/source-registry.md",
-      "line": 274,
+      "line": 306,
       "word": "JSF",
       "count": 1
     },
@@ -16653,7 +17385,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 306,
+      "line": 338,
       "word": "Reproducibility",
       "count": 2
     },
@@ -16673,17 +17405,17 @@
       "file": "docs/source-registry.md",
       "line": 88,
       "word": "SPDX",
-      "count": 3
+      "count": 4
     },
     {
       "file": "docs/source-registry.md",
-      "line": 356,
+      "line": 392,
       "word": "Schemas",
       "count": 1
     },
     {
       "file": "docs/source-registry.md",
-      "line": 392,
+      "line": 428,
       "word": "backfill",
       "count": 1
     },
@@ -16691,7 +17423,7 @@
       "file": "docs/source-registry.md",
       "line": 34,
       "word": "bom",
-      "count": 3
+      "count": 6
     },
     {
       "file": "docs/source-registry.md",
@@ -16701,9 +17433,9 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 275,
+      "line": 282,
       "word": "cdx",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/source-registry.md",
@@ -16713,7 +17445,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 378,
+      "line": 414,
       "word": "cyclonedx",
       "count": 1
     },
@@ -16725,8 +17457,14 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 273,
+      "line": 305,
       "word": "dependsOn",
+      "count": 1
+    },
+    {
+      "file": "docs/source-registry.md",
+      "line": 286,
+      "word": "dir",
       "count": 1
     },
     {
@@ -16743,7 +17481,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 269,
+      "line": 301,
       "word": "externalReferences",
       "count": 2
     },
@@ -16761,7 +17499,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 378,
+      "line": 414,
       "word": "https",
       "count": 1
     },
@@ -16769,13 +17507,19 @@
       "file": "docs/source-registry.md",
       "line": 34,
       "word": "json",
-      "count": 12
+      "count": 15
     },
     {
       "file": "docs/source-registry.md",
       "line": 4,
       "word": "kotoshu",
-      "count": 5
+      "count": 11
+    },
+    {
+      "file": "docs/source-registry.md",
+      "line": 264,
+      "word": "licence",
+      "count": 4
     },
     {
       "file": "docs/source-registry.md",
@@ -16815,13 +17559,13 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 271,
+      "line": 285,
       "word": "modelCard",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/source-registry.md",
-      "line": 271,
+      "line": 303,
       "word": "modelParameters",
       "count": 1
     },
@@ -16839,9 +17583,9 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 392,
+      "line": 261,
       "word": "py",
-      "count": 1
+      "count": 5
     },
     {
       "file": "docs/source-registry.md",
@@ -16863,7 +17607,13 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 344,
+      "line": 282,
+      "word": "sbom",
+      "count": 1
+    },
+    {
+      "file": "docs/source-registry.md",
+      "line": 380,
       "word": "schemas",
       "count": 1
     },
@@ -16871,7 +17621,7 @@
       "file": "docs/source-registry.md",
       "line": 117,
       "word": "sha",
-      "count": 17
+      "count": 18
     },
     {
       "file": "docs/source-registry.md",
@@ -16881,15 +17631,15 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 291,
+      "line": 323,
       "word": "surfaces'",
       "count": 1
     },
     {
       "file": "docs/source-registry.md",
-      "line": 325,
+      "line": 273,
       "word": "unbacked",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/source-registry.md",
@@ -16905,19 +17655,19 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 275,
+      "line": 307,
       "word": "uuid",
       "count": 1
     },
     {
       "file": "docs/source-registry.md",
-      "line": 345,
+      "line": 381,
       "word": "validators",
       "count": 1
     },
     {
       "file": "docs/source-registry.md",
-      "line": 269,
+      "line": 301,
       "word": "vcs",
       "count": 1
     },
@@ -16929,7 +17679,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 311,
+      "line": 343,
       "word": "whitespace",
       "count": 1
     },
@@ -16947,7 +17697,7 @@
     },
     {
       "file": "docs/source-registry.md",
-      "line": 390,
+      "line": 426,
       "word": "yml",
       "count": 2
     },

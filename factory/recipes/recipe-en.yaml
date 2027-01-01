@@ -1,0 +1,1136 @@
+# English corruption recipe (kotoshu/kotoshu#519).
+#
+# The published recipe set: every class is one seeded generator over the
+# clean base corpus (base_en_xl.txt, registry asset base-corpus-en-xl),
+# carries `count` as its quota in count mode and `error_class` as the
+# recipe-family label of the coverage report (factory/recipe_build.py).
+# The rule tables and ops follow factory/registry/en-rules.yaml; the two
+# new families are keyboard_noise (keyboard_typo, qwerty layout) and
+# spacing (space_toggle).
+#
+# Build (from a fresh clone; pinned clean corpus):
+#   python3 factory/recipe_build.py --recipe factory/recipes/recipe-en.yaml \
+#     --clean <base_en_xl.txt> --clean-asset base-corpus-en-xl --out-dir OUT \
+#     --exclude-conll14 ... --exclude-eval-json ... --exclude-eval-clean ...
+lang: en-recipe
+script: latin
+segmentation: whitespace
+prompt_lang: en
+base:
+  source: wikipedia
+  config: 20231101.en
+  prune_corpus: base_en_xl.txt
+seed: 20270101
+clean_gate:
+  min_tokens: 4
+  max_tokens: 60
+  min_prose_ratio: 0.85
+  sentence_case: true
+  require_end_punct: true
+classes:
+  articles:
+    op: vowel_article
+    error_class: article
+    forms:
+    - a
+    - an
+    count: 5000
+  the_drop:
+    op: drop
+    error_class: article
+    table:
+      the: []
+    count: 5000
+  article_drop:
+    op: drop
+    error_class: article
+    table:
+      a: []
+      an: []
+    count: 5000
+  det_number:
+    op: det_number
+    error_class: article
+    table:
+      this:
+      - these
+      these:
+      - this
+      that:
+      - those
+      those:
+      - that
+    allow_prev:
+    - of
+    - in
+    - with
+    - for
+    - 'on'
+    - at
+    - by
+    - from
+    - about
+    - to
+    - like
+    - than
+    count: 5000
+  prepositions:
+    op: swap
+    error_class: preposition
+    case_fold: true
+    table:
+      in:
+      - 'on'
+      - at
+      'on':
+      - in
+      - at
+      at:
+      - in
+      - 'on'
+      for:
+      - to
+      to:
+      - for
+      of:
+      - for
+      with:
+      - by
+      by:
+      - with
+      from:
+      - of
+      about:
+      - 'on'
+      into:
+      - in
+      over:
+      - above
+      above:
+      - over
+      under:
+      - below
+      below:
+      - under
+    count: 8000
+  noun_number:
+    op: suffix_toggle
+    error_class: inflection
+    suffix: s
+    min_len: 4
+    only_any:
+    - dog
+    - cat
+    - car
+    - book
+    - house
+    - day
+    - man
+    - woman
+    - child
+    - people
+    - year
+    - time
+    - work
+    - word
+    - way
+    - thing
+    - life
+    - world
+    - hand
+    - part
+    - place
+    - case
+    - week
+    - company
+    - system
+    - program
+    - question
+    - government
+    - number
+    - point
+    - home
+    - water
+    - room
+    - mother
+    - father
+    - area
+    - money
+    - story
+    - fact
+    - month
+    - lot
+    - right
+    - study
+    - eye
+    - job
+    - business
+    - issue
+    - side
+    - kind
+    - head
+    - service
+    - friend
+    - power
+    - hour
+    - game
+    - line
+    - end
+    - member
+    - law
+    - city
+    - community
+    - president
+    - team
+    - minute
+    - idea
+    - kid
+    - body
+    - information
+    - back
+    - parent
+    - face
+    - others
+    - level
+    - office
+    - door
+    - health
+    - person
+    - art
+    - war
+    - history
+    - party
+    - result
+    - change
+    - morning
+    - reason
+    - research
+    - girl
+    - guy
+    - moment
+    - air
+    - teacher
+    - force
+    - education
+    count: 6000
+  sva_verb:
+    op: swap
+    error_class: agreement
+    case_fold: true
+    table:
+      is:
+      - are
+      are:
+      - is
+      was:
+      - were
+      were:
+      - was
+      has:
+      - have
+      have:
+      - has
+      does:
+      - do
+      do:
+      - does
+    count: 6000
+  sva_suffix:
+    op: verb_s
+    error_class: agreement
+    after_any:
+    - he
+    - she
+    - it
+    - this
+    - everyone
+    - everybody
+    - somebody
+    - nobody
+    - anything
+    - everything
+    plural_after_any:
+    - they
+    - we
+    - you
+    - i
+    only_any:
+    - go
+    - know
+    - want
+    - make
+    - see
+    - think
+    - take
+    - come
+    - use
+    - find
+    - give
+    - tell
+    - work
+    - call
+    - try
+    - ask
+    - need
+    - feel
+    - become
+    - leave
+    - put
+    - mean
+    - keep
+    - let
+    - begin
+    - seem
+    - help
+    - talk
+    - turn
+    - start
+    - show
+    - hear
+    - play
+    - run
+    - move
+    - like
+    - live
+    - believe
+    - hold
+    - bring
+    - happen
+    - write
+    - provide
+    - sit
+    - stand
+    - lose
+    - pay
+    - meet
+    - include
+    - continue
+    - set
+    - learn
+    - change
+    - lead
+    - understand
+    - watch
+    - follow
+    - stop
+    - create
+    - speak
+    - read
+    - allow
+    - add
+    - spend
+    - grow
+    - open
+    - walk
+    - win
+    - offer
+    - remember
+    - love
+    - consider
+    - appear
+    - buy
+    - wait
+    - serve
+    - send
+    - expect
+    - build
+    - stay
+    - fall
+    - cut
+    - reach
+    - remain
+    - suggest
+    - raise
+    - pass
+    - sell
+    - require
+    - report
+    - decide
+    - pull
+    - get
+    - say
+    - do
+    - have
+    - exist
+    - occur
+    - depend
+    - vary
+    - lack
+    - consist
+    - apply
+    - belong
+    - contain
+    - produce
+    - receive
+    - perform
+    - affect
+    - describe
+    - involve
+    - exist
+    skip_any:
+    - is
+    - are
+    - was
+    - were
+    - be
+    - been
+    - being
+    - am
+    - has
+    - have
+    - had
+    - do
+    - does
+    - did
+    - can
+    - could
+    - will
+    - would
+    - shall
+    - should
+    - may
+    - might
+    - must
+    - not
+    - 'no'
+    - also
+    - then
+    - the
+    - a
+    - an
+    - and
+    - or
+    - but
+    - of
+    - to
+    - in
+    - 'on'
+    - at
+    - for
+    - with
+    - by
+    - from
+    - his
+    - her
+    - its
+    - their
+    - our
+    - my
+    - your
+    - this
+    - that
+    - these
+    - those
+    - such
+    - all
+    - some
+    - any
+    - many
+    - more
+    - most
+    - other
+    - another
+    - each
+    - every
+    - own
+    - same
+    - first
+    - last
+    - next
+    - only
+    - very
+    - so
+    - too
+    - just
+    - both
+    - half
+    - twice
+    adverbs:
+    - always
+    - often
+    - usually
+    - sometimes
+    - rarely
+    - never
+    - also
+    - frequently
+    - constantly
+    - generally
+    - normally
+    - occasionally
+    - probably
+    - certainly
+    - really
+    - still
+    - already
+    - even
+    - soon
+    - then
+    - now
+    - here
+    - there
+    - again
+    - finally
+    - eventually
+    - typically
+    - originally
+    - currently
+    - actually
+    count: 6000
+  verb_tense:
+    op: verb_tense
+    error_class: tense
+    table:
+      was:
+      - is
+      were:
+      - are
+      went:
+      - go
+      said:
+      - say
+      made:
+      - make
+      took:
+      - take
+      came:
+      - come
+      saw:
+      - see
+      knew:
+      - know
+      gave:
+      - give
+      found:
+      - find
+      told:
+      - tell
+      became:
+      - become
+      left:
+      - leave
+      felt:
+      - feel
+      brought:
+      - bring
+      began:
+      - begin
+      kept:
+      - keep
+      held:
+      - hold
+      wrote:
+      - write
+      stood:
+      - stand
+      heard:
+      - hear
+      meant:
+      - mean
+      met:
+      - meet
+      ran:
+      - run
+      paid:
+      - pay
+      sat:
+      - sit
+      spoke:
+      - speak
+      led:
+      - lead
+      grew:
+      - grow
+      lost:
+      - lose
+      fell:
+      - fall
+      sent:
+      - send
+      built:
+      - build
+      understood:
+      - understand
+      drew:
+      - draw
+      broke:
+      - break
+      spent:
+      - spend
+      rose:
+      - rise
+      drove:
+      - drive
+      bought:
+      - buy
+      wore:
+      - wear
+      chose:
+      - choose
+      threw:
+      - throw
+      caught:
+      - catch
+      won:
+      - win
+      sold:
+      - sell
+      taught:
+      - teach
+      ate:
+      - eat
+      got:
+      - get
+      thought:
+      - think
+    cues:
+    - \b(1[5-9]|20)\d\d\b
+    - \byesterday\b
+    - \bago\b
+    - \blast (year|century|decade|week|month|night|time)\b
+    - \b(formerly|previously|originally)\b
+    - \bin the \d+(st|nd|rd|th) century\b
+    count: 8000
+  verb_form:
+    op: verb_form
+    error_class: inflection
+    modals:
+    - can
+    - could
+    - may
+    - might
+    - must
+    - shall
+    - should
+    - will
+    - would
+    to_infinitive: true
+    only_any:
+    - go
+    - know
+    - want
+    - make
+    - see
+    - think
+    - take
+    - come
+    - use
+    - find
+    - give
+    - tell
+    - work
+    - call
+    - try
+    - ask
+    - need
+    - feel
+    - become
+    - leave
+    - put
+    - mean
+    - keep
+    - let
+    - begin
+    - seem
+    - help
+    - talk
+    - turn
+    - start
+    - show
+    - hear
+    - play
+    - run
+    - move
+    - like
+    - live
+    - believe
+    - hold
+    - bring
+    - happen
+    - write
+    - provide
+    - sit
+    - stand
+    - lose
+    - pay
+    - meet
+    - include
+    - continue
+    - set
+    - learn
+    - change
+    - lead
+    - understand
+    - watch
+    - follow
+    - stop
+    - create
+    - speak
+    - read
+    - allow
+    - add
+    - spend
+    - grow
+    - open
+    - walk
+    - win
+    - offer
+    - remember
+    - love
+    - consider
+    - appear
+    - buy
+    - wait
+    - serve
+    - send
+    - expect
+    - build
+    - stay
+    - fall
+    - cut
+    - reach
+    - remain
+    - suggest
+    - raise
+    - pass
+    - sell
+    - require
+    - report
+    - decide
+    - pull
+    - get
+    - say
+    - do
+    - have
+    - exist
+    - occur
+    - depend
+    - vary
+    - lack
+    - consist
+    - apply
+    - belong
+    - contain
+    - produce
+    - receive
+    - perform
+    - affect
+    - describe
+    - involve
+    skip:
+    - not
+    - never
+    - be
+    - been
+    - being
+    - have
+    - has
+    - had
+    - 'no'
+    - so
+    - well
+    - also
+    - then
+    - now
+    - just
+    - only
+    - really
+    - even
+    - still
+    - always
+    - often
+    - usually
+    - sometimes
+    adverbs:
+    - easily
+    - quickly
+    - slowly
+    - often
+    - always
+    - never
+    - also
+    - only
+    - just
+    - really
+    - still
+    - usually
+    - sometimes
+    - probably
+    - certainly
+    count: 8000
+  capitalization:
+    op: case_toggle
+    error_class: capitalization
+    modes:
+    - mode: start_lower
+      weight: 3
+    - mode: word_cap
+      weight: 1
+    min_len: 4
+    count: 6000
+  punct_comma_drop:
+    op: punct_drop
+    error_class: punctuation
+    pretokenize: split_punct
+    punct:
+    - ','
+    count: 5000
+  punct_comma_insert:
+    op: insert_word
+    error_class: punctuation
+    pretokenize: split_punct
+    before:
+      that:
+      - ','
+      because:
+      - ','
+      although:
+      - ','
+    count: 4000
+  confusables:
+    op: swap
+    error_class: homophone_confusion
+    case_fold: true
+    table:
+      their:
+      - there
+      there:
+      - their
+      - here
+      here:
+      - there
+      - hear
+      where:
+      - were
+      were:
+      - where
+      then:
+      - than
+      than:
+      - then
+      to:
+      - too
+      too:
+      - to
+      'on':
+      - one
+      - of
+      one:
+      - 'on'
+      - won
+      won:
+      - one
+      of:
+      - 'off'
+      - or
+      - if
+      'off':
+      - of
+      or:
+      - for
+      - of
+      for:
+      - from
+      - four
+      - or
+      from:
+      - form
+      - for
+      form:
+      - from
+      four:
+      - for
+      lose:
+      - loose
+      loose:
+      - lose
+      affect:
+      - effect
+      effect:
+      - affect
+      accept:
+      - except
+      except:
+      - accept
+      quiet:
+      - quite
+      quite:
+      - quiet
+      advice:
+      - advise
+      advise:
+      - advice
+      beside:
+      - besides
+      besides:
+      - beside
+      weather:
+      - whether
+      whether:
+      - weather
+      passed:
+      - past
+      past:
+      - passed
+      lead:
+      - led
+      led:
+      - lead
+      through:
+      - though
+      though:
+      - through
+      thought:
+      - though
+      peace:
+      - piece
+      piece:
+      - peace
+      hole:
+      - whole
+      whole:
+      - hole
+      site:
+      - sight
+      sight:
+      - site
+      cite:
+      - site
+      role:
+      - roll
+      roll:
+      - role
+      weak:
+      - week
+      week:
+      - weak
+      wood:
+      - would
+      know:
+      - 'no'
+      - now
+      'no':
+      - know
+      now:
+      - know
+      see:
+      - sea
+      sea:
+      - see
+      meat:
+      - meet
+      meet:
+      - meat
+      buy:
+      - by
+      by:
+      - buy
+      - be
+      - my
+      be:
+      - by
+      my:
+      - me
+      - by
+      me:
+      - my
+      later:
+      - latter
+      latter:
+      - later
+      when:
+      - then
+      what:
+      - that
+      that:
+      - what
+      have:
+      - halve
+      its:
+      - it's
+      it's:
+      - its
+      maybe:
+      - may be
+      may be:
+      - maybe
+    count: 8000
+  word_order:
+    op: adjacent_swap
+    error_class: word_order
+    min_len: 3
+    skip:
+    - the
+    - a
+    - an
+    - of
+    - to
+    - in
+    - 'on'
+    - at
+    - for
+    - with
+    - by
+    - from
+    - and
+    - or
+    - but
+    - is
+    - are
+    - was
+    - were
+    - be
+    - been
+    - has
+    - have
+    - had
+    - that
+    - this
+    - these
+    - those
+    - as
+    - it
+    - its
+    - his
+    - her
+    - their
+    - our
+    - your
+    - my
+    - not
+    - 'no'
+    - which
+    - who
+    - when
+    - where
+    - than
+    - then
+    - also
+    - into
+    - over
+    - under
+    - about
+    - after
+    - before
+    - between
+    - during
+    - both
+    - each
+    - such
+    - some
+    - any
+    - all
+    - more
+    - most
+    - other
+    - there
+    - they
+    - them
+    - we
+    - you
+    - she
+    - while
+    - because
+    - although
+    - since
+    - however
+    - thus
+    - so
+    - very
+    - can
+    - could
+    - will
+    - would
+    - should
+    - may
+    - might
+    - must
+    - do
+    - does
+    - did
+    - been
+    - being
+    count: 6000
+  word_drop:
+    op: drop
+    error_class: deletion
+    table:
+      in: []
+      to: []
+      and: []
+      that: []
+      for: []
+      with: []
+      'on': []
+      as: []
+      at: []
+      by: []
+      from: []
+    count: 6000
+  word_dup:
+    op: word_dup
+    error_class: insertion
+    min_len: 3
+    count: 4000
+  insert_word:
+    op: insert_word
+    error_class: insertion
+    after:
+      discuss:
+      - about
+      discussed:
+      - about
+      mention:
+      - about
+      mentioned:
+      - about
+      explain:
+      - about
+      explained:
+      - about
+      return:
+      - back
+      returned:
+      - back
+      repeat:
+      - again
+      repeated:
+      - again
+      reply:
+      - back
+      contact:
+      - to
+      reach:
+      - to
+      marry:
+      - with
+      married:
+      - with
+    count: 4000
+  keyboard_noise:
+    op: keyboard_typo
+    error_class: keyboard_noise
+    layout: qwerty
+    min_len: 4
+    modes:
+    - mode: substitute
+      weight: 3
+    - mode: transpose
+      weight: 2
+    - mode: double
+      weight: 1
+    - mode: omit
+      weight: 1
+    count: 6000
+  spacing:
+    op: space_toggle
+    error_class: spacing
+    min_len: 5
+    modes:
+    - mode: join
+      weight: 2
+    - mode: split
+      weight: 2
+    - mode: punct_space
+      weight: 1
+    count: 6000
