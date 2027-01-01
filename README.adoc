@@ -416,7 +416,7 @@ KOTOSHU_MODEL_TIER=mini kotoshu setup en --model
 ----
 
 [[typo-retrieval]]
-=== Typo Retrieval (opt-in)
+=== Typo Retrieval (English on by default)
 
 The typo-retrieval layer adds a 0.5 MB character bi-encoder to the
 suggestion pipeline: it retrieves the twenty vocabulary entries nearest
@@ -431,9 +431,23 @@ Setup fetches everything with one flag:
 kotoshu setup en --typo
 ----
 
-The layer arms only when you opt in with `KOTOSHU_TYPO_RETRIEVAL=1`;
-without it, suggestions are byte-identical to the base pipeline. A
-prebuilt 26 MB retrieval matrix is served by the model registry, so
+Adoption (issue #532): the layer is on by default for English once its
+artifacts are cached (`Configuration#typo_retrieval_languages` defaults
+to `["en"]`). Other languages stay opt-in with `KOTOSHU_TYPO_RETRIEVAL=1`
+(force-on for every language); an explicit `KOTOSHU_TYPO_RETRIEVAL=false`
+switches it off everywhere, and `KOTOSHU_TYPO_RETRIEVAL_LANGUAGES`
+overrides the default list. Without the native engine or the setup
+artifacts the layer is a byte-identical passthrough.
+
+Measured on the public English split (first 300 pairs per class, HF Jobs
+`cpu-performance`, published 1.0.24 x86_64-linux + onnxruntime 0.11.9):
+with the layer on, nonword top-1/3/5 stayed 0.9467/0.9767/0.9800 (no
+change, no regression) and realword top-1/3/5 rose from
+0.2267/0.2467/0.2467 to 0.3467/0.5267/0.6467 (+12.0/+28.0/+40.0
+points). The branch default (`feat/ranking-personal`, artifacts cached,
+environment unset) reproduced the on-arm numbers exactly.
+
+A prebuilt 26 MB retrieval matrix is served by the model registry, so
 arming is a download (about half a second) instead of a 25-second
 derivation. The matrix rows pair with the language's full-tier
 vocabulary, so keep the full tier cached (setup fetches it).
@@ -457,6 +471,53 @@ Features in 0.3:
 * **Accept**: [1-9] record suggestion N for the current error
 * **Skip**: [s] skip the current error
 * **Quit**: [q] exit the review loop
+
+[[personalization]]
+== Local Personalization (opt-in)
+
+`kotoshu check --interactive` records the suggestions you accept, and
+`kotoshu personal add` records words you add to your personal dictionary.
+With the local learner switched on, those decisions reorder later
+suggestions: a correction you accepted for the same typo leads the slate
+again, and learned personal words rank ahead of other candidates. Weights
+decay with a 30-day half-life.
+
+The learner is off by default and never sends anything off the machine.
+Enable it per invocation:
+
+[source,bash]
+----
+KOTOSHU_PERSONALIZATION=true kotoshu check --interactive README.md
+----
+
+The data lives in plain JSON at `~/.config/kotoshu/personalization.json`
+(override with `KOTOSHU_PERSONALIZATION_PATH` or `KOTOSHU_CONFIG_PATH`).
+Inspect or clear it with:
+
+[source,bash]
+----
+kotoshu personal status    # enabled state, learner file path, signal counts
+kotoshu personal reset     # delete everything learned (--yes to skip prompt)
+----
+
+See link:docs/personalization.md[the personalization note] for the file
+schema, decay rules and the measured effect on the synthetic user-edit
+log. `kotoshu personal reset` does not modify `personal.dic`.
+
+[[phonetic-algorithm]]
+== Phonetic keys
+
+The phonetic suggestion strategy matches dictionary words that share a
+phonetic key. The default key is the 4-character Soundex code; set
+`KOTOSHU_PHONETIC_ALGORITHM=metaphone` to select the original
+Metaphone-class encoder (`Kotoshu::Algorithms::Metaphone`: Philips 1990
+English rules, plus a German rule set selected by the language code).
+The encoder is available as a library API
+(`Kotoshu::Algorithms::Metaphone.code("Smith") # => "SM0"`). On the
+public English split (first 1,000 pairs per class) switching the key left
+top-1/3/5 unchanged — 0.901/0.953/0.960 nonword and 0.143/0.161/0.166
+realword for both keys — so Soundex remains the default and Metaphone
+stays behind the switch.
 
 [[batch-processing]]
 == Batch Processing

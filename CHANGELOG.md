@@ -8,6 +8,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Local personalization learner (issue #532): an opt-in local learner over
+  the user's own decisions — suggestions accepted in `kotoshu check
+  --interactive` and words added to `personal.dic` / `kotoshu personal
+  add`. `Kotoshu::Personalization` stores accepted `(typo -> correction)`
+  pairs and learned words as versioned JSON at
+  `~/.config/kotoshu/personalization.json` (override
+  `KOTOSHU_PERSONALIZATION_PATH`), decays weights with a 30-day half-life,
+  and reranks the generated slate for the typed word (accepted corrections
+  lead or are re-inserted; learned words are boosted). Off by default
+  (`KOTOSHU_PERSONALIZATION` / `Configuration#personalization`): when
+  disabled suggestions are a byte-identical passthrough and nothing is
+  recorded or written; no signal leaves the machine. `kotoshu personal
+  status` and `kotoshu personal reset` inspect and clear the local data;
+  `scripts/bench_personalization.rb` measures the synthetic user-edit-log
+  effect. On the first 200 pairs of each public English split (HF Jobs
+  `cpu-performance`) one simulated acceptance moved top-1 from 95.5% to
+  100% (nonword) and 26.5% to 29.5% (realword), fixing 9/9 and 6/6
+  rerankable top-1 misses with no pair worsened; adding a personal word
+  moved its in-slate candidates to top-1 (8/8 nonword, 4/4 realword).
+  See `docs/personalization.md`.
+- Metaphone-class phonetic encoder (issue #532):
+  `Kotoshu::Algorithms::Metaphone` is an original implementation of
+  Philips' 1990 English Metaphone rules plus a German adaptation
+  (umlaut/sharp-s folding, devoicing, SCH/CH, PH/TH, W/V), with unit tests
+  against reference pairs. It is selectable as the phonetic strategy key
+  with `KOTOSHU_PHONETIC_ALGORITHM=metaphone` (default stays `soundex`);
+  the per-language code table is built lazily on the dictionary sweep
+  index (`Suggestions::SweepIndex#each_with_metaphone`). Measured on the
+  first 1,000 pairs of each public English split the switch left
+  top-1/3/5 identical (0.901/0.953/0.960 nonword, 0.143/0.161/0.166
+  realword for both keys), so it stays off by default.
+- Typo-retrieval default for English (issue #532): the hybrid layer
+  (character bi-encoder top-20 slate, full-tier rescore, merged ahead of
+  frequency ranking) is now on by default for English when its cached
+  artifacts resolve — `Configuration#typo_retrieval_languages` defaults to
+  `["en"]`; other languages stay opt-in via `KOTOSHU_TYPO_RETRIEVAL=1`,
+  `KOTOSHU_TYPO_RETRIEVAL=false` is the master off switch, and
+  `KOTOSHU_TYPO_RETRIEVAL_LANGUAGES` overrides the list. Without the
+  native engine or `setup --typo` artifacts the layer is a byte-identical
+  passthrough. Measured on the public English split (first 300 pairs per
+  class, published 1.0.24 x86_64-linux + onnxruntime 0.11.9): nonword
+  top-1/3/5 unchanged at 0.9467/0.9767/0.9800; realword top-1/3/5 from
+  0.2267/0.2467/0.2467 to 0.3467/0.5267/0.6467 (+12.0/+28.0/+40.0
+  points); the branch default reproduces the on-arm numbers exactly.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with
