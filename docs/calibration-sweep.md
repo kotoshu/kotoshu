@@ -69,3 +69,86 @@ the same two files at the root of `kotoshu/grammar-ur`.
   table `calibration.json` next to the weights, and their model cards
   point to this document. `factory/run.py publish` copies both files
   when the artifact carries them.
+
+## Sentence-level accept head ported to grammar-en v0.6.0 — Q2 (#512)
+
+Measured 2027-01-02 on HF Jobs `cpu-performance` (x86-64), `ruby:3.4`,
+kotoshu 1.0.24, onnxruntime 0.11.9, on the shipped `kotoshu/grammar-en`
+v0.6.0 artifact (sha256 `45c1b050…149c701`, 844,761,900 B), 4 rounds, official
+M² scorer (1,312 sentences). The #459 linear accept head
+(`en.accept-gate.linear.json`, published in `kotoshu/gec-artifacts`
+`deberta-en-real-mix/accept_head.json`, sha256 `7520003004db…f645`, 59
+features + 80k-word frequency table) was applied unchanged to the v0.6.0
+decode through `Kotoshu::Grammar::AcceptHead` and
+`GectorDecoder#correct` — no retraining. `scripts/grammar_accept_head_sweep.rb`
+records the decode and p(accept) per sentence at threshold 0.0 (so the
+decode is the unmodified greedy decode); `scripts/grammar_accept_head_eval.py`
+applies each threshold and scores with the official M² scorer.
+`--min-confidence 0.0` reproduces the frozen gate row's base decode
+(0.6082) and the 0.0–0.9 base sweep reproduces `calibration.json` exactly
+(0.6082, 0.6091, 0.6091, 0.6095, 0.6105, 0.6126, 0.6147, 0.6167, 0.6172,
+0.6144), so the accept-head deltas are on the same instrument.
+
+### Threshold sweep at the shipped operating points
+
+| operating point | accept T | P | R | F0.5 [95% CI] | accepted / changed sentences |
+|---|---:|---:|---:|---|---|
+| gate (mc 0.0) base | — | 0.6630 | 0.4570 | 0.6082 [0.5899, 0.6264] | — |
+| gate (mc 0.0) + head | 0.25 (dev-selected, #459) | 0.6719 | 0.4481 | 0.6109 | — |
+| **gate (mc 0.0) + head** | **0.50 (sweep argmax)** | **0.7141** | **0.4036** | **0.6189** [0.5991, 0.6383] | 1100 / 680 |
+| serving (mc 0.8) base | — | 0.7069 | 0.4093 | 0.6172 [0.5975, 0.6366] | — |
+| serving (mc 0.8) + head | 0.25 (dev-selected, #459) | 0.7124 | 0.4082 | 0.6200 [0.6003, 0.6393] | 1300 / 706 |
+| **serving (mc 0.8) + head** | **0.50 (sweep argmax)** | **0.7382** | **0.3852** | **0.6238** [0.6040, 0.6431] | 1197 / 706 |
+
+Paired bootstrap on the same 1,312 sentences (incumbent − candidate):
+gate + head T=0.5 − gate: F0.5 −0.0107 [−0.0191, −0.0022], p = 0.015;
+serving + head T=0.5 − serving: F0.5 −0.0067 [−0.0130, −0.0002], p = 0.043;
+serving + head T=0.25 − serving: F0.5 −0.0028 [−0.0050, −0.0009], p = 0.0008.
+Both operating points improve with the interval excluding zero. The head
+overhead is unchanged from #459 (<0.3 ms/sentence); timing is decode-bound.
+
+### Full calibration sweep with the accept head
+
+Base rows are `MIN_CONFIDENCE` = mc with no head (the existing calibration
+sweep); T=0.25 is the W&I+LOCNESS dev-selected threshold from #459; "best"
+is the CoNLL-14 sweep argmax, which is T=0.50 at every mc (a flat plateau;
+T=0.25 also improves at every mc).
+
+| MIN_CONFIDENCE | base F0.5 | + head T=0.25 F0.5 | + head best T | + head best F0.5 | + head best P / R |
+|---:|---:|---:|---:|---:|---|
+| 0.0 | 0.6082 | 0.6109 | 0.50 | 0.6189 | 0.7141 / 0.4036 |
+| 0.1 | 0.6091 | 0.6114 | 0.50 | 0.6198 | 0.7152 / 0.4040 |
+| 0.2 | 0.6091 | 0.6119 | 0.50 | 0.6212 | 0.7162 / 0.4058 |
+| 0.3 | 0.6095 | 0.6126 | 0.50 | 0.6209 | 0.7156 / 0.4061 |
+| 0.4 | 0.6105 | 0.6128 | 0.50 | 0.6192 | 0.7121 / 0.4068 |
+| 0.5 | 0.6126 | 0.6147 | 0.50 | 0.6218 | 0.7166 / 0.4067 |
+| 0.6 | 0.6147 | 0.6193 | 0.50 | 0.6217 | 0.7225 / 0.3990 |
+| 0.7 | 0.6167 | 0.6202 | 0.50 | 0.6239 | 0.7318 / 0.3924 |
+| 0.8 | 0.6172 | 0.6200 | 0.50 | 0.6238 | 0.7382 / 0.3852 |
+| 0.9 | 0.6144 | 0.6168 | 0.50 | 0.6224 | 0.7467 / 0.3736 |
+
+Best measured row: 0.6239 at mc 0.7 / T=0.50 (P 0.7318, R 0.3924); at the
+shipped mc 0.8, T=0.50 gives 0.6238 (P 0.7382, R 0.3852, higher precision).
+The sweep-maximum threshold 0.50 is selected on the same CoNLL-14 gate sweep
+that chooses `min_confidence`; the dev-selected threshold 0.25 from #459
+gives a smaller, consistent gain (serving 0.6172 → 0.6200, p = 0.0008).
+
+### Verdict against #512
+
+- The port beats the incumbent at the gate (0.6082 → 0.6189, +1.07 pt at
+  T=0.50; 0.6109 at the dev-selected T=0.25) and on the calibrated serving
+  surface (0.6172 → 0.6238, +0.66 pt at T=0.50; 0.6200 at T=0.25), with the
+  paired 95% intervals excluding zero at both operating points.
+- The gate target >= 0.65 (GECToR low) is **not met** (best gate 0.6189;
+  best calibrated 0.6239). The remaining ~2.6–3.1 points need the n-best /
+  contextual rerank stage (Q2 item 2), which is not part of this port.
+- Ship status: the measured candidate meets the issue's ship criterion
+  (gate > 0.6082, calibrated >= 0.6172) but **is not published yet**:
+  publishing requires adding `accept_head.json` and enabling `accept_head`
+  in the `grammar-en` `serving.json` (with the chosen threshold), updating
+  the model card, re-measuring the two frozen English rows (point
+  estimates, counts, attribution, CI, cards), and adding the registry run
+  record and site row. Those changes are deliberately not made here while
+  the 0.65 target is open and the n-best stage is pending; the sweep JSONs
+  and per-sentence traces are in `rhtse/jobs-artifacts` bucket
+  `q2-20270102/`.
