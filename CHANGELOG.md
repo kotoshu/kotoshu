@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Model Context Protocol server over stdio (issue #520):
+  `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
+  stdin/stdout with four read-only tools — `check_text` (spelling with
+  offsets and ranked suggestions; `code: true` for identifiers),
+  `suggest_word`, `grammar_correct` (the cached neural model, returning
+  `corrected` and character-offset `edits`) and `detect_language` — plus
+  the resources `kotoshu://languages` and `kotoshu://grammar/cache`.
+  Available as the `kotoshu-mcp` executable and `kotoshu mcp`; every
+  tool reads only the gem cache (no network, no implicit downloads).
 - Sentence-level edit-acceptance head in `GectorDecoder#correct`
   (issues #459, #477): `Kotoshu::Grammar::AcceptHead` is a linear
   logistic model over a 59-feature trace of the decode (confidence,
