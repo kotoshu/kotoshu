@@ -181,14 +181,14 @@ module Kotoshu
       base.nil? || base.empty? ? "en" : base
     end
 
-    # Merge the opt-in typo-retrieval slate (plan 131) AHEAD of the
-    # base suggestions: the bi-encoder surfaces corrections a
-    # frequency-ranked sweep misses, so its rows lead. Inert unless
-    # typo_retrieval is configured AND the native engine loaded for
-    # this language — a disabled layer is a passthrough, never an
-    # error, never a different order.
+    # Merge the typo-retrieval slate (plan 131) AHEAD of the base
+    # suggestions: the bi-encoder surfaces corrections a
+    # frequency-ranked sweep misses, so its rows lead. Active when the
+    # layer is switched on ({#typo_retrieval_enabled?}) AND the native
+    # engine loaded for this language — a disabled layer is a
+    # passthrough, never an error, never a different order.
     def merge_typo_retrieval(base, word, max_suggestions: nil)
-      return base unless @config.typo_retrieval
+      return base unless typo_retrieval_enabled?
 
       engine = typo_retrieval_engine
       return base unless engine
@@ -198,14 +198,51 @@ module Kotoshu
       Suggestions::TypoMerge.call(base: base, typo: typo, limit: limit)
     end
 
+    # Whether the typo-retrieval layer is switched on for this
+    # language: an explicit KOTOSHU_TYPO_RETRIEVAL=false wins (off
+    # switch), then Configuration#typo_retrieval (force on), then the
+    # measured per-language default list
+    # (Configuration#typo_retrieval_languages: English, #532).
+    #
+    # @return [Boolean]
+    def typo_retrieval_enabled?
+      return false if typo_retrieval_switched_off?
+      return true if @config.typo_retrieval
+
+      languages = @config.typo_retrieval_languages || []
+      languages.include?(typo_retrieval_language)
+    end
+
+    # The language code the suggestion layer resolves against
+    # ("en-US" -> "en").
+    #
+    # @return [String]
+    def typo_retrieval_language
+      code = (@resource_bundle&.language || @config.language).to_s
+      base = code.split(/[-_]/).first
+      base.nil? || base.empty? ? "en" : base
+    end
+
     # The typo engine for this language, resolved once. A nil result
     # is memoized too — an unavailable layer must not retry its
     # artifact resolution on every suggestion.
     def typo_retrieval_engine
       return @typo_retrieval_engine if defined?(@typo_retrieval_engine)
 
-      code = (@resource_bundle&.language || @config.language).to_s.split("-").first
-      @typo_retrieval_engine = Kotoshu::Typo::Engine.for(code, configuration: @config)
+      @typo_retrieval_engine = Kotoshu::Typo::Engine.for(
+        typo_retrieval_language, configuration: @config
+      )
+    end
+
+    # Explicit off switch: KOTOSHU_TYPO_RETRIEVAL=false (or 0/no/n)
+    # disables the layer even for the measured-default languages.
+    #
+    # @return [Boolean]
+    def typo_retrieval_switched_off?
+      raw = ENV.fetch("KOTOSHU_TYPO_RETRIEVAL", nil)
+      return false if raw.nil?
+
+      %w[false f no n 0].include?(raw.to_s.strip.downcase)
     end
 
     # Check a word and return a result object.
