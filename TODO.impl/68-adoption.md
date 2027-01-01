@@ -11,7 +11,7 @@ shipped eval-gated tiers.
 
 ## Findings (compressed; URLs are the evidence)
 
-### Spelling / GEC state of the art
+### Spelling / GEC landscape
 
 | Approach | Class | BEA-2019 F0.5 | Note |
 |---|---|---|---|

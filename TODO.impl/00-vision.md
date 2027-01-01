@@ -107,7 +107,7 @@ Plan 67 is the **delivery train** that publishes 65/66: tiered models
 kotoshu-rs bootstrap and port, and the Ruby / WASM / Python access
 libraries — [67-kotoshu-rs-and-access-libraries.md](67-kotoshu-rs-and-access-libraries.md).
 
-Plan 68 is the **research adoption plan** (2026-09-02 SOTA survey):
+Plan 68 is the **research adoption plan** (2026-09-02 research survey):
 what modern GEC/embedding/quantization research and frontier-model
 training techniques Kotoshu adopts, adapts, or rejects —
 [68-adoption.md](68-adoption.md). Its adopt-now items are
@@ -115,7 +115,7 @@ executed by plans
 [69 (keyboard typo eval + corpus benchmark)](69-typo-eval.md),
 [70 (confidence cascade)](70-confidence-cascade.md), and
 [71 (nested single-artifact experiment)](71-nested-model.md).
-The remaining SOTA items are planned as
+The remaining adopt-later items are planned as
 [72 (Model2Vec evaluation)](72-model2vec-evaluation.md),
 [73 (RL-trained reranker, gated)](73-rl-reranker.md),
 [74 (distilled reranker, gated)](74-distilled-reranker.md),

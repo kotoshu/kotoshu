@@ -1,11 +1,11 @@
 """Registry-driven corruption engine (KLF).
 
 Implements the closed primitive set over YAML class tables
-(factory/registry/<lang>.yaml). Languages whose SOTA technique needs
+(factory/registry/<lang>.yaml). Languages whose leading technique needs
 more than these primitives keep their proven dedicated engines
 (scripts/corrupt_and_distill.py, corrupt_multilingual.py, ...) — the
 orchestrator routes to them via `route: legacy_*` declarations.
-Per-language SOTA techniques are pluggable; the pipeline is shared.
+Per-language leading techniques are pluggable; the pipeline is shared.
 
 Rule kinds (spec["op"]), all configured from the registry YAML:
 

@@ -1,4 +1,4 @@
-# 11 — Benchmark and the SOTA comparison matrix
+# 11 — Benchmark and the comparison matrix
 
 ## Test data
 
@@ -36,9 +36,9 @@ rules enabled, no ML). Record their P/R/F0.5 for comparison.
 | GECToR (literature) | learned | ~78 | ~40 | ~65 | en | ❌ | — |
 | T5-11B (literature) | learned | ~82 | ~55 | ~75 | en | ❌ | — |
 
-## What "SOTA" means here
+## What "best in class" means here
 
-We are SOTA when:
+We are best in class when:
 1. F0.5 ≥ LanguageTool on the same test set (parity)
 2. We have unique capabilities LT doesn't (cross-script, realword,
    variant-pure zh, statistical grammar)

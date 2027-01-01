@@ -4,7 +4,7 @@
 
 From the literature (arxiv, BEA/WMT shared tasks, LanguageTool docs):
 
-| approach | speed | accuracy | client-side | explainable | SOTA ref |
+| approach | speed | accuracy | client-side | explainable | reference |
 |---|---|---|---|---|---|
 | Rule-based (LanguageTool) | ✅ ms | good for rules it has | ✅ | ✅ | deployed 20+ yrs |
 | GECToR tagger (2020) | ✅ ~50ms | M2 56–65 | int8-quantizable | ❌ | Omelianchuk+ 2020 |

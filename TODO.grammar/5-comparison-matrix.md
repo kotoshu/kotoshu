@@ -1,4 +1,4 @@
-# 5 — The SOTA comparison matrix: competitors, our results, the path
+# 5 — The comparison matrix: competitors, our results, the path
 
 DIRECTION (2026-09-30, owner decision): NO LanguageTool data. Their
 LGPL and attribution complexity are rejected outright. Every rule is
@@ -6,7 +6,7 @@ ORIGINAL work in our own YAML DSL — no XML, no conversion, no
 attribution. The LT XML loader (TODO.grammar/3, PR #245) is
 superseded; it stays on its branch as reference only.
 
-## The matrix (SOTA title run)
+## The matrix (title run)
 
 | solution | en rules | license | client-side | context model | measured quality |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ scripts/grammar_headtohead.rb + the m2scorer pipeline.
 
 ## GECToR-technique replication attempt (2026-10-01, measured)
 
-Adopted the SOTA recipe as far as public data allows — GECToR label
+Adopted the reference recipe as far as public data allows — GECToR label
 scheme ($TRANSFORM_VERB_*, $APPEND, $DELETE, $MERGE, $REPLACE),
 distilroberta tagger, iterative 2-round decode in Ruby — trained on
 FCE train (28,337 sentences, the only public real-error corpus):
@@ -199,9 +199,9 @@ Corpus status: NUCLE (57,131) is ungated on HuggingFace
 (nusnlp/NUCLE) and already in the training mix; cLang-8 targets
 (181 MB, gT5-cleaned) downloaded — sources await the Lang-8
 registration email. After cLang-8: ~1.2M training sentences, the
-corpus class that took T5-11B to SOTA.
+corpus class that took T5-11B to the top of the leaderboard.
 
-## What SOTA requires (definition)
+## What leading performance requires (definition)
 
 1. F0.5 >= LanguageTool on the SAME public test set (BEA-2019 test
    split; public data, evaluation use is unambiguous)
@@ -239,9 +239,9 @@ corpus class that took T5-11B to SOTA.
 8. de/es/fr original rule sets (~30 each), then ja/ko/zh research
 9. Publish the matrix with frozen reports per cell
 
-## SOTA claims (canonical, owner-directed 2026-10-06)
+## Performance claims (canonical, owner-directed 2026-10-06)
 
-**The claim we make**: kotoshu grammar models are state-of-the-art in
+**The claim we make**: kotoshu grammar models are best in
 their product class — fully local (no network), CPU real-time
 (~6 ms/sentence), small (<=250 MB int8 ONNX), embeddable (Ruby/Rust/
 TS), and license-clean for the -cc lines. In that class, no competing
@@ -249,7 +249,7 @@ grammar checker exists for any language we ship; LanguageTool (free)
 measures 0.168 F0.5 on official CoNLL-14 vs our 0.496+ (2.9x), and
 public GEC checkpoints are license-contaminated and PyTorch-bound.
 
-**What we do NOT claim**: absolute leaderboard SOTA. T5-11B (~0.72)
+**What we do NOT claim**: the top of the leaderboard overall. T5-11B (~0.72)
 and LLM-API systems are above us at 45 GB+/cloud-only. Our metric is
 accuracy-per-MB: GECToR-class (published ~0.56) at ~1/30th the size.
 
