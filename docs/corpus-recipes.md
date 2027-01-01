@@ -135,7 +135,11 @@ python3 factory/recipe_build.py --recipe factory/recipes/recipe-fr.yaml \
 The clean corpora are the registry's `base-corpus-en-xl` / `base-corpus-fr`
 homes (`kotoshu/teacher-corpora`, Wikipedia CC BY-SA 3.0; the file hashes
 are in the pins). A rebuild on a fresh clone reproduces the committed
-reports' row counts and output sha256 byte for byte (RECIPE_FRESH_CLONE_LINE).
+reports' row counts and output sha256 byte for byte (On a fresh clone of this branch the build was re-run with the same
+commands over the pinned corpora: en produced 117,000 pairs / 117,000
+GECToR rows (pairs sha256 `4e047859…`, GECToR `65a01cbf…`) and fr 79,000
+pairs / 79,000 rows (`f575e857…`, `97d3b00f…`), identical to the
+committed reports.).
 
 ## 2. Teacher ensemble — edit-level majority voting (`factory/ensemble_vote.py`)
 
@@ -176,9 +180,49 @@ Inputs: `kotoshu/teacher-corpora` `zh_hans_aligned_pairs.jsonl` (81,678
 corrupted→clean pairs) with the GLM-5.3-Flash pass
 (`zh_hans_teacher_out.txt`, aligned 1:1) and the DeepSeek pass
 (`teacher/zh_hans/ds_out.jsonl`, 81,661 rows) — 81,678 shared inputs,
-81,661 with both teachers. Characters are the edit tokens (CJK).
+81,661 with both teachers. Characters are the edit tokens; `tau=2
+--tau-teachers 2` keeps an edit only when both teachers propose it. Gold =
+the clean sentence.
 
-ENSEMBLE_TABLE
+| strategy | rows changed / accepted | exact restore | edit P | edit R | edit F0.5 | over-correction share |
+|---|---:|---:|---:|---:|---:|---:|
+| GLM-5.3-Flash alone | 58,076 changed (71.1%) | 35.74% | 0.4047 | 0.6080 | 0.5525 | 0.5953 |
+| deepseek-chat alone | 78,448 changed (96.1%) | 29.78% | 0.1993 | 0.7505 | 0.4832 | 0.8007 |
+| edit vote τ=2 (both teachers) | 53,164 accepted (65.09% yield) | 38.88% | 0.4985 | 0.5697 | 0.5539 | 0.5015 |
+| edit vote τ=1 (union) | 79,285 accepted (97.07% yield) | 27.37% | 0.1957 | 0.7526 | 0.4796 | 0.8043 |
+| row agreement (#446 filter) | 29,499 accepted (36.12% yield) | 24.77% | 0.5911 | 0.3360 | 0.3678 | 0.4089 |
+| unchanged baseline | 0 | 0.00% | 0 | 0 | 0 | — |
+
+τ=2 rejection reasons over the 81,678 inputs: `below_threshold` 26,121,
+`no_edits_proposed` 2,393, `conflict_removed` 0. Of the 163,356 candidate
+corrections (81,678 inputs × 2 teachers; 17 inputs have only the GLM
+candidate), 136,524 changed the source (GLM 58,076 + DeepSeek 78,448);
+93,340 edits survived τ=2, every one of them with both votes. The
+agreement vote raises precision over GLM alone by 9.4
+points (0.4047 → 0.4985) and cuts over-correction from 59.5% to 50.2%,
+lifting exact restore by 3.1 points (35.74% → 38.88%) and edit F0.5
+slightly (0.5525 → 0.5539) at a recall cost (0.6080 → 0.5697) — the
+precision/recall trade predicted for edit-level majority voting; the
+DeepSeek pass over-corrects heavily alone (96.1% of rows changed, 80.1%
+of its edits not in gold) and is disciplined by the vote.
+
+The union (τ=1) keeps every edit either teacher proposes: 97.07% of rows
+accepted, edit recall 0.7526, but precision 0.1957 and over-correction
+80.43%, with exact restore 27.37% — worse than GLM alone on every
+precision-side measure. The threshold, not the pooling alone, is what
+makes the ensemble usable: τ=2 discards the 220,753 single-teacher edits
+and keeps the 93,340 edits both teachers proposed.
+
+The row-level #446 filter (`--mode row_agreement`: keep a row only when
+both teachers return the identical text) is the most precise strategy
+(edit P 0.5911, over-correction 40.9%), but only 31,892 of the 81,678
+rows (39.05%) agree at all: 29,499 accepted (36.12% yield; rejected:
+`row_disagreement` 49,786, `no_edits_proposed` 2,393), exact restore
+24.77%, edit F0.5 0.3678. Edit-level voting at τ=2 keeps the agreed
+edits inside rows where the teachers differ elsewhere — 53,164 accepted
+rows (65.09% yield), exact restore 38.88%, F0.5 0.5539 — so the
+edit-level vote dominates the row-level filter on yield, recall and F0.5
+at a modest precision cost (0.4985 vs 0.5911).
 
 ### Per-language teacher yield
 
@@ -266,6 +310,11 @@ Registry side (`kotoshu/sources`, PR #74):
   bytes, sha256 `d5cbf68cda3da0c3af69dd672614d07287bfe996b87da0c75051d5349d76c666`,
   collection pin `1ab5d2141abc…`) is now pinned; it was the only source in
   a T0 lineage without a pin.
+- The scaled strict English real-error corpus of issue #514 (53,662 rows,
+  40 Wikipedia windows + GitHub Typo Corpus) is registered as
+  `realmining-en-scaled` (pin `b3de778e0c94…`, 85 files,
+  `kotoshu/kotoshu-code` rev `4414cab`); it is private and not yet in a
+  T0 lineage, and its attribution enters the public NOTICE projection.
 - Measured: `provenance` PASS over 19 T0 models, 0 failures, 8 notes
   (historical pin drift on de/it/ko, historical runs omitting
   `mdeberta-base` on ru/ur and `bea-wi-locness` on en, `unbacked`

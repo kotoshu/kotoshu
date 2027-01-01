@@ -34,7 +34,7 @@ edit precision/recall/F0.5, over-correction share).
   - teacher JSONL: rows with `corrupted` and `output` (or `teacher` +
     `output`), joined on the corrupted sentence;
   - teacher text: one output per line, aligned 1:1 with the pairs rows
-    (the `*_teacher_out.txt` layout; `--teacher-file name=pairs_order.txt`).
+    (the `*_teacher_out.txt` layout; pass it as `--teacher name=pairs_order.txt`).
 
 Usage:
   python3 factory/ensemble_vote.py vote --input records.jsonl \
