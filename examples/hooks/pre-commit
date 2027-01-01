@@ -1,0 +1,13 @@
+#!/bin/sh
+# Example kotoshu pre-commit hook (issue #527).
+#
+# Checks only lines staged in the git index, so spelling debt
+# elsewhere in the repository does not block the commit. Remove
+# `--language en` to use the configured/default language, and add
+# `--code` to split source-code identifiers into words.
+#
+# Install:
+#   cp examples/hooks/pre-commit .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+set -e
+exec kotoshu check --staged --language en

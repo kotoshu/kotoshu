@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file original="app" source-language="en" target-language="en" datatype="plaintext">
+    <body>
+      <trans-unit id="greeting">
+        <source>hello world</source>
+        <target>help world</target>
+      </trans-unit>
+      <trans-unit id="welcome">
+        <source>hello {name} hello %s</source>
+        <target>help {name} help %s</target>
+      </trans-unit>
+      <trans-unit id="markup">
+        <source>hello &lt;b&gt;world&lt;/b&gt;</source>
+        <target>help &lt;b&gt;world&lt;/b&gt;</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: demo\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "hello world"
+msgstr "help world"
+
+msgid "hello %s"
+msgstr "help %s"

@@ -8,6 +8,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Accept-head sweep tools for grammar-en v0.6.0 (issue #512):
+  `scripts/grammar_accept_head_sweep.rb` decodes through the serving path
+  with the loaded `AcceptHead` at threshold 0 and records p(accept) per
+  sentence; `scripts/grammar_accept_head_eval.py` applies a threshold
+  sweep and scores each point with the official M² scorer. Measured on
+  the shipped v0.6.0 artifact: the unchanged #459 linear head lifts the
+  gate row 0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 at
+  threshold 0.5 (0.6109 / 0.6200 at the dev-selected 0.25), with paired
+  95% intervals excluding zero; the full sweep is in
+  `docs/calibration-sweep.md`. Not published yet.
+- Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
+  gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
+  `.strings`/`.xcstrings` catalogs into segments preserving ids, line
+  numbers and states; checks target-language spelling through the
+  existing engine (cache-only, per locale), untranslated segments
+  (empty, identical to source, or language detection disagreeing with
+  the target locale), glossary terms from YAML or CSV (required,
+  allowed and banned per locale), placeholder integrity (printf, ICU
+  `{name}`, `%s`, `%1$s`, HTML tags), ICU MessageFormat syntax and
+  language-specific punctuation (CJK full-width marks, French no-break
+  spaces, German quotation marks). Reports as text, JSON keyed by file
+  and segment id, or SARIF 2.1.0; `kotoshu l10n check DIR --locale xx`
+  follows the CLI exit-code contract (0 clean, 1 findings, 2 usage, 3
+  dictionary not set up). Catalog files are never modified; fixture
+  catalogs cover every format and a clean catalog yields zero findings.
+  Docs in `docs/localization-qa.md`.
+- Batched grammar decode and serving-lane bench (issue #517):
+  `GectorDecoder#correct_batch` decodes a list of tokenized sentences
+  with one padded forward pass per round (`attention_mask` 0 on
+  padding; converged sentences drop out) and returns results identical
+  to `#correct` in input order, accept head included.
+  `scripts/serving_lane_bench.rb` measures decode time, per-sentence
+  p50/p95 and peak RSS through the serving path with `BATCH_SIZE` and
+  `ORT_THREADS`; measured lanes are in `docs/calibration-sweep.md`.
+- Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
+  and `--staged` read `git diff -U0` hunks and report only errors on
+  changed lines while the whole file still feeds the tokenizer;
+  `kotoshu check --commit-msg FILE` checks a commit message with git
+  comment lines and the scissors section blanked at their original
+  offsets, with the opt-in `--commit-conventions` tier (subject length,
+  imperative mood, subject period, blank line before the body);
+  `kotoshu fix [--dry-run] [--diff] [--grammar] [--format json]`
+  applies the top suggestion for non-word misspellings when confidence
+  clears 0.55 (derived from suggestion distance and ties; see
+  `docs/developer-workflow.md`), skips personal-dictionary words, leaves
+  clean text byte-identical, and emits a structured JSON patch with a
+  unified diff. `examples/hooks/` holds pre-commit and commit-msg hook
+  examples; `action-kotoshu` gains a `diff-only` input;
+  `eval/tool_compare.rb` records the kotoshu/typos/codespell
+  comparison on the identical corpus.
+- Explainable edits for learners (issue #526): `Kotoshu::Explain`
+  defines taxonomy v1 (tense, agreement, article, preposition, plural,
+  word_form, word_choice, spelling, punctuation, capitalisation, other)
+  with a rationale table and maps every GECToR label family
+  (`$REPLACE_*`, `$APPEND_*`, `$MERGE_*`, `$DELETE`, transform labels,
+  closed-class names) and every shipped rule ID to a class;
+  `Kotoshu.explain(text, language:)` / `kotoshu explain TEXT
+  [--format json] [--profile]` returns a per-document report with
+  counts by class, edits with offsets/before/after, a short "why" per
+  class and vocabulary bands from the embedded Kelly tiers (English),
+  degrading to rule-based grammar plus spelling when no grammar model
+  is cached; the opt-in learner profile stores records as local JSON
+  under `~/.config/kotoshu/learner-profile.json` with no upload path.
+  See `docs/explainable-edits.md`.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with
