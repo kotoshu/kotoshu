@@ -24,6 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dictionary not set up). Catalog files are never modified; fixture
   catalogs cover every format and a clean catalog yields zero findings.
   Docs in `docs/localization-qa.md`.
+- Batched grammar decode and serving-lane bench (issue #517):
+  `GectorDecoder#correct_batch` decodes a list of tokenized sentences
+  with one padded forward pass per round (`attention_mask` 0 on
+  padding; converged sentences drop out) and returns results identical
+  to `#correct` in input order, accept head included.
+  `scripts/serving_lane_bench.rb` measures decode time, per-sentence
+  p50/p95 and peak RSS through the serving path with `BATCH_SIZE` and
+  `ORT_THREADS`; measured lanes are in `docs/calibration-sweep.md`.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with
