@@ -44,6 +44,6 @@ size-compliant candidate (potion-base-2M, 7.6 MB) wins 0/9 languages
 one marginal English edge and loses everywhere else. Structural
 blocker: Potion is English-only WordPiece - eight of nine languages
 are not coverable. Licenses were clean; the rejection is on merit.
-Side-result: our fastText tiers beat the current static-embedding SOTA
+Side-result: our fastText tiers beat the current leading static embeddings
 on our own task. C1 closed - revisit only if a genuinely multilingual
 static model appears under the size cap.

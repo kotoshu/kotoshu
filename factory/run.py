@@ -4,7 +4,7 @@ Stages: make-corpus | teach | verify | train | package | eval |
         calibrate | publish
 
 Registry-driven: segmentation dispatch, data sources, and routes come
-from factory/registry/<lang>.yaml. Per-language SOTA techniques are
+from factory/registry/<lang>.yaml. Per-language leading techniques are
 pluggable engines (`route: legacy_*`); the pipeline and contracts here
 are shared.
 
