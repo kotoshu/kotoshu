@@ -128,6 +128,15 @@ module Kotoshu
       # The document format (+:plain+, +:asciidoc+, +:markdown+, +:auto+).
       attr_reader :format
 
+      # The prose the rules read for +text+, as the tokens would see it
+      # (AsciiDoc/Markdown markup and headings removed).
+      #
+      # @param text [String]
+      # @return [String]
+      def prose_text(text)
+        build_view(text.to_s).text
+      end
+
       # True when the language dictionary knows the word. Gracefully
       # permissive: without a set-up dictionary nothing is masked.
       #
@@ -327,10 +336,12 @@ module Kotoshu
         end
       end
 
-      # Readability report for the document; nil for packs that do not
-      # compute one.
-      def readability_for(_view)
-        nil
+      # Readability report for the document; computed for the plain
+      # profile over the prose view, nil for other packs.
+      def readability_for(view)
+        return nil unless @profile == "plain"
+
+        Readability.scores(view.text, language: @language)
       end
 
       def each_sentence(text)

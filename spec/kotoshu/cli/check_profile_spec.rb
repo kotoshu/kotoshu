@@ -202,6 +202,58 @@ RSpec.describe "kotoshu check rule profiles" do
     end
   end
 
+  describe "plain profile" do
+    let(:plain_text) { "The seal was tested by the committee.\n" }
+
+    it "reports plain findings with their advisory WCAG relation and readability in JSON" do
+      file = write("plain.txt", plain_text)
+      output, _stderr, status = run_cli("check", "--profile", "plain", "--language", "en",
+                                        "--format", "json", file)
+      expect(status).to eq(1)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
+
+      expect(payload["profile"]).to eq("plain")
+      finding = payload["ruleFindings"].find { |f| f["rule_id"] == "PLAIN_PASSIVE_VOICE" }
+      expect(finding).not_to be_nil
+      expect(finding["wcag"]).to eq("WCAG 3.1.5 Reading Level (AAA) - advisory")
+
+      readability = payload["readability"]
+      expect(readability).to include("fleschReadingEase", "fleschKincaidGrade", "lix",
+                                     "automatedReadabilityIndex", "colemanLiauIndex")
+      expect(readability["words"]).to eq(7)
+      expect(readability["sentences"]).to eq(1)
+      expect(readability["applicability"]["fleschReadingEase"]).to be(true)
+      expect(readability["formulas"]["fleschReadingEase"]).to include("206.835")
+      expect(readability["paragraphs"].length).to eq(1)
+    end
+
+    it "carries readability and the WCAG relation in SARIF" do
+      file = write("plain.txt", plain_text)
+      output, _stderr, _status = run_cli("check", "--profile", "plain", "--language", "en",
+                                         "--format", "sarif", file)
+      sarif = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
+      run = sarif["runs"].first
+
+      expect(run["properties"]["readability"]["fleschReadingEase"]).to be_a(Numeric)
+      result = run["results"].find { |r| r["ruleId"] == "PLAIN_PASSIVE_VOICE" }
+      expect(result).not_to be_nil
+      expect(result["properties"]["wcag"]).to include("WCAG 3.1.5")
+      expect(result["properties"]["wcag"]).to include("advisory")
+      descriptor = run["tool"]["driver"]["rules"].find { |r| r["id"] == "PLAIN_PASSIVE_VOICE" }
+      expect(descriptor["properties"]["wcag"]).to include("advisory")
+    end
+
+    it "exits 0 on clean plain text with readability still reported" do
+      file = write("clean.txt", "The seal is dry and clean.\n")
+      output, _stderr, status = run_cli("check", "--profile", "plain", "--language", "en",
+                                        "--format", "json", file)
+      payload = Yeptris::JSON.load(output.lines.reject { |l| l.start_with?("#") }.join)
+      expect(status).to eq(0)
+      expect(payload["ruleFindings"]).to eq([])
+      expect(payload["readability"]["fleschReadingEase"]).to be_a(Numeric)
+    end
+  end
+
   describe "usage errors" do
     it "rejects an unknown profile with exit 2" do
       file = write("clean.txt", clean)

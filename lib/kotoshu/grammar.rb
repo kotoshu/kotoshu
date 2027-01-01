@@ -15,6 +15,7 @@ module Kotoshu
     autoload :RulePacks, "kotoshu/grammar/rule_packs"
     autoload :UnknownProfileError, "kotoshu/grammar/rule_packs"
     autoload :UnknownRuleError, "kotoshu/grammar/rule_packs"
+    autoload :Readability, "kotoshu/grammar/readability"
     autoload :RuleEngine, "kotoshu/grammar/rule_engine"
     autoload :RuleLoader, "kotoshu/grammar/rule_loader"
     autoload :PosTagger, "kotoshu/grammar/pos_tagger"

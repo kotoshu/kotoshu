@@ -105,6 +105,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is cached; the opt-in learner profile stores records as local JSON
   under `~/.config/kotoshu/learner-profile.json` with no upload path.
   See `docs/explainable-edits.md`.
+- Plain-language and accessibility tier (issue #530): the original
+  `plain` rule pack, selected with `kotoshu check --profile plain` or
+  `Kotoshu.grammar_check` / `Kotoshu.grammar_result` (`profile: :plain`),
+  covers sentence length, long paragraphs, passive voice (a
+  part-of-speech pattern, not a word list), nominalisations, complex
+  words outside the top 1,000 frequency band, undefined acronyms, double
+  negatives, nested clauses and negative contractions. Every finding
+  carries the advisory WCAG 3.1 relation it relates to in `wcag` and its
+  rationale; the relation is advisory, not a conformance claim.
+  `Kotoshu.readability` and the `readability` block of the plain profile
+  report document and per-paragraph scores — Flesch Reading Ease,
+  Flesch-Kincaid grade, LIX, Automated Readability Index and Coleman-Liau
+  Index — with the formula and language applicability named (syllable
+  scores for English only; character-based scores for every language),
+  in JSON and SARIF; the reference implementation fixtures live in
+  `spec/fixtures/readability-fixtures.json`. Design, formulas and limits
+  in `docs/plain-language.md`.
 - Standards and legal rule packs (issue #524): named rule tiers selectable
   with `kotoshu check --profile` (or `--rules`, a pack name or comma-
   separated rule ids) and through `Kotoshu.grammar_check` /

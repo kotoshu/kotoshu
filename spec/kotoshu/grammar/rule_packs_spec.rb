@@ -8,9 +8,9 @@ require "kotoshu"
 # profile/rules id, with a rationale and a clean-text example pair per
 # rule. No doubles, no fixtures: the shipped YAML is the subject.
 RSpec.describe "rule packs" do
-  PACK_NAMES = %w[iso oiml legal].freeze
+  PACK_NAMES = %w[iso oiml legal plain].freeze
 
-  it "advertises the default tier and the three shipped packs" do
+  it "advertises the default tier and the shipped packs" do
     expect(Kotoshu::Grammar::RulePacks.available).to include("default", *PACK_NAMES)
     expect(Kotoshu.rule_packs.map { |pack| pack["name"] }).to include(*PACK_NAMES)
   end

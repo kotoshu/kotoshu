@@ -138,7 +138,7 @@ module Kotoshu
                           "acronyms, hex literals, hashes and URLs are skipped"
       method_option :profile,
                     type: :string,
-                    desc: "Rule pack to check against in addition to spelling: iso, oiml or legal (see docs/rule-packs.md)"
+                    desc: "Rule pack to check against in addition to spelling: plain, iso, oiml or legal (see docs/rule-packs.md)"
       method_option :rules,
                     type: :string,
                     desc: "A rule pack name (same as --profile) or a comma-separated list of rule ids"

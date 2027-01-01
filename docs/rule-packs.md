@@ -14,6 +14,7 @@ through `kotoshu check`, is unchanged).
 | Profile | What it is for |
 |---|---|
 | `default` | the core per-language grammar rules (no option needed) |
+| `plain` | plain language: sentence length, passive voice, nominalisations, complex words, undefined acronyms, double negatives, nested clauses, long paragraphs, negative contractions, and readability scores; see [plain-language.md](plain-language.md) |
 | `iso` | ISO/IEC house style: requirement wording (`shall` vs `must`/`will`), standard reference forms, unit and date style, heading capitalisation, defined-term consistency, explicit cross-references, heading numbering |
 | `oiml` | OIML SMART writing style: complete sentences, an agent stated for every requirement, no fragments, no coined labels, no marketing register |
 | `legal` | legal drafting: `shall`/`may`/`must` obligations, defined terms, cross-reference forms, numbering, no contractions |
@@ -27,6 +28,7 @@ On the CLI (`kotoshu check`):
 
 ```text
 kotoshu check --profile iso draft.adoc
+kotoshu check --profile plain --format json doc.md
 kotoshu check --rules iso draft.adoc              # same as --profile
 kotoshu check --rules ISO_SHALL_NOT_MUST draft.adoc
 kotoshu check --rules ISO_SHALL_NOT_MUST,ISO_UNIT_SPACE draft.adoc
@@ -45,8 +47,10 @@ Kotoshu.grammar_check(text, rules: "iso")
 Kotoshu.grammar_check(text, rules: ["ISO_SHALL_NOT_MUST"])
 Kotoshu.grammar_check(text, rules: ["LEGAL_MAY_NOT", "LEGAL_AND_OR"])
 
-# findings plus the document result hash
+# findings plus the readability report (a Hash for the plain profile)
+Kotoshu.grammar_result(text, profile: :plain)
 Kotoshu.grammar_result(text, profile: :iso, format: :asciidoc)
+Kotoshu.readability(text, language: "en")
 
 # pack metadata and rule documentation (ids, rationale, examples)
 Kotoshu.rule_packs
@@ -146,6 +150,24 @@ The device must be watertight.
 
 Run `Kotoshu.rule_pack("<name>")` for the machine-readable list with
 rationale and examples for every rule.
+
+### `plain` — plain language
+
+| Rule ID | Severity | Checks |
+|---|---|---|
+| `PLAIN_SENTENCE_LENGTH` | warning | sentences over 25 words |
+| `PLAIN_LONG_PARAGRAPH` | warning | paragraphs over 6 sentences or 150 words |
+| `PLAIN_PASSIVE_VOICE` | warning | passive voice as a POS pattern (`be` + optional adverb + past participle) |
+| `PLAIN_NOMINALISATION` | warning | nominalisations (`-tion`, `-sion`, `-ment`, `-ance`, `-ence`, `-ity`, `-ness`) |
+| `PLAIN_COMPLEX_WORD` | warning | 12+ letter words outside the top 1,000 frequency band |
+| `PLAIN_UNDEFINED_ACRONYM` | warning | acronyms not defined at first use |
+| `PLAIN_DOUBLE_NEGATIVE` | warning | two negative elements in one clause |
+| `PLAIN_NESTED_CLAUSE` | warning | more than 3 subordinate clauses in a sentence |
+| `PLAIN_CONTRACTIONS` | warning | negative contractions (`can't`, `don't`, ...) |
+
+Every plain rule carries an advisory WCAG 3.1 relation; readability
+scores and the formulas are described in
+[plain-language.md](plain-language.md).
 
 ### `iso` — ISO/IEC house style
 
