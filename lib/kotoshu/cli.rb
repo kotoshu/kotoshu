@@ -1263,7 +1263,7 @@ module Kotoshu
         result = application.result if application
         findings = options[:commit_conventions] ? CommitMessage.conventions(raw) : []
         display_commit_message_result(result, path, application, findings)
-        exit 1 if result.failed? || findings.any?
+        exit 1 if result.failed? || rule_findings_for(result).any? || findings.any?
       end
 
       def display_commit_message_result(result, path, application, findings)
