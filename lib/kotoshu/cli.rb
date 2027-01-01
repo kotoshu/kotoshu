@@ -1002,9 +1002,12 @@ module Kotoshu
         targets.each do |target|
           raise Errors::UsageError, "File not found: #{target}" unless File.exist?(target)
         end
+
         if options[:baseline] && !File.exist?(options[:baseline])
           raise Errors::UsageError, "Baseline file not found: #{options[:baseline]}"
         end
+
+        check_baseline_store if options[:baseline]
 
         info = begin
           GitDiff.changed_lines(cwd: Dir.pwd, range: options[:diff], staged: options[:staged])
@@ -1206,7 +1209,8 @@ module Kotoshu
           diff: Kotoshu::Fixer.unified_diff(path, text, plan.fixed_text) }
       rescue Kotoshu::DictionaryNotFoundError => e
         raise Errors::ResourceUnavailable, e.message
-      rescue Kotoshu::Grammar::Corrector::ModelUnavailable => e
+      rescue Kotoshu::Grammar::Corrector::ModelUnavailable,
+             Kotoshu::Models::OnnxModel::OnnxUnavailable, LoadError => e
         raise Errors::ResourceUnavailable, e.message
       end
 
