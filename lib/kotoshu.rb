@@ -44,6 +44,7 @@ module Kotoshu
   autoload :Paths, "kotoshu/paths"
   autoload :PersonalDictionary, "kotoshu/personal_dictionary"
   autoload :Plugins, "kotoshu/plugins"
+  autoload :Postcorrect, "kotoshu/postcorrect"
   autoload :ProjectConfig, "kotoshu/project_config"
   autoload :RactorLocal, "kotoshu/ractor_local"
   autoload :UnicodeNormalization, "kotoshu/unicode_normalization"
@@ -461,6 +462,41 @@ module Kotoshu
     corrector = Grammar::Corrector.new(language: language.to_s, model_dir: model_dir,
                                        rounds: rounds, min_confidence: min_confidence)
     corrector.correct(text)
+  end
+
+  # Post-correct ASR transcript or OCR text with the set-up language
+  # dictionary (or the dictionary given by +dictionary:+).
+  #
+  # Only tokens that are not dictionary words are changed: real-word
+  # corrections are disabled because no calibrated contextual layer is
+  # shipped. See {Postcorrect::Corrector::LIMITS}.
+  #
+  # @param text [String] input text
+  # @param source [Symbol, String] :asr or :ocr
+  # @param language [String] language code
+  # @param dictionary [Object, nil] dictionary (default: the set-up
+  #   language dictionary)
+  # @param vocabulary [Array<String>, nil] protected terms
+  # @param max_edits [Integer] maximum edit distance for the sweep
+  # @param edit_sweep [Boolean] run the dictionary edit sweep
+  # @param frequency_ranked [Boolean] the dictionary is frequency-ordered
+  # @return [Postcorrect::Result]
+  # @raise [ResourceNotSetupError] when no dictionary is given and the
+  #   language has not been set up
+  #
+  # @example
+  #   Kotoshu.setup(:en)
+  #   result = Kotoshu.postcorrect("rnodern 0ver", source: :ocr, language: "en")
+  #   result.corrected # => "modern over"
+  def self.postcorrect(text, source:, language: "en", dictionary: nil,
+                        vocabulary: nil, max_edits: 2, edit_sweep: true,
+                        frequency_ranked: false)
+    dictionary ||= spellchecker_for(language).dictionary
+    Postcorrect.correct(
+      text, source: source, language: language, dictionary: dictionary,
+            vocabulary: vocabulary, max_edits: max_edits,
+            edit_sweep: edit_sweep, frequency_ranked: frequency_ranked
+    )
   end
 
   # Explain the edits in +text+ as a per-document learner report
