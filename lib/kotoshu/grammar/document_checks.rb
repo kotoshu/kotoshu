@@ -691,6 +691,190 @@ module Kotoshu
         end
       end
 
+      # ---- plain-language checks (plain profile) -----------------------------
+
+      NOMINALISATION_SUFFIXES = %w[
+        tion sion ment ance ence ity ness isation ization ification
+      ].freeze
+
+      ACRONYM_STOP_WORDS = %w[of the and for to in on a an].freeze
+
+      def check_sentence_length(rule, view)
+        limit = rule.option("max_words", 25).to_i
+        view.prose_sentences.filter_map do |sentence|
+          count = sentence.word_count
+          next if count <= limit
+
+          vars = { count: count, limit: limit }
+          finding(
+            rule, view,
+            start_offset: sentence.start_offset, end_offset: sentence.end_offset,
+            target_word: sentence.text, tokens: TextSegments.words(sentence.text),
+            vars: vars, message: interpolate(rule.message, vars),
+            sentence: sentence.text
+          )
+        end
+      end
+
+      def check_paragraph_length(rule, view)
+        max_sentences = rule.option("max_sentences", 6).to_i
+        max_words = rule.option("max_words", 150).to_i
+        findings = []
+        view.paragraphs.each do |para|
+          words = para.word_count
+          count = para.sentences.length
+          next unless count > max_sentences || words > max_words
+
+          vars = { sentences: count, words: words, limit: max_sentences,
+                   word_limit: max_words }
+          findings << finding(
+            rule, view,
+            start_offset: para.start_offset, end_offset: para.end_offset,
+            target_word: para.text, tokens: TextSegments.words(para.text),
+            vars: vars, message: interpolate(rule.message, vars),
+            sentence: para.sentences.first&.text
+          )
+        end
+        findings
+      end
+
+      def check_acronym_definition(rule, view)
+        exceptions = Array(rule.option("exceptions", [])).map(&:upcase)
+        text = view.text
+        defined = defined_acronyms(text)
+        reported = {}
+        findings = []
+        text.to_enum(:scan, /\b[A-Z]{2,}[A-Z0-9]*\b/).each do
+          match = Regexp.last_match
+          token = match[0]
+          next if exceptions.include?(token)
+          next if defined.include?(token)
+          next if reported[token]
+
+          reported[token] = true
+          vars = { acronym: token }
+          findings << finding(
+            rule, view,
+            start_offset: match.begin(0), end_offset: match.end(0) - 1,
+            target_word: token, vars: vars,
+            message: interpolate(rule.message, vars),
+            suggestions: []
+          )
+        end
+        findings
+      end
+
+      # Acronyms defined in the text as "full name (ACR)" or "ACR (full
+      # name)" where the initials match the acronym.
+      def defined_acronyms(text)
+        defined = {}
+        text.to_enum(:scan, /\(([A-Z]{2,}[A-Z0-9]*)\)/).each do
+          match = Regexp.last_match
+          acronym = match[1]
+          before = text[0...match.begin(0)]
+          defined[acronym] = true if defined_before?(before, acronym)
+        end
+        text.to_enum(:scan, /\b([A-Z]{2,}[A-Z0-9]*)\s+\(([^)]{2,})\)/).each do
+          match = Regexp.last_match
+          acronym = match[1]
+          defined[acronym] = true if initials_match?(match[2], acronym)
+        end
+        defined
+      end
+
+      # True when the words just before "(ACR)" spell +acronym+ as
+      # initials (trying suffixes of the preceding words, so leading
+      # context words do not break the match).
+      def defined_before?(before, acronym)
+        words = before.scan(/[A-Za-z][A-Za-z-]*/).last(acronym.length + 4)
+        (1..words.length).any? do |size|
+          initials_match?(words.last(size).join(" "), acronym)
+        end
+      end
+
+      def initials_match?(phrase, acronym)
+        words = phrase.scan(/[A-Za-z][A-Za-z-]*/)
+        return false if words.empty?
+
+        full = words.map { |w| w[0] }.join.downcase
+        trimmed = words.reject { |w| ACRONYM_STOP_WORDS.include?(w.downcase) }
+          .map { |w| w[0] }.join.downcase
+        [full, trimmed].include?(acronym.downcase)
+      end
+
+      def check_complex_words(rule, view)
+        min_length = rule.option("min_length", 12).to_i
+        band = rule.option("band", "top_1000").to_sym
+        exceptions = Array(rule.option("exceptions", [])).map(&:downcase)
+        ignore_suffixes = Array(rule.option("ignore_suffixes", NOMINALISATION_SUFFIXES))
+          .map(&:downcase)
+        tiers = Suggestions::FrozenTiers.tiers_for(view.language)
+        return [] if tiers.nil?
+
+        known = tiers[band] || tiers[:top_1000]
+        return [] if known.nil?
+
+        findings = []
+        TextSegments.words_with_offsets(view.text).each do |entry|
+          word = entry[:word]
+          next unless word.match?(/\A[[:alpha:]]+\z/)
+          next if word.length < min_length
+          next if word.match?(/\A[A-Z]{2,}\z/)
+
+          lower = word.downcase
+          next if exceptions.include?(lower)
+          next if known.include?(lower) || known.include?(word)
+          next if nominalisation_form?(lower, ignore_suffixes)
+
+          vars = { word: word, band: band.to_s.tr("_", " ") }
+          findings << finding(
+            rule, view,
+            start_offset: entry[:start_offset], end_offset: entry[:end_offset],
+            target_word: word, vars: vars,
+            message: interpolate(rule.message, vars),
+            suggestions: []
+          )
+        end
+        findings
+      end
+
+      # True when +word+ carries a nominalisation suffix, singular or
+      # plural (the nominalisation rule owns those words).
+      def nominalisation_form?(word, suffixes)
+        suffixes.any? do |suffix|
+          plural = if suffix.end_with?("s")
+                     "#{suffix}es"
+                   elsif suffix.end_with?("y")
+                     "#{suffix[0...-1]}ies"
+                   else
+                     "#{suffix}s"
+                   end
+          word.end_with?(suffix, plural)
+        end
+      end
+
+      def check_nested_clauses(rule, view)
+        limit = rule.option("max_subordinators", 3).to_i
+        subordinators = Array(rule.option("subordinators", DEFAULT_SUBORDINATORS))
+          .map(&:downcase)
+        findings = []
+        view.prose_sentences.each do |sentence|
+          words = TextSegments.words(sentence.text).map(&:downcase)
+          count = words.count { |word| subordinators.include?(word) }
+          next unless count > limit
+
+          vars = { count: count, limit: limit }
+          findings << finding(
+            rule, view,
+            start_offset: sentence.start_offset, end_offset: sentence.end_offset,
+            target_word: sentence.text, tokens: TextSegments.words(sentence.text),
+            vars: vars, message: interpolate(rule.message, vars),
+            sentence: sentence.text
+          )
+        end
+        findings
+      end
+
       # ---- agent stated (OIML SMART) ----------------------------------------
 
       MODAL_STARTS = %w[shall should must may might can will would].freeze
