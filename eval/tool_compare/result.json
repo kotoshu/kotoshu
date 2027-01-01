@@ -1,0 +1,149 @@
+{
+  "corpus": "eval/tool_compare/corpus.txt",
+  "corpus_words": 229,
+  "seed": 20270102,
+  "injections_requested": 12,
+  "injected": [
+    {
+      "word": "smiles",
+      "typo": "simles"
+    },
+    {
+      "word": "discussion",
+      "typo": "discsusion"
+    },
+    {
+      "word": "teacher",
+      "typo": "teacehr"
+    },
+    {
+      "word": "tomorrow",
+      "typo": "tomororw"
+    },
+    {
+      "word": "tables",
+      "typo": "tbales"
+    },
+    {
+      "word": "morning",
+      "typo": "monring"
+    },
+    {
+      "word": "mistakes",
+      "typo": "mistaeks"
+    },
+    {
+      "word": "group",
+      "typo": "gorup"
+    },
+    {
+      "word": "share",
+      "typo": "sahre"
+    },
+    {
+      "word": "bright",
+      "typo": "birght"
+    },
+    {
+      "word": "small",
+      "typo": "smlal"
+    },
+    {
+      "word": "which",
+      "typo": "wihch"
+    }
+  ],
+  "rejected_candidates": [],
+  "method": {
+    "corruption": "adjacent-letter transposition in a word of 5+ letters",
+    "true_positive": "a flagged word equal (case-insensitive) to an injected typo",
+    "false_positive": "a flag on the corrupted corpus whose word is not an injected typo",
+    "clean_false_positive": "a flag on the clean corpus",
+    "wall_ms": "monotonic wall time of one process run (cold process, warm OS cache)",
+    "peak_rss_kb": "maximum resident set size reported by /usr/bin/time"
+  },
+  "tools": {
+    "kotoshu": "Kotoshu version 1.0.24",
+    "typos": "typos-cli 1.54.0",
+    "codespell": "2.4.3"
+  },
+  "results": {
+    "kotoshu": {
+      "true_positives": 12,
+      "injected": 12,
+      "false_positives": 0,
+      "clean_false_positives": 0,
+      "clean_flagged": [],
+      "flagged": [
+        "monring",
+        "tbales",
+        "teacehr",
+        "smlal",
+        "simles",
+        "discsusion",
+        "birght",
+        "tomororw",
+        "gorup",
+        "sahre",
+        "mistaeks",
+        "wihch"
+      ],
+      "missed": [],
+      "wall_ms": 21855.4,
+      "peak_rss_kb": 376912,
+      "exit_status": 1
+    },
+    "typos": {
+      "true_positives": 7,
+      "injected": 12,
+      "false_positives": 0,
+      "clean_false_positives": 0,
+      "clean_flagged": [],
+      "flagged": [
+        "monring",
+        "simles",
+        "birght",
+        "tomororw",
+        "gorup",
+        "sahre",
+        "wihch"
+      ],
+      "missed": [
+        "discsusion",
+        "teacehr",
+        "tbales",
+        "mistaeks",
+        "smlal"
+      ],
+      "wall_ms": 17.7,
+      "peak_rss_kb": 18736,
+      "exit_status": 2
+    },
+    "codespell": {
+      "true_positives": 4,
+      "injected": 12,
+      "false_positives": 0,
+      "clean_false_positives": 0,
+      "clean_flagged": [],
+      "flagged": [
+        "simles",
+        "birght",
+        "gorup",
+        "wihch"
+      ],
+      "missed": [
+        "discsusion",
+        "teacehr",
+        "tomororw",
+        "tbales",
+        "monring",
+        "mistaeks",
+        "sahre",
+        "smlal"
+      ],
+      "wall_ms": 74.5,
+      "peak_rss_kb": 35872,
+      "exit_status": 65
+    }
+  }
+}
