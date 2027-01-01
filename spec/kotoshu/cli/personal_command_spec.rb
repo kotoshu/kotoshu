@@ -141,4 +141,56 @@ RSpec.describe Kotoshu::Cli::PersonalCommand do
       expect(Kotoshu::Cli::Cli.subcommands).to include("personal")
     end
   end
+
+  describe "#status and #reset" do
+    let(:learner_path) { File.join(tmpdir, "personalization.json") }
+
+    around do |example|
+      old_path = ENV.fetch("KOTOSHU_PERSONALIZATION_PATH", nil)
+      old_switch = ENV.fetch("KOTOSHU_PERSONALIZATION", nil)
+      ENV["KOTOSHU_PERSONALIZATION_PATH"] = learner_path
+      begin
+        example.run
+      ensure
+        ENV["KOTOSHU_PERSONALIZATION_PATH"] = old_path
+        ENV["KOTOSHU_PERSONALIZATION"] = old_switch
+      end
+    end
+
+    it "status reports the disabled default and the learner path" do
+      ENV.delete("KOTOSHU_PERSONALIZATION")
+      out = capture_stdout { cli.status }
+      expect(out).to match(/disabled/)
+      expect(out).to include(learner_path)
+      expect(out).to match(/Learned signals: 0 accepted pair\(s\), 0 word\(s\)/)
+    end
+
+    it "status counts learned signals when enabled" do
+      ENV["KOTOSHU_PERSONALIZATION"] = "true"
+      Kotoshu::Personalization.record_accept("teh", "the")
+      out = capture_stdout { cli.status }
+      expect(out).to match(/enabled/)
+      expect(out).to match(/1 accepted pair\(s\), 0 word\(s\)/)
+    end
+
+    it "reset --yes deletes learned data" do
+      Kotoshu::Personalization.new(path: learner_path).record_accept("teh", "the")
+      out = capture_stdout { cli(yes: true).reset }
+      expect(out).to match(/Reset learned personalization data/)
+      expect(File.exist?(learner_path)).to be(false)
+    end
+
+    it "reset asks for confirmation and is a no-op on n" do
+      Kotoshu::Personalization.new(path: learner_path).record_accept("teh", "the")
+      allow($stdin).to receive(:gets).and_return("n\n")
+      out = capture_stdout { cli.reset }
+      expect(out).to match(/Delete all learned personalization data/)
+      expect(File.exist?(learner_path)).to be(true)
+    end
+
+    it "reset reports when there is nothing to reset" do
+      out = capture_stdout { cli(yes: true).reset }
+      expect(out).to match(/Nothing to reset/)
+    end
+  end
 end

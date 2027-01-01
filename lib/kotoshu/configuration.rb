@@ -221,6 +221,18 @@ module Kotoshu
         default: true,
         description: "Words in the personal dictionary (personal.dic) pass the check path",
         type: :boolean
+      },
+      phonetic_algorithm: {
+        env: "KOTOSHU_PHONETIC_ALGORITHM",
+        default: "soundex",
+        description: "Phonetic key for the phonetic suggestion strategy: soundex (default) or metaphone (English/German)",
+        type: String
+      },
+      personalization: {
+        env: "KOTOSHU_PERSONALIZATION",
+        default: false,
+        description: "Opt-in local learner over the user's own decisions (accepted suggestions, personal dictionary words); stored under ~/.config/kotoshu, never sent anywhere",
+        type: :boolean
       }
     }.freeze
 
@@ -253,7 +265,9 @@ module Kotoshu
       # with the pure fallback, never a failure.
       backend: "auto",
       typo_retrieval: false,
-      personal_dictionary: true
+      personal_dictionary: true,
+      phonetic_algorithm: "soundex",
+      personalization: false
     }.freeze
 
     # @return [String, nil] Path to the dictionary file
@@ -327,6 +341,21 @@ module Kotoshu
     #   `kotoshu check --no-personal`; the suggest path is unaffected,
     #   so personal words stay spellcheckable.
     attr_accessor :personal_dictionary
+
+    # @return [String] Phonetic key used by the phonetic suggestion
+    #   strategy: "soundex" (default) or "metaphone". Env:
+    #   KOTOSHU_PHONETIC_ALGORITHM. The Metaphone encoder
+    #   ({Algorithms::Metaphone}) selects English or German rules from
+    #   the language code.
+    attr_accessor :phonetic_algorithm
+
+    # @return [Boolean] Opt-in local learner over the user's own
+    #   decisions (accepted suggestions and personal dictionary words).
+    #   Stored locally under ~/.config/kotoshu (see
+    #   {Personalization}); nothing is sent anywhere. Off by default;
+    #   when false the suggest path is a byte-identical passthrough and
+    #   no decisions are recorded. Env: KOTOSHU_PERSONALIZATION.
+    attr_accessor :personalization
 
     # @return [String, nil] Path to cache directory
     attr_accessor :cache_path
@@ -530,7 +559,9 @@ module Kotoshu
         semantic_cascade_threshold: @semantic_cascade_threshold,
         backend: @backend,
         typo_retrieval: @typo_retrieval,
-        personal_dictionary: @personal_dictionary
+        personal_dictionary: @personal_dictionary,
+        phonetic_algorithm: @phonetic_algorithm,
+        personalization: @personalization
       }
     end
 
@@ -651,6 +682,8 @@ module Kotoshu
       @backend = DEFAULTS[:backend]
       @typo_retrieval = DEFAULTS[:typo_retrieval]
       @personal_dictionary = DEFAULTS[:personal_dictionary]
+      @phonetic_algorithm = DEFAULTS[:phonetic_algorithm]
+      @personalization = DEFAULTS[:personalization]
     end
 
     # Apply resolved values from the resolver (ENV, defaults).

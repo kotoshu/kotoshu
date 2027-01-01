@@ -105,6 +105,30 @@ RSpec.describe Kotoshu::Suggestions::SweepIndex do
       expect(pairs).to eq(words.zip(words.map { |w| Kotoshu::Algorithms::Soundex.code(w) }))
     end
   end
+
+  describe "#metaphone / #each_with_metaphone" do
+    it "equals the live Metaphone computation for every word" do
+      words.each_with_index do |word, idx|
+        expect(index.metaphone(idx)).to eq(Kotoshu::Algorithms::Metaphone.code(word))
+      end
+    end
+
+    it "yields every word with its memoized code in word-list order" do
+      pairs = []
+      index.each_with_metaphone { |word, code| pairs << [word, code] }
+      expect(pairs.map(&:first)).to eq(words)
+      expect(pairs.map(&:last))
+        .to eq(words.map { |w| Kotoshu::Algorithms::Metaphone.code(w) })
+    end
+
+    it "selects the German rules for a de language code" do
+      index = described_class.build(%w[Schmidt Schmitt])
+      pairs = []
+      index.each_with_metaphone("de") { |word, code| pairs << [word, code] }
+      expect(pairs.map(&:last)).to eq(%w[XMT XMT])
+      expect(index.metaphone(0)).to eq("SXMT")
+    end
+  end
 end
 
 # Dictionary integration: the memoized index on Dictionary::Base and

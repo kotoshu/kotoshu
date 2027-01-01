@@ -14,6 +14,7 @@ module Kotoshu
     autoload :DictCommand, "kotoshu/cli/dict_command"
     autoload :GrammarCommand, "kotoshu/cli/grammar_command"
     autoload :L10nCommand, "kotoshu/cli/l10n_command"
+    autoload :PostcorrectCommand, "kotoshu/cli/postcorrect_command"
     autoload :CompletionsCommand, "kotoshu/cli/completions_command"
     autoload :Errors, "kotoshu/cli/errors"
     autoload :NavigationManager, "kotoshu/cli/navigation_manager"
@@ -454,6 +455,66 @@ module Kotoshu
       subcommand "completions", CompletionsCommand
       desc "baseline SUBCOMMAND", "CI baseline management (see `check --baseline`)"
       subcommand "baseline", BaselineCommand
+
+      desc "postcorrect [TEXT]", "Post-correct ASR transcripts or OCR text"
+      long_desc <<~DESC
+        Corrects TEXT (or stdin, or the file given by --file) for the given
+        --source (asr or ocr) and --language. Prints the corrected text, or
+        the full result with per-token edits (offsets, confidence,
+        alternatives) with --format json, or a SARIF 2.1.0 document with
+        --format sarif.
+
+        Applies script-aware tokenisation, an original OCR confusion table,
+        cross-script look-alike normalisation, dictionary-gated diacritic
+        restoration for fr, de, es, vi, tr and pl, the dictionary edit
+        sweep, and dictionary-gated token splits and joins. Only tokens
+        that are not in the dictionary are changed: real-word corrections
+        are disabled because no calibrated contextual layer is shipped, and
+        there is no punctuation restoration.
+
+        The dictionary defaults to the set-up language dictionary (run
+        `kotoshu setup LANG`); --dictionary takes a plain word list
+        instead.
+
+        Exit codes: 0 — success, 2 — usage error, 3 — language dictionary
+        not set up.
+      DESC
+      method_option :source,
+                    type: :string,
+                    default: nil,
+                    desc: "Input source: asr or ocr (required)"
+      method_option :dictionary,
+                    type: :string,
+                    default: nil,
+                    desc: "Plain word-list dictionary file (default: the set-up language dictionary)"
+      method_option :vocabulary,
+                    type: :string,
+                    default: nil,
+                    desc: "Protected terms file (one term per line; never corrected)"
+      method_option :file,
+                    type: :string,
+                    default: nil,
+                    desc: "Read input from a file instead of TEXT or stdin"
+      method_option :max_edits,
+                    type: :numeric,
+                    default: 2,
+                    desc: "Maximum edit distance for the dictionary edit sweep"
+      method_option :edit_sweep,
+                    type: :boolean,
+                    default: true,
+                    desc: "Run the dictionary edit sweep (--no-edit-sweep limits to table and diacritic fixes)"
+      method_option :frequency_ranked,
+                    type: :boolean,
+                    default: false,
+                    desc: "Treat --dictionary word order as a frequency ranking (most frequent first) when breaking OCR candidate ties"
+      # Post-correct ASR or OCR text; prints the corrected text, JSON or
+      # SARIF. See the command long description for flags and limits.
+      #
+      # @param text [String, nil] input text (stdin or --file when nil)
+      # @return [void]
+      def postcorrect(text = nil)
+        puts PostcorrectCommand.new(options).run(text)
+      end
 
       desc "mcp", "Run the Model Context Protocol server on stdio"
       long_desc <<~DESC
@@ -1192,6 +1253,7 @@ module Kotoshu
             suggestion = suggestions[choice]
             if suggestion
               accepted[index] = suggestion
+              Kotoshu::Personalization.record_accept(err.word, suggestion)
               puts "  → '#{err.word}' → '#{suggestion}' (recorded)"
               index += 1
             else
