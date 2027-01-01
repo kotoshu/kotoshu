@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name">Meine App</string>
+    <string name="welcome">Hallo, <xliff:g id="name">%1$s</xliff:g>!</string>
+    <string name="internal" translatable="false">Do not translate</string>
+    <plurals name="items">
+        <item quantity="one">%d Element</item>
+        <item quantity="other">%d Elemente</item>
+    </plurals>
+    <string name="quoted">"Zitat"</string>
+    <string-array name="choices">
+        <item>Erste Wahl</item>
+        <item>Zweite Wahl</item>
+    </string-array>
+</resources>

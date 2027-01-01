@@ -33,6 +33,7 @@ module Kotoshu
   autoload :Grammar, "kotoshu/grammar"
   autoload :Integrity, "kotoshu/integrity"
   autoload :Keyboard, "kotoshu/keyboard"
+  autoload :L10n, "kotoshu/l10n"
   autoload :Language, "kotoshu/language"
   autoload :Languages, "kotoshu/languages"
   autoload :LutamlCompat, "kotoshu/lutaml_compat"

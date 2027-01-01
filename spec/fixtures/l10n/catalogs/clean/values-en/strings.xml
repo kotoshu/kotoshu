@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting">hello world</string>
+    <string name="placeholder">help %1$s</string>
+    <string name="internal" translatable="false">ignored example</string>
+    <plurals name="items">
+        <item quantity="one">help %d world</item>
+        <item quantity="other">help %d help</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "hello world" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "help world" }
+        }
+      }
+    },
+    "hello %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "help %lld world" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "help %lld help" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

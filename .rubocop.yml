@@ -16,6 +16,8 @@ AllCops:
     - 'bin/**/*'
     - 'vendor/**/*'
     - 'tmp/**/*'
+    # ARB (Flutter translation) files are JSON data, not Ruby.
+    - '**/*.arb'
 
 # The inherited ribose guide enforces double_quotes; the codebase is mixed.
 # Disable string-literal style enforcement until the codebase is consistent.
