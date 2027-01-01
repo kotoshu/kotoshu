@@ -68,9 +68,20 @@ module Kotoshu
         @outcomes.sum { |outcome| outcome.result.word_count }
       end
 
+      # Whether any file failed: spelling errors or rule-pack findings.
+      #
       # @return [Boolean]
       def failed?
-        @outcomes.any? { |outcome| outcome.result.failed? }
+        @outcomes.any? do |outcome|
+          outcome.result.failed? || rule_findings(outcome.result).any?
+        end
+      end
+
+      # Total rule-pack findings on changed lines across all files.
+      #
+      # @return [Integer]
+      def rule_finding_count
+        @outcomes.sum { |outcome| rule_findings(outcome.result).size }
       end
 
       # @return [Integer]
@@ -84,6 +95,13 @@ module Kotoshu
       end
 
       private
+
+      # Rule-pack findings attached to a result (empty without a profile).
+      #
+      # @return [Array<Hash>]
+      def rule_findings(result)
+        Array(result.metadata && result.metadata[:rule_findings])
+      end
 
       def applications
         @outcomes.filter_map(&:application)
@@ -148,11 +166,20 @@ module Kotoshu
           line = Documents::SourcePosition.line_for_offset(text, error.position || 0)
           lines.include?(line)
         end
+        metadata = (result.metadata || {}).dup
+        if metadata[:rule_findings]
+          metadata[:rule_findings] = metadata[:rule_findings].select do |finding|
+            line = finding[:line] ||
+              Documents::SourcePosition.line_for_offset(text, finding[:start_offset] || 0)
+            lines.include?(line)
+          end
+        end
         Models::Result::DocumentResult.new(
           file: result.file,
           errors: kept,
           suppressed_errors: result.suppressed_errors,
-          word_count: result.word_count
+          word_count: result.word_count,
+          metadata: metadata
         )
       end
 

@@ -153,6 +153,35 @@ RSpec.describe "kotoshu check developer workflow (issue #527)" do
       expect(stdout).to include("langauge")
     end
 
+    it "reports rule-pack findings only on changed lines with --profile" do
+      git!(@repo, "checkout", "--", "essay.txt")
+      File.write(File.join(@repo, "essay.txt"),
+                 "Hello wrold here.\nThis must be clean.\nAnother recieve here.\n")
+      git!(@repo, "add", "essay.txt")
+      git!(@repo, "commit", "-qm", "Add a rule violation")
+      File.write(File.join(@repo, "essay.txt"),
+                 "Hello wrold here.\nThis must be clean.\nAnother recieve here.\n" \
+                 "The value must be set with langauge.\n")
+
+      stdout, stderr, status = run_kotoshu("check", "--diff", "HEAD", "--language", "en",
+                                           "--profile", "iso", chdir: @repo)
+      expect(status.exitstatus).to eq(1), stderr
+      expect(stdout).to include("ISO_SHALL_NOT_MUST")
+      expect(stdout).to include("line 4")
+      expect(stdout).not_to include("line 2")
+      expect(stdout).not_to include("wrold")
+      expect(stdout).not_to include("recieve")
+
+      stdout, stderr, status = run_kotoshu("check", "--diff", "HEAD", "--language", "en",
+                                           "--profile", "iso", "--format", "json", chdir: @repo)
+      expect(status.exitstatus).to eq(1), stderr
+      payload = Yeptris::JSON.load(stdout)
+      expect(payload["ruleFindingCount"]).to eq(1)
+      finding = payload["files"].first["ruleFindings"].first
+      expect(finding["rule_id"]).to eq("ISO_SHALL_NOT_MUST")
+      expect(finding["line"]).to eq(4)
+    end
+
     it "rejects an invalid revision with a usage error" do
       _stdout, stderr, status = run_kotoshu("check", "--diff", "no-such-rev", "--language", "en",
                                             chdir: @repo)

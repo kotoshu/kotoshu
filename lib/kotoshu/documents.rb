@@ -25,6 +25,8 @@ module Kotoshu
     autoload :TextNode, "kotoshu/documents/text_node"
     autoload :Document, "kotoshu/documents/document"
     autoload :PlainTextDocument, "kotoshu/documents/plain_text_document"
+    autoload :AsciidocDocument, "kotoshu/documents/asciidoc_document"
+    autoload :MarkdownDocument, "kotoshu/documents/markdown_document"
     autoload :Suppressions, "kotoshu/documents/suppressions"
 
     @parsers = {}
@@ -92,7 +94,11 @@ module Kotoshu
       # @return [Class, nil]
       def parser_for(format)
         ensure_plugins_discovered!
-        @parsers[format.to_sym]
+        key = format.to_sym
+        @parsers[key] || case key
+                         when :asciidoc, :adoc then AsciidocDocument
+                         when :markdown, :md, :mdx then MarkdownDocument
+                         end
       end
 
       # List every registered format symbol.
