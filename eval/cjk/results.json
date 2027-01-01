@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "generated_at": "2027-01-01T18:31:05Z",
+    "kotoshu_version": "1.0.24",
+    "lexicon": "kotoshu/frequency-list-kelly data/zh-Hans-CN.json",
+    "lexicon_words": 90380,
+    "variant": "zh-Hans-CN",
+    "pinyin_table": "lib/kotoshu/data/confusion/pinyin.json (CC-CEDICT pinyin column, CC-BY-SA 4.0)",
+    "method": "error spans aligned by common prefix/suffix; equal-length spans classified at strict/toneless/fuzzy pinyin levels; candidates generated over the variant-pure frequency list ranked by (substitutions, frequency rank); aggregate counts only"
+  },
+  "datasets": {
+    "cscd_ns_test": {
+      "dataset": "CSCD-NS test",
+      "rows_read": 5000,
+      "unchanged": 2697,
+      "edited": 2303,
+      "edited_rate": 0.4606,
+      "equal_length_spans": 2303,
+      "insertion_spans": 0,
+      "deletion_spans": 0,
+      "substitution_counts": {
+        "1": 2101,
+        "2": 185,
+        "3": 13,
+        "4": 2,
+        "5": 2
+      },
+      "span_homophone_reachable": {
+        "strict": {
+          "count": 1315,
+          "rate_of_equal_length": 0.571
+        },
+        "toneless": {
+          "count": 1904,
+          "rate_of_equal_length": 0.8267
+        },
+        "fuzzy": {
+          "count": 2045,
+          "rate_of_equal_length": 0.888
+        }
+      },
+      "character_pairs": 2528,
+      "character_pair_homophone_rate": {
+        "strict": {
+          "count": 1479,
+          "rate": 0.585
+        },
+        "toneless": {
+          "count": 2122,
+          "rate": 0.8394
+        },
+        "fuzzy": {
+          "count": 2266,
+          "rate": 0.8964
+        }
+      },
+      "character_candidates_single_change": {
+        "strict": {
+          "evaluated": 2091,
+          "hits": 1248,
+          "recall_at_1": 0.2774,
+          "recall_at_5": 0.5117,
+          "recall_at_10": 0.572
+        },
+        "toneless": {
+          "evaluated": 2091,
+          "hits": 1747,
+          "recall_at_1": 0.2869,
+          "recall_at_5": 0.594,
+          "recall_at_10": 0.714
+        },
+        "fuzzy": {
+          "evaluated": 2091,
+          "hits": 1865,
+          "recall_at_1": 0.2319,
+          "recall_at_5": 0.5681,
+          "recall_at_10": 0.6915
+        }
+      },
+      "word_spans_in_lexicon": 91,
+      "word_spans_out_of_lexicon": 111,
+      "word_spans_over_substitution_budget": 0,
+      "word_candidates": {
+        "strict": {
+          "evaluated": 91,
+          "hits": 19,
+          "recall_at_1": 0.0989,
+          "recall_at_5": 0.2088,
+          "recall_at_10": 0.2088
+        },
+        "toneless": {
+          "evaluated": 91,
+          "hits": 66,
+          "recall_at_1": 0.3516,
+          "recall_at_5": 0.7033,
+          "recall_at_10": 0.7253
+        },
+        "fuzzy": {
+          "evaluated": 91,
+          "hits": 78,
+          "recall_at_1": 0.2967,
+          "recall_at_5": 0.8132,
+          "recall_at_10": 0.8462
+        }
+      },
+      "candidate_latency_ms_mean": 0.066
+    },
+    "lcsts_ime_2m_sample": {
+      "dataset": "LCSTS-IME-2M stride 100",
+      "rows_read": 20300,
+      "unchanged": 2651,
+      "edited": 17649,
+      "edited_rate": 0.8694,
+      "equal_length_spans": 17649,
+      "insertion_spans": 0,
+      "deletion_spans": 0,
+      "substitution_counts": {
+        "1": 9094,
+        "2": 6034,
+        "3": 2069,
+        "4": 419,
+        "5": 25,
+        "6": 4,
+        "7": 2,
+        "10": 1,
+        "11": 1
+      },
+      "span_homophone_reachable": {
+        "strict": {
+          "count": 4572,
+          "rate_of_equal_length": 0.2591
+        },
+        "toneless": {
+          "count": 13803,
+          "rate_of_equal_length": 0.7821
+        },
+        "fuzzy": {
+          "count": 15094,
+          "rate_of_equal_length": 0.8552
+        }
+      },
+      "character_pairs": 29229,
+      "character_pair_homophone_rate": {
+        "strict": {
+          "count": 11298,
+          "rate": 0.3865
+        },
+        "toneless": {
+          "count": 25157,
+          "rate": 0.8607
+        },
+        "fuzzy": {
+          "count": 26545,
+          "rate": 0.9082
+        }
+      },
+      "character_candidates_single_change": {
+        "strict": {
+          "evaluated": 9071,
+          "hits": 3553,
+          "recall_at_1": 0.2236,
+          "recall_at_5": 0.3577,
+          "recall_at_10": 0.3815
+        },
+        "toneless": {
+          "evaluated": 9071,
+          "hits": 7661,
+          "recall_at_1": 0.3516,
+          "recall_at_5": 0.6822,
+          "recall_at_10": 0.7703
+        },
+        "fuzzy": {
+          "evaluated": 9071,
+          "hits": 8166,
+          "recall_at_1": 0.3148,
+          "recall_at_5": 0.6354,
+          "recall_at_10": 0.7667
+        }
+      },
+      "word_spans_in_lexicon": 3336,
+      "word_spans_out_of_lexicon": 5219,
+      "word_spans_over_substitution_budget": 39,
+      "word_candidates": {
+        "strict": {
+          "evaluated": 3297,
+          "hits": 480,
+          "recall_at_1": 0.1034,
+          "recall_at_5": 0.1438,
+          "recall_at_10": 0.1453
+        },
+        "toneless": {
+          "evaluated": 3297,
+          "hits": 2579,
+          "recall_at_1": 0.4568,
+          "recall_at_5": 0.7671,
+          "recall_at_10": 0.781
+        },
+        "fuzzy": {
+          "evaluated": 3297,
+          "hits": 2823,
+          "recall_at_1": 0.3955,
+          "recall_at_5": 0.8089,
+          "recall_at_10": 0.8505
+        }
+      },
+      "candidate_latency_ms_mean": 0.212
+    }
+  }
+}

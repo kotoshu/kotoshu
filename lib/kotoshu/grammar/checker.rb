@@ -36,6 +36,7 @@ module Kotoshu
         @profile = profile.nil? ? nil : profile.to_s
         @format = normalize_format(format)
         @include_disabled = include_disabled
+        @custom_rules = !rules.nil?
         @rules = rules || load_rules
         @tagger = tagger
         @mask_unknown = mask_unknown
@@ -105,6 +106,11 @@ module Kotoshu
             errors << map_and_enrich(neural_error, nil, view)
           end
         end
+        if spacing_enabled?
+          spacing_errors(view.source_text).each do |error|
+            errors << enrich_spacing(error, view)
+          end
+        end
         document_rules.each do |rule|
           rule.check_view(view).each { |error| errors << enrich_document(error, rule, view) }
         end
@@ -161,6 +167,27 @@ module Kotoshu
       end
 
       private
+
+      # Korean spacing rule tier (issue #531): applied for ko when the
+      # caller did not pass an explicit rule list.
+      def spacing_enabled?
+        @language.to_s.split("-").first == "ko" && !@custom_rules
+      end
+
+      def spacing_errors(text)
+        Grammar::KoreanSpacing.new(dictionary: spacing_dictionary).check(text)
+      end
+
+      # The Korean dictionary when the language is set up, nil otherwise
+      # (the tier skips its dictionary-gated auxiliary rule without it).
+      def spacing_dictionary
+        require "kotoshu"
+        Kotoshu::Dictionary::Repository.resolve(
+          language: @language, want: %i[spelling]
+        ).dictionary
+      rescue StandardError
+        nil
+      end
 
       def load_rules
         if @profile && @profile != RulePacks::DEFAULT_NAME
@@ -242,6 +269,18 @@ module Kotoshu
 
       # Enrich a document-scoped finding, mapping prose offsets to the
       # source unless the check already reported source offsets.
+      # Enrich a Korean spacing finding: source offsets are already in
+      # source coordinates; add line/column, severity and rationale so it
+      # has the same shape as every other finding.
+      def enrich_spacing(error, view)
+        result = error.dup
+        add_position(result, result[:start_offset], view)
+        result[:severity] = "warning"
+        result[:rationale] =
+          "Korean spacing rule tier (original rules/ko/spacing.yml, precision-first, verified on clean text)"
+        result
+      end
+
       def enrich_document(error, rule, view)
         source_offsets = error.delete(:source_offsets)
         start_offset = source_offsets ? error[:start_offset] : view.source_offset(error[:start_offset])
