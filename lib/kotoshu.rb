@@ -359,9 +359,60 @@ module Kotoshu
   #   Kotoshu.grammar_check("He go to school.")
   #   # => [{ rule_id: "EN_SV_AGREEMENT_3SG", start_offset: 3, ...,
   #   #       suggestions: ["goes"] }]
-  def self.grammar_check(text, language: "en")
-    Grammar::Checker.new(language: language.to_s).check(text)
+  def self.grammar_check(text, language: "en", profile: nil, rules: nil, format: :plain)
+    grammar_checker(language: language, profile: profile, rules: rules,
+                    format: format).check(text)
   end
+
+  # Check text against a rule pack and return the full result: the
+  # findings plus the document-level readability report (nil for packs
+  # that do not compute one).
+  #
+  # @param text [String] text or document source
+  # @param language [String, Symbol] language code (default "en")
+  # @param profile [String, Symbol, nil] named pack (+iso+, +oiml+,
+  #   +legal+, +default+)
+  # @param rules [String, Symbol, Array<String>, nil] a pack name or
+  #   explicit rule ids (see {.rule_packs})
+  # @param format [Symbol] +:plain+ (default), +:asciidoc+ to check only
+  #   the prose of an AsciiDoc/Metanorma source, +:markdown+, or +:auto+
+  # @return [Hash] { findings: Array<Hash>, readability: Hash, nil }
+  def self.grammar_result(text, language: "en", profile: nil, rules: nil, format: :plain)
+    grammar_checker(language: language, profile: profile, rules: rules,
+                    format: format).result(text)
+  end
+
+  # Every selectable rule pack with its title, description and rule
+  # documentation (ids, rationale, examples).
+  #
+  # @return [Array<Hash>]
+  def self.rule_packs
+    Grammar::RulePacks.describe_all
+  end
+
+  # One rule pack's documentation.
+  #
+  # @param name [String, Symbol]
+  # @return [Hash]
+  def self.rule_pack(name)
+    Grammar::RulePacks.describe(name)
+  end
+
+  # Build the Checker for a profile/rules selection.
+  #
+  # @api private
+  def self.grammar_checker(language: "en", profile: nil, rules: nil, format: :plain)
+    lang = language.to_s
+    if profile.nil? && (rules.is_a?(String) || rules.is_a?(Symbol)) &&
+        Grammar::RulePacks.pack?(rules)
+      profile = rules
+      rules = nil
+    end
+    resolved_rules = rules.nil? ? nil : Grammar::RulePacks.resolve(rules, language: lang)
+    Grammar::Checker.new(language: lang, profile: profile, rules: resolved_rules,
+                         format: format)
+  end
+  private_class_method :grammar_checker
 
   # Correct text with a shipped neural grammar model (the GECToR-style
   # tagger). The model directory holds the artifact's files
