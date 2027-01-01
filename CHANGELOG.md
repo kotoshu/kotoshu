@@ -77,6 +77,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is cached; the opt-in learner profile stores records as local JSON
   under `~/.config/kotoshu/learner-profile.json` with no upload path.
   See `docs/explainable-edits.md`.
+- Plain-language and accessibility tier (issue #530): the original
+  `plain` rule pack, selected with `kotoshu check --profile plain` or
+  `Kotoshu.grammar_check` / `Kotoshu.grammar_result` (`profile: :plain`),
+  covers sentence length, long paragraphs, passive voice (a
+  part-of-speech pattern, not a word list), nominalisations, complex
+  words outside the top 1,000 frequency band, undefined acronyms, double
+  negatives, nested clauses and negative contractions. Every finding
+  carries the advisory WCAG 3.1 relation it relates to in `wcag` and its
+  rationale; the relation is advisory, not a conformance claim.
+  `Kotoshu.readability` and the `readability` block of the plain profile
+  report document and per-paragraph scores — Flesch Reading Ease,
+  Flesch-Kincaid grade, LIX, Automated Readability Index and Coleman-Liau
+  Index — with the formula and language applicability named (syllable
+  scores for English only; character-based scores for every language),
+  in JSON and SARIF; the reference implementation fixtures live in
+  `spec/fixtures/readability-fixtures.json`. Design, formulas and limits
+  in `docs/plain-language.md`.
+- Standards and legal rule packs (issue #524): named rule tiers selectable
+  with `kotoshu check --profile` (or `--rules`, a pack name or comma-
+  separated rule ids) and through `Kotoshu.grammar_check` /
+  `Kotoshu.grammar_result` (`profile:` / `rules:`): `iso` (ISO/IEC house
+  style: shall versus must and will, standard reference forms, unit and
+  date style, heading sentence case, defined-term consistency, explicit
+  cross-references, heading numbering), `oiml` (OIML SMART writing style:
+  agent-stated requirements, complete sentences, no fragments, no coined
+  labels, no marketing register, no contractions) and `legal` (shall/may/
+  must obligations, defined terms, cross-reference forms, numbered lists
+  and headings, no contractions). All rules are original YAML loaded
+  through `Kotoshu::Grammar::RuleLoader`; every rule has a stable id, a
+  rationale and a bad/good example pair, and `Kotoshu.rule_packs` /
+  `Kotoshu.rule_pack(name)` expose the documentation. The JSON output adds
+  `profile`, `ruleFindingCount` and `ruleFindings`, SARIF adds results and
+  rule descriptors with the rationale, and inline ignore directives accept
+  rule ids (`kotoshu:disable-next-line ISO_SHALL_NOT_MUST`).
+- AsciiDoc/Metanorma prose checking (issue #524):
+  `Kotoshu::Documents::AsciidocDocument` (and `MarkdownDocument` for
+  `.md`) tokenize a document into exact source slices, skipping source,
+  listing, literal and passthrough blocks, attribute entries, comments and
+  inline code; findings carry source offsets, line and column. The
+  `Kotoshu::Tasks::MetanormaTask` / `RuleTask` Rake hook runs a pack over
+  AsciiDoc sources without a spelling dictionary and fails the build on
+  error-severity findings. Design and rule reference in
+  `docs/rule-packs.md`.
 - Model Context Protocol server over stdio (issue #520):
   `Kotoshu::Mcp::Server` serves newline-delimited JSON-RPC 2.0 on
   stdin/stdout with four read-only tools — `check_text` (spelling with

@@ -1,0 +1,202 @@
+# OIML SMART writing-style rule pack (issue #524). Original rules:
+# complete sentences, agent stated, no fragments, no coined labels,
+# no marketing register.
+
+- id: OIML_AGENT_STATED
+  name: Requirement states its agent
+  category: style
+  severity: error
+  language: en
+  matcher: document
+  check: agent_stated
+  message: "State who is responsible: name the agent before the modal ('{{modal}}')"
+  rationale: >-
+    A requirement is an obligation on a named party; starting the
+    sentence with the modal leaves the agent unstated.
+  suggestions: []
+  examples:
+    - bad: "Shall be kept dry after calibration."
+      good: "The manufacturer shall keep the instrument dry after calibration."
+
+- id: OIML_COMPLETE_SENTENCE
+  name: Complete sentence
+  category: style
+  severity: error
+  language: en
+  matcher: document
+  check: terminal_punctuation
+  message: "Write complete sentences ending with a full stop: '{{sentence}}'"
+  rationale: >-
+    Each requirement is a complete statement; an unterminated fragment
+    can merge into the next requirement when the text is processed.
+  suggestions: []
+  examples:
+    - bad: "Keep the instrument dry after calibration"
+      good: "Keep the instrument dry after calibration."
+
+- id: OIML_NO_FRAGMENTS
+  name: No fragments
+  category: style
+  severity: error
+  language: en
+  matcher: document
+  check: sentence_fragment
+  message: "Sentence fragment: add a subject and a finite verb ('{{sentence}}')"
+  verb_hints:
+    - add
+    - apply
+    - avoid
+    - build
+    - cache
+    - call
+    - check
+    - create
+    - decode
+    - define
+    - delete
+    - detect
+    - enable
+    - encode
+    - ensure
+    - expose
+    - fetch
+    - filter
+    - find
+    - generate
+    - handle
+    - include
+    - install
+    - invoke
+    - keep
+    - limit
+    - load
+    - manage
+    - match
+    - merge
+    - migrate
+    - note
+    - opt
+    - parse
+    - prevent
+    - print
+    - provide
+    - publish
+    - raise
+    - read
+    - record
+    - remove
+    - render
+    - replace
+    - report
+    - require
+    - resolve
+    - return
+    - run
+    - scan
+    - set
+    - show
+    - skip
+    - sort
+    - specify
+    - split
+    - start
+    - stop
+    - store
+    - support
+    - test
+    - thread
+    - track
+    - train
+    - update
+    - use
+    - verify
+    - write
+  rationale: >-
+    A fragment carries no assertion; the reader cannot tell whether it
+    is a requirement, a condition or a caption.
+  suggestions: []
+  examples:
+    - bad: "The instrument in the protective case."
+      good: "The instrument is kept in the protective case."
+
+- id: OIML_NO_COINED_LABELS
+  name: No coined labels
+  category: style
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words:
+      - "so-called"
+      - "so called"
+      - "what we call"
+      - "what is called"
+      - "what is termed"
+      - "what we term"
+  message: "Avoid coined labels: name the object, property or test directly"
+  rationale: >-
+    A coined label names nothing measurable; the reader must remember
+    the author's shorthand instead of the requirement.
+  suggestions: []
+  examples:
+    - bad: "The so-called smart-mode reduces drift."
+      good: "The automatic zeroing mode reduces drift."
+
+- id: OIML_MARKETING_REGISTER
+  name: No marketing register
+  category: style
+  severity: error
+  language: en
+  matcher: word_list
+  pattern:
+    words:
+      - seamless
+      - seamlessly
+      - robust
+      - robustly
+      - comprehensive
+      - comprehensively
+      - significant
+      - significantly
+      - enhanced
+      - powerful
+      - world-class
+      - leverage
+      - leverages
+      - streamline
+      - streamlines
+      - empower
+      - empowers
+      - cutting-edge
+      - state-of-the-art
+      - revolutionary
+      - best-in-class
+      - game-changing
+      - unparalleled
+      - innovative
+      - synergy
+      - holistic
+  message: "Marketing register: state the property, test or outcome directly"
+  rationale: >-
+    Technical text states properties and outcomes that can be tested;
+    promotional adjectives carry no requirement and cannot be verified.
+  suggestions: []
+  examples:
+    - bad: "The robust design provides seamless operation."
+      good: "The design keeps the reading stable from 5 °C to 40 °C."
+
+- id: OIML_CONTRACTIONS
+  name: No contractions
+  category: style
+  severity: error
+  language: en
+  matcher: document
+  check: contractions
+  policy: forbid
+  message: "Avoid contractions in formal technical text: write '{{expansion}}'"
+  rationale: >-
+    Standards text is read in translation and by non-native readers;
+    expanded forms translate and parse more reliably.
+  examples:
+    - bad: "The device shouldn't drift during the test."
+      good: "The device should not drift during the test."
