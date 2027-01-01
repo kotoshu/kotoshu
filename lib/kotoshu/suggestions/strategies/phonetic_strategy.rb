@@ -20,6 +20,9 @@ module Kotoshu
         # @param name [String, Symbol] Name of the strategy
         # @param config [Hash] Configuration options
         # @option config [Symbol] algorithm The algorithm to use (:soundex or :metaphone)
+        # @option config [Symbol] phonetic_algorithm Fallback algorithm name
+        #   from Configuration (`KOTOSHU_PHONETIC_ALGORITHM`); an explicit
+        #   +algorithm:+ wins
         # @option config [Integer] max_results Maximum results to return
         def initialize(name: :phonetic, **config)
           super
@@ -31,11 +34,16 @@ module Kotoshu
         # @return [SuggestionSet] Suggestions with same phonetic code
         def generate(context)
           word = context.word
-          algorithm = get_config(:algorithm, :soundex)
+          algorithm = resolve_algorithm
           max_dist = 2
 
-          # Get phonetic code for input word
-          word_code = phonetic_code(word, algorithm)
+          # Get phonetic code for input word. A Metaphone code is ""
+          # for letter-less (non-A-Z) input; matching every other ""
+          # key would hand back arbitrary non-Latin words for free, so
+          # an empty Metaphone key yields no candidates. (Soundex keeps
+          # its historical empty-code semantics.)
+          word_code = phonetic_code(word, algorithm, metaphone_language(context))
+          return SuggestionSet.empty if algorithm == :metaphone && word_code.empty?
 
           # Find words with same phonetic code
           results = []
@@ -66,13 +74,39 @@ module Kotoshu
 
         private
 
+        # Resolve the configured phonetic algorithm: an explicit
+        # +algorithm:+ option wins; otherwise the Configuration-supplied
+        # +phonetic_algorithm+; otherwise Soundex (the historical
+        # default). Unknown names fall back to Soundex.
+        #
+        # @return [Symbol]
+        def resolve_algorithm
+          raw = get_config(:algorithm) || get_config(:phonetic_algorithm) || :soundex
+          algorithm = raw.to_sym
+          ALGORITHMS.include?(algorithm) ? algorithm : :soundex
+        end
+
+        # Language used to pick the Metaphone rule set; the dictionary's
+        # own language code wins, then the strategy's configured
+        # +language_code+, then English.
+        #
+        # @param context [Context] The suggestion context
+        # @return [String] Base language code ("en", "de", ...)
+        def metaphone_language(context)
+          dictionary = context.dictionary
+          code = dictionary.language_code if dictionary.respond_to?(:language_code)
+          code = get_config(:language_code) if code.nil? || code.to_s.empty?
+          base = code.to_s.split(/[-_]/).first
+          base.nil? || base.empty? ? "en" : base
+        end
+
         # Yield each dictionary word paired with its phonetic code, in
-        # word-list order. For Soundex over a Dictionary::Base backend
-        # the codes come from the dictionary's memoized sweep index
-        # ({Dictionary::Base#sweep_index}) — one Soundex per word for
-        # the dictionary's lifetime instead of one per sweep. Every
-        # other combination (ad-hoc Hash/Array dictionaries, Metaphone)
-        # computes each code live, exactly as before.
+        # word-list order. For Soundex and Metaphone over a
+        # Dictionary::Base backend the codes come from the dictionary's
+        # memoized sweep index ({Dictionary::Base#sweep_index}) — one
+        # code per word for the dictionary's lifetime instead of one
+        # per sweep (the Metaphone table is built lazily on first use).
+        # Ad-hoc Hash/Array dictionaries compute each code live.
         #
         # @param context [Context] The suggestion context
         # @param algorithm [Symbol] The phonetic algorithm
@@ -80,7 +114,16 @@ module Kotoshu
         # @return [void]
         def each_phonetic_pair(context, algorithm)
           dictionary = context.dictionary
-          if algorithm == :soundex && dictionary.is_a?(Kotoshu::Dictionary::Base)
+          if algorithm == :metaphone
+            language = metaphone_language(context)
+            if dictionary.is_a?(Kotoshu::Dictionary::Base)
+              dictionary.sweep_index.each_with_metaphone(language) { |*pair| yield(*pair) }
+            else
+              dictionary_words(context).each do |dict_word|
+                yield dict_word, phonetic_code(dict_word, algorithm, language)
+              end
+            end
+          elsif dictionary.is_a?(Kotoshu::Dictionary::Base)
             dictionary.sweep_index.each_with_soundex { |*pair| yield(*pair) }
           else
             dictionary_words(context).each do |dict_word|
@@ -93,13 +136,12 @@ module Kotoshu
         #
         # @param word [String] The word
         # @param algorithm [Symbol] The algorithm to use
+        # @param language [String] Language code for Metaphone rule selection
         # @return [String] The phonetic code
-        def phonetic_code(word, algorithm = :soundex)
+        def phonetic_code(word, algorithm = :soundex, language = "en")
           case algorithm
-          when :soundex
-            soundex_code(word)
           when :metaphone
-            metaphone_code(word)
+            metaphone_code(word, language)
           else
             soundex_code(word)
           end
@@ -126,143 +168,23 @@ module Kotoshu
 
         # Calculate Metaphone code for a word.
         #
-        # Metaphone is an improved phonetic algorithm developed by
-        # Lawrence Philips in 1990.
+        # Delegates to {Algorithms::Metaphone}, the original
+        # Metaphone-class encoder for English and German. Unlike the
+        # Soundex key the code is unbounded and keeps the pronounced
+        # consonant classes ("SM0" for Smith/Smyth, "NT" for
+        # night/knight, "XMT" for Schmidt/Schmitt under the German
+        # rules).
         #
         # @param word [String] The word
+        # @param language [String, Symbol] Language code (de selects the
+        #   German rules)
         # @return [String] The Metaphone code
         #
         # @example
-        #   metaphone_code("Schmidt")  # => "XMT"
-        #   metaphone_code("Smith")    # => "SM0"
-        def metaphone_code(word)
-          return "" if word.nil? || word.empty?
-
-          word = word.upcase.gsub(/[^A-Z]/, "")
-          return "" if word.empty?
-
-          # Metaphone rules (simplified implementation)
-          code = ""
-          i = 0
-          length = word.length
-
-          while i < length && code.length < 4
-            char = word[i]
-            next_char = i + 1 < length ? word[i + 1] : ""
-
-            case char
-            when "A", "E", "I", "O", "U"
-              # Vowels are only encoded at the beginning
-              code += char if i.zero?
-            when "B"
-              code += "B"
-            when "C"
-              if next_char == "H" && i + 2 < length && %w[A E I O U].include?(word[i + 2])
-                # "CH" followed by vowel => "X"
-                code += "X"
-                i += 1
-              elsif next_char == "I" && i + 2 < length && word[i + 2] == "A"
-                # "CIA" => "X"
-                code += "X"
-                i += 2
-              elsif %w[S G].include?(next_char)
-                # "CS", "CG" => "X"
-                code += "X"
-                i += 1
-              else
-                code += "K"
-              end
-            when "D"
-              if next_char == "G" && i + 2 < length && %w[I E Y].include?(word[i + 2])
-                # "DG" followed by I, E, Y => "J"
-                code += "J"
-                i += 1
-              else
-                code += "T"
-              end
-            when "F"
-              code += "F"
-            when "G"
-              if next_char == "H"
-                # "GH" => silent unless at beginning or after vowel
-                if i.zero?
-                  code += "K"
-                  i += 1
-                end
-              elsif next_char == "N"
-                # "GN" => "N" (silent G)
-                i += 1
-              elsif next_char == "N" && i + 2 < length && word[i + 2] == "E" && i + 3 < length && word[i + 3] == "D"
-                # "GNED" => "N" (silent G)
-                i += 3
-              else
-                code += "K"
-              end
-            when "H"
-              # H is silent unless at beginning
-              code += "H" if i.zero?
-            when "J"
-              code += "J"
-            when "K"
-              code += "K"
-              i += 1 if next_char == "N" # "KN" => "N"
-            when "L"
-              code += "L"
-            when "M"
-              code += "M"
-            when "N"
-              code += "N"
-            when "P"
-              if next_char == "H"
-                # "PH" => "F"
-                code += "F"
-                i += 1
-              else
-                code += "P"
-              end
-            when "Q"
-              code += "K"
-            when "R"
-              code += "R"
-            when "S"
-              if next_char == "H"
-                # "SH" => "X"
-                code += "X"
-                i += 1
-              elsif next_char == "I" && i + 2 < length && word[i + 2] == "O"
-                # "SIO" or "SIA" => "X"
-                code += "X"
-                i += 2
-              else
-                code += "S"
-              end
-            when "T"
-              if next_char == "I" && i + 2 < length && %w[O A].include?(word[i + 2])
-                # "TIO" or "TIA" => "X"
-                code += "X"
-                i += 2
-              elsif next_char == "H"
-                # "TH" => "0"
-                code += "0"
-                i += 1
-              else
-                code += "T"
-              end
-            when "V"
-              code += "F"
-            when "W", "Y"
-              # W and Y are semi-vowels, only encode at beginning
-              code += char if i.zero?
-            when "X"
-              code += "KS"
-            when "Z"
-              code += "S"
-            end
-
-            i += 1
-          end
-
-          code[0...4] # Max 4 characters
+        #   metaphone_code("Smith")  # => "SM0"
+        #   metaphone_code("Schmidt", "de") # => "XMT"
+        def metaphone_code(word, language = "en")
+          Algorithms::Metaphone.code(word, language: language)
         end
 
         # Calculate Damerau-Levenshtein edit distance.

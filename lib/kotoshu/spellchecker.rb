@@ -82,7 +82,8 @@ module Kotoshu
         dict,
         language_code: @resource_bundle&.language || @config.language || dict&.language_code,
         max_suggestions: max_suggestions,
-        algorithms: @config.suggestion_algorithms
+        algorithms: @config.suggestion_algorithms,
+        phonetic_algorithm: @config.phonetic_algorithm
       )
 
       # Backend selection (plan 66): when active, correct?/suggest run on
@@ -148,7 +149,36 @@ module Kotoshu
       # the C1 harness measures. Native suggest order is ungoverned for
       # every language outside the en-only conformance vectors.
       base = @generator.generate(word, max_suggestions: max_suggestions)
-      merge_typo_retrieval(base, word, max_suggestions: max_suggestions)
+      result = merge_typo_retrieval(base, word, max_suggestions: max_suggestions)
+      apply_personalization(result, word)
+    end
+
+    # Reorder the generated slate with the opt-in local learner
+    # ({Personalization}). Off by default: when
+    # {Configuration#personalization} is false this is a byte-identical
+    # passthrough (the input set object is returned untouched). When
+    # enabled and the learner has nothing for this word, {Personalization.rerank}
+    # returns the base set unchanged too.
+    #
+    # @param set [Suggestions::SuggestionSet] The generated slate
+    # @param word [String] The typed (misspelled) word
+    # @return [Suggestions::SuggestionSet]
+    def apply_personalization(set, word)
+      return set unless @config.personalization
+
+      Kotoshu::Personalization.rerank(
+        set, typo: word, language: suggestion_language_code
+      )
+    end
+
+    # Base language code used for per-language personalization signals
+    # ("en-US" -> "en").
+    #
+    # @return [String]
+    def suggestion_language_code
+      code = (@resource_bundle&.language || @config.language).to_s
+      base = code.split(/[-_]/).first
+      base.nil? || base.empty? ? "en" : base
     end
 
     # Merge the opt-in typo-retrieval slate (plan 131) AHEAD of the
@@ -372,7 +402,8 @@ module Kotoshu
         dict,
         language_code: @resource_bundle&.language || @config.language || dict&.language_code,
         max_suggestions: @config.max_suggestions,
-        algorithms: @config.suggestion_algorithms
+        algorithms: @config.suggestion_algorithms,
+        phonetic_algorithm: @config.phonetic_algorithm
       )
       @native_backend = NativeBackend.resolve(
         dictionary: dict,

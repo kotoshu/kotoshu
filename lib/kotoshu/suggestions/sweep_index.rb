@@ -132,6 +132,44 @@ module Kotoshu
         end
         nil
       end
+
+      # Metaphone code of the word at +idx+ for +language+, computed on
+      # first use and memoized for the index's lifetime. The Soundex
+      # codes are built eagerly (the default strategy); the Metaphone
+      # table is built lazily so an index that never selects
+      # +algorithm: :metaphone+ pays nothing for it.
+      #
+      # @param idx [Integer] Word index
+      # @param language [String, Symbol] Language code ("de" selects the
+      #   German rules, anything else the English rules)
+      # @return [String] The frozen Metaphone code
+      def metaphone(idx, language: "en")
+        metaphone_codes(language)[idx]
+      end
+
+      # Yield every word with its memoized Metaphone code.
+      #
+      # @param language [String, Symbol] Language code
+      # @yield [String, String] Each word and its Metaphone code
+      # @return [void]
+      def each_with_metaphone(language = "en")
+        codes = metaphone_codes(language)
+        @words.each_with_index do |word, idx|
+          yield word, codes[idx]
+        end
+        nil
+      end
+
+      private
+
+      # Memoized per-language Metaphone table, built on first use.
+      def metaphone_codes(language)
+        @metaphone_codes ||= {}
+        key = language.to_s.downcase
+        @metaphone_codes[key] ||= @words.map do |word|
+          Algorithms::Metaphone.code(word, language: key).freeze
+        end
+      end
     end
   end
 end

@@ -168,4 +168,55 @@ RSpec.describe Kotoshu::Suggestions::Strategies::PhoneticStrategy do
       expect(unknown).to eq(default)
     end
   end
+
+  describe "Metaphone encoder integration" do
+    let(:soundalike_dictionary) do
+      Kotoshu::Dictionary::PlainText.from_words(
+        %w[phone fone write rite],
+        language_code: "en"
+      )
+    end
+
+    let(:german_dictionary) do
+      Kotoshu::Dictionary::PlainText.from_words(
+        %w[Schmidt Schmitt Mueller Straße Strasse],
+        language_code: "de"
+      )
+    end
+
+    def context_for_dictionary(dictionary)
+      ->(word) { Kotoshu::Suggestions::Context.new(word: word, dictionary: dictionary) }
+    end
+
+    it "matches sound-alike words the Soundex key would not equate" do
+      strategy = described_class.new(algorithm: :metaphone)
+      result = strategy.generate(context_for_dictionary(soundalike_dictionary).call("fone"))
+      expect(result.to_words).to include("phone")
+    end
+
+    it "uses the German rules when the dictionary language is German" do
+      strategy = described_class.new(algorithm: :metaphone)
+      result = strategy.generate(context_for_dictionary(german_dictionary).call("schmid"))
+      expect(result.to_words).to include("schmidt", "schmitt")
+    end
+
+    it "accepts the algorithm from the Configuration-supplied phonetic_algorithm option" do
+      strategy = described_class.new(phonetic_algorithm: "metaphone")
+      result = strategy.generate(context_for_dictionary(soundalike_dictionary).call("fone"))
+      expect(result.to_words).to include("phone")
+    end
+
+    it "lets an explicit algorithm option win over phonetic_algorithm" do
+      strategy = described_class.new(algorithm: :soundex, phonetic_algorithm: "metaphone")
+      result = strategy.generate(context_for_dictionary(soundalike_dictionary).call("fone"))
+      # Soundex("fone") = F500; phone (P500) does not share the code.
+      expect(result.to_words).not_to include("phone")
+    end
+
+    it "returns no candidates when a Metaphone key is empty (letter-less input)" do
+      strategy = described_class.new(algorithm: :metaphone)
+      result = strategy.generate(context_for_dictionary(soundalike_dictionary).call("123"))
+      expect(result).to be_empty
+    end
+  end
 end

@@ -1253,6 +1253,7 @@ module Kotoshu
             suggestion = suggestions[choice]
             if suggestion
               accepted[index] = suggestion
+              Kotoshu::Personalization.record_accept(err.word, suggestion)
               puts "  → '#{err.word}' → '#{suggestion}' (recorded)"
               index += 1
             else
