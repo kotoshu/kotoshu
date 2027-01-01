@@ -19,5 +19,6 @@ module Kotoshu
     autoload :Capitalization, "kotoshu/algorithms/capitalization"
     autoload :EditDistance, "kotoshu/algorithms/edit_distance"
     autoload :Soundex, "kotoshu/algorithms/soundex"
+    autoload :Metaphone, "kotoshu/algorithms/metaphone"
   end
 end

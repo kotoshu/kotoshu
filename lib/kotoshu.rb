@@ -44,6 +44,7 @@ module Kotoshu
   autoload :Models, "kotoshu/models"
   autoload :Paths, "kotoshu/paths"
   autoload :PersonalDictionary, "kotoshu/personal_dictionary"
+  autoload :Personalization, "kotoshu/personalization"
   autoload :Plugins, "kotoshu/plugins"
   autoload :Postcorrect, "kotoshu/postcorrect"
   autoload :ProjectConfig, "kotoshu/project_config"

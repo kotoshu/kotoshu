@@ -19,6 +19,12 @@ require_relative 'spylls_test_helper'
 # else. Per-process path, so parallel/sequential runs never share one.
 ENV['KOTOSHU_PERSONAL_DIC'] ||= File.join(Dir.tmpdir, "kotoshu-spec-personal-#{Process.pid}.dic")
 
+# Hermetic local learner (#532): like the personal dictionary above,
+# keep any spec that enables personalization away from the developer's
+# real ~/.config/kotoshu/personalization.json. Per-process path so
+# parallel/sequential runs never share one.
+ENV['KOTOSHU_PERSONALIZATION_PATH'] ||= File.join(Dir.tmpdir, "kotoshu-spec-personalization-#{Process.pid}.json")
+
 # Load shared examples for foundation components
 require_relative 'support/shared_examples' if File.exist?(File.expand_path(
                                                             'support/shared_examples.rb', __dir__
