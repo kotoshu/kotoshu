@@ -45,7 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gate row 0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 at
   threshold 0.5 (0.6109 / 0.6200 at the dev-selected 0.25), with paired
   95% intervals excluding zero; the full sweep is in
-  `docs/calibration-sweep.md`. Not published yet.
+  `docs/calibration-sweep.md`. Shipped on `kotoshu/grammar-en` v0.6.0:
+  `accept_head.json` beside `serving.json` (`min_confidence` 0.8,
+  `accept_head` enabled at threshold 0.5); the benchmark harness decodes
+  0.0-floor gate rows with `ACCEPT_HEAD=0` (tagger alone), so the gate row
+  is unchanged at 0.6082 and the served row is re-measured at 0.6238
+  (P 0.7382, R 0.3852, 95% CI [0.6040, 0.6431]).
 - Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
   gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
   `.strings`/`.xcstrings` catalogs into segments preserving ids, line
