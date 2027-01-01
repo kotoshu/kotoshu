@@ -1,0 +1,297 @@
+[
+  {
+    "name": "simple",
+    "language": "en",
+    "text": "The cat sat on the mat. The dog ran fast.",
+    "expected": {
+      "words": 10,
+      "sentences": 2,
+      "syllables": 10,
+      "characters": 30,
+      "longWords": 0,
+      "fleschReadingEase": 117.16,
+      "fleschKincaidGrade": -1.84,
+      "lix": 5.0,
+      "automatedReadabilityIndex": -4.8,
+      "colemanLiauIndex": -4.08,
+      "language": "en",
+      "applicability": {
+        "fleschReadingEase": true,
+        "fleschKincaidGrade": true,
+        "lix": true,
+        "automatedReadabilityIndex": true,
+        "colemanLiauIndex": true
+      },
+      "formulas": {
+        "fleschReadingEase": "206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)",
+        "fleschKincaidGrade": "0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59",
+        "lix": "(words/sentences) + 100 * (longWords/words)",
+        "automatedReadabilityIndex": "4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43",
+        "colemanLiauIndex": "0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8"
+      },
+      "advisory": "Heuristic readability estimates; not a conformance test and not a substitute for a reader.",
+      "paragraphs": [
+        {
+          "index": 0,
+          "startOffset": 0,
+          "endOffset": 40,
+          "words": 10,
+          "sentences": 2,
+          "syllables": 10,
+          "characters": 30,
+          "longWords": 0,
+          "fleschReadingEase": 117.16,
+          "fleschKincaidGrade": -1.84,
+          "lix": 5.0,
+          "automatedReadabilityIndex": -4.8,
+          "colemanLiauIndex": -4.08
+        }
+      ]
+    }
+  },
+  {
+    "name": "moderate",
+    "language": "en",
+    "text": "The committee reviewed the report. It describes a simple test for the device.\n\nThe test is short and the results are clear. Every member agreed with the plan.",
+    "expected": {
+      "words": 28,
+      "sentences": 4,
+      "syllables": 42,
+      "characters": 126,
+      "longWords": 4,
+      "fleschReadingEase": 72.83,
+      "fleschKincaidGrade": 4.84,
+      "lix": 21.29,
+      "automatedReadabilityIndex": 3.27,
+      "colemanLiauIndex": 6.43,
+      "language": "en",
+      "applicability": {
+        "fleschReadingEase": true,
+        "fleschKincaidGrade": true,
+        "lix": true,
+        "automatedReadabilityIndex": true,
+        "colemanLiauIndex": true
+      },
+      "formulas": {
+        "fleschReadingEase": "206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)",
+        "fleschKincaidGrade": "0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59",
+        "lix": "(words/sentences) + 100 * (longWords/words)",
+        "automatedReadabilityIndex": "4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43",
+        "colemanLiauIndex": "0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8"
+      },
+      "advisory": "Heuristic readability estimates; not a conformance test and not a substitute for a reader.",
+      "paragraphs": [
+        {
+          "index": 0,
+          "startOffset": 0,
+          "endOffset": 76,
+          "words": 13,
+          "sentences": 2,
+          "syllables": 22,
+          "characters": 63,
+          "longWords": 3,
+          "fleschReadingEase": 57.07,
+          "fleschKincaidGrade": 6.91,
+          "lix": 29.58,
+          "automatedReadabilityIndex": 4.65,
+          "colemanLiauIndex": 8.14
+        },
+        {
+          "index": 1,
+          "startOffset": 79,
+          "endOffset": 157,
+          "words": 15,
+          "sentences": 2,
+          "syllables": 20,
+          "characters": 63,
+          "longWords": 1,
+          "fleschReadingEase": 86.42,
+          "fleschKincaidGrade": 3.07,
+          "lix": 14.17,
+          "automatedReadabilityIndex": 2.1,
+          "colemanLiauIndex": 4.95
+        }
+      ]
+    }
+  },
+  {
+    "name": "complex",
+    "language": "en",
+    "text": "Notwithstanding the considerable administrative requirements, the implementation of comprehensive documentation was considered indispensable by the committee. Consequently, the laboratory personnel were responsible for the configuration and the subsequent verification of all measurement instruments.\n\nAlthough the instrument was tested carefully, the results were not available because the calibration equipment was replaced and the responsible engineer was not informed in time.",
+    "expected": {
+      "words": 59,
+      "sentences": 3,
+      "syllables": 146,
+      "characters": 415,
+      "longWords": 31,
+      "fleschReadingEase": -22.48,
+      "fleschKincaidGrade": 21.28,
+      "lix": 72.21,
+      "automatedReadabilityIndex": 21.53,
+      "colemanLiauIndex": 24.05,
+      "language": "en",
+      "applicability": {
+        "fleschReadingEase": true,
+        "fleschKincaidGrade": true,
+        "lix": true,
+        "automatedReadabilityIndex": true,
+        "colemanLiauIndex": true
+      },
+      "formulas": {
+        "fleschReadingEase": "206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)",
+        "fleschKincaidGrade": "0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59",
+        "lix": "(words/sentences) + 100 * (longWords/words)",
+        "automatedReadabilityIndex": "4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43",
+        "colemanLiauIndex": "0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8"
+      },
+      "advisory": "Heuristic readability estimates; not a conformance test and not a substitute for a reader.",
+      "paragraphs": [
+        {
+          "index": 0,
+          "startOffset": 0,
+          "endOffset": 299,
+          "words": 33,
+          "sentences": 2,
+          "syllables": 94,
+          "characters": 264,
+          "longWords": 19,
+          "fleschReadingEase": -50.89,
+          "fleschKincaidGrade": 24.46,
+          "lix": 74.08,
+          "automatedReadabilityIndex": 24.5,
+          "colemanLiauIndex": 29.45
+        },
+        {
+          "index": 1,
+          "startOffset": 302,
+          "endOffset": 479,
+          "words": 26,
+          "sentences": 1,
+          "syllables": 52,
+          "characters": 151,
+          "longWords": 12,
+          "fleschReadingEase": 11.25,
+          "fleschKincaidGrade": 18.15,
+          "lix": 72.15,
+          "automatedReadabilityIndex": 18.92,
+          "colemanLiauIndex": 17.21
+        }
+      ]
+    }
+  },
+  {
+    "name": "german",
+    "language": "de",
+    "text": "Das Gerät wurde geprüft. Die Ergebnisse sind gut.\n\nDie Messung war kurz und die Werte sind klar.",
+    "expected": {
+      "words": 17,
+      "sentences": 3,
+      "syllables": null,
+      "characters": 76,
+      "longWords": 3,
+      "fleschReadingEase": null,
+      "fleschKincaidGrade": null,
+      "lix": 23.31,
+      "automatedReadabilityIndex": 2.46,
+      "colemanLiauIndex": 5.26,
+      "language": "de",
+      "applicability": {
+        "fleschReadingEase": false,
+        "fleschKincaidGrade": false,
+        "lix": true,
+        "automatedReadabilityIndex": true,
+        "colemanLiauIndex": true
+      },
+      "formulas": {
+        "fleschReadingEase": "206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)",
+        "fleschKincaidGrade": "0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59",
+        "lix": "(words/sentences) + 100 * (longWords/words)",
+        "automatedReadabilityIndex": "4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43",
+        "colemanLiauIndex": "0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8"
+      },
+      "advisory": "Heuristic readability estimates; not a conformance test and not a substitute for a reader.",
+      "paragraphs": [
+        {
+          "index": 0,
+          "startOffset": 0,
+          "endOffset": 48,
+          "words": 8,
+          "sentences": 2,
+          "syllables": null,
+          "characters": 40,
+          "longWords": 2,
+          "fleschReadingEase": null,
+          "fleschKincaidGrade": null,
+          "lix": 29.0,
+          "automatedReadabilityIndex": 4.12,
+          "colemanLiauIndex": 6.2
+        },
+        {
+          "index": 1,
+          "startOffset": 51,
+          "endOffset": 95,
+          "words": 9,
+          "sentences": 1,
+          "syllables": null,
+          "characters": 36,
+          "longWords": 1,
+          "fleschReadingEase": null,
+          "fleschKincaidGrade": null,
+          "lix": 20.11,
+          "automatedReadabilityIndex": 1.91,
+          "colemanLiauIndex": 4.43
+        }
+      ]
+    }
+  },
+  {
+    "name": "french",
+    "language": "fr",
+    "text": "Le rapport est court. Les résultats sont clairs.",
+    "expected": {
+      "words": 8,
+      "sentences": 2,
+      "syllables": null,
+      "characters": 39,
+      "longWords": 2,
+      "fleschReadingEase": null,
+      "fleschKincaidGrade": null,
+      "lix": 29.0,
+      "automatedReadabilityIndex": 3.53,
+      "colemanLiauIndex": 5.47,
+      "language": "fr",
+      "applicability": {
+        "fleschReadingEase": false,
+        "fleschKincaidGrade": false,
+        "lix": true,
+        "automatedReadabilityIndex": true,
+        "colemanLiauIndex": true
+      },
+      "formulas": {
+        "fleschReadingEase": "206.835 - 1.015 * (words/sentences) - 84.6 * (syllables/words)",
+        "fleschKincaidGrade": "0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59",
+        "lix": "(words/sentences) + 100 * (longWords/words)",
+        "automatedReadabilityIndex": "4.71 * (characters/words) + 0.5 * (words/sentences) - 21.43",
+        "colemanLiauIndex": "0.0588 * (characters/words * 100) - 0.296 * (sentences/words * 100) - 15.8"
+      },
+      "advisory": "Heuristic readability estimates; not a conformance test and not a substitute for a reader.",
+      "paragraphs": [
+        {
+          "index": 0,
+          "startOffset": 0,
+          "endOffset": 47,
+          "words": 8,
+          "sentences": 2,
+          "syllables": null,
+          "characters": 39,
+          "longWords": 2,
+          "fleschReadingEase": null,
+          "fleschKincaidGrade": null,
+          "lix": 29.0,
+          "automatedReadabilityIndex": 3.53,
+          "colemanLiauIndex": 5.47
+        }
+      ]
+    }
+  }
+]
