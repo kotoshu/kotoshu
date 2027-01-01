@@ -36,6 +36,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Docs in `docs/cjk-lane.md`, method and tables in
     `eval/cjk/README.md`; homophone candidate rows in
     `suggesters-benchmark`.
+- Post-correction for ASR transcripts and OCR text (issue #529):
+  `Kotoshu::Postcorrect` and `kotoshu postcorrect --source asr|ocr
+  --language LANG` correct non-word errors with script-aware
+  tokenisation, an original OCR confusion table (`rn`/`m`, `0`/`o`,
+  `1`/`l`, `5`/`s`, ...), cross-script Latin/Cyrillic/Greek look-alike
+  normalisation, dictionary-gated diacritic restoration for `fr`, `de`,
+  `es`, `vi`, `tr` and `pl`, the dictionary edit sweep, and
+  dictionary-gated token joins and splits. Output is text, JSON or
+  SARIF 2.1.0 with per-token edits (character and byte offsets, line,
+  column, confidence and up to three alternatives). Only non-word
+  tokens are changed: real-word corrections are disabled because no
+  calibrated contextual layer is shipped, there is no punctuation
+  restoration, and every result states its limits
+  (`realWordCorrections: false`). `--vocabulary` protects domain terms.
+  Synthetic evaluation fixtures (10 fixtures, 200 items, 150 gold
+  edits; seed 20270102) give micro P/R/F1 0.9933 and 0/50 clean
+  controls; the method, provenance and natural-text probe are in
+  `eval/postcorrect/README.md`, docs in `docs/postcorrect.md`.
 - Accept-head sweep tools for grammar-en v0.6.0 (issue #512):
   `scripts/grammar_accept_head_sweep.rb` decodes through the serving path
   with the loaded `AcceptHead` at threshold 0 and records p(accept) per
