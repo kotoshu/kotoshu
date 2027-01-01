@@ -1,0 +1,207 @@
+# Original Korean spacing (띄어쓰기) rule data — written for this
+# project from the standard orthography; not third-party rule data.
+#
+# The rule tier is precision-first: only boundaries that are
+# unambiguous on the surface are corrected, and each rule is verified
+# against clean Korean text (see spec/kotoshu/grammar/korean_spacing_spec.rb
+# and docs/cjk-lane.md). Spacing was previously excluded from
+# rules/ko/grammar.yml because undifferentiated spacing rules flood
+# casual prose; this tier is the measured subset that does not.
+#
+# Rule families:
+#   particles   standalone particle after a word -> attach to the word
+#   endings     standalone multi-syllable ending -> attach to the stem
+#   number_unit Arabic numeral + counter noun -> attach the counter
+#   auxiliary   joined verb + auxiliary -> insert the standard space
+#   can_suffix  joined -(으)ㄹ 수 있다/없다 -> insert the spaces
+#
+# Allomorph constraints for single-syllable particles and endings:
+#   vowel               preceding syllable ends in a vowel
+#   consonant           preceding syllable ends in a consonant (incl. ㄹ)
+#   vowel_or_rieul      vowel or ㄹ final
+#   consonant_non_rieul consonant other than ㄹ
+
+version: 1
+language: ko
+
+particles:
+  multi_syllable:
+    - 에서
+    - 에게
+    - 에게서
+    - 한테
+    - 한테서
+    - 께
+    - 께서
+    - 으로서
+    - 으로써
+    - 으로부터
+    - 로부터
+    - 부터
+    - 까지
+    - 처럼
+    - 마다
+    - 조차
+    - 마저
+    - 커녕
+    - 더러
+  single_syllable:
+    - 의
+    - 에
+    - 만
+    - 을
+    - 를
+    - 은
+    - 는
+    - 와
+    - 과
+    - 로
+    - 으로
+  block_after_rieul: [만]
+  allomorphs:
+    을: consonant
+    를: vowel
+    은: consonant
+    는: vowel
+    와: vowel
+    과: consonant
+    로: vowel_or_rieul
+    으로: consonant_non_rieul
+
+# Standalone multi-syllable endings that cannot be words on their own.
+endings:
+  - 었어
+  - 었어요
+  - 었습니다
+  - 았어
+  - 았어요
+  - 았습니다
+  - 겠어
+  - 겠어요
+  - 겠습니다
+  - 였어
+  - 였어요
+  - 였습니다
+  - 을게요
+  - ㄹ게요
+  - 습니다
+  - 입니다
+  - 입니까
+  - 이에요
+  - 예요
+ending_allomorphs:
+  이에요: consonant
+  예요: vowel
+
+# Counters that attach to an Arabic numeral (한글 맞춤법 제43항).
+units:
+  - 개
+  - 명
+  - 마리
+  - 권
+  - 장
+  - 잔
+  - 병
+  - 층
+  - 원
+  - 년
+  - 월
+  - 일
+  - 시
+  - 분
+  - 초
+  - 킬로
+  - 킬로그램
+  - 킬로미터
+  - 미터
+  - 센티미터
+  - 그램
+  - 리터
+  - 퍼센트
+  - 프로
+  - 개월
+  - 주일
+  - 살
+  - 세
+  - 곳
+  - 군데
+  - 가지
+  - 번
+  - 회
+  - 차
+  - 등
+  - 위
+  - 켤레
+  - 벌
+  - 쌍
+  - 송이
+  - 알
+  - 포기
+  - 그루
+  - 채
+  - 척
+
+# Auxiliary verbs: split a joined token before the auxiliary when the
+# token starts with a preceding part whose ending matches, and the whole
+# token is not a lexicalized single word.
+auxiliary:
+  verbs:
+    - suffix: 보다
+      endings: [어, 아, 해]
+      dictionary_gated: true
+      exceptions:
+        - 돌아보다
+        - 알아보다
+        - 물어보다
+        - 찾아보다
+        - 들여다보다
+        - 내다보다
+        - 올려다보다
+        - 내려다보다
+        - 살펴보다
+        - 지켜보다
+        - 훑어보다
+        - 엿보다
+        - 우러러보다
+        - 굽어보다
+        - 둘러보다
+        - 마주보다
+        - 넘겨보다
+        - 훔쳐보다
+        - 바라보다
+    - suffix: 주다
+      endings: [어, 아, 해]
+      exceptions: []
+    - suffix: 싶다
+      endings: [고]
+      forms:
+        - 싶다
+        - 싶어
+        - 싶어요
+        - 싶어서
+        - 싶었다
+        - 싶으면
+        - 싶은
+        - 싶게
+        - 싶지
+        - 싶냐
+        - 싶대
+        - 싶습니다
+        - 싶습니까
+      exceptions: []
+
+# -(으)ㄹ 수 있다/없다: split when the syllable before 수 ends in ㄹ.
+can_suffix:
+  stems: [수]
+  verbs:
+    - 있다
+    - 있어
+    - 있어요
+    - 있었다
+    - 있습니다
+    - 없었다
+    - 없다
+    - 없어
+    - 없어요
+    - 없었다
+    - 없습니다

@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CJK lane (issue #531):
+  - Chinese pinyin/homophone candidate layer
+    (`Kotoshu::Cjk::HomophoneCandidates`): generates same-length
+    dictionary candidates over one variant-pure frequency list (never
+    mixed or converted between `zh-Hans-CN`, `zh-Hant-TW`,
+    `zh-Hant-HK`, `zh-Hant`) by replacing one or two characters with
+    pinyin homophones at the strict (tone), toneless or fuzzy level
+    (z/zh, c/ch, s/sh, n/l, en/eng, in/ing, an/ang, ian/iang,
+    uan/uang); ranked by (substitutions, frequency rank); candidate
+    generation only, no context scorer. Measured on CSCD-NS test
+    (2,303 edited rows) and an LCSTS-IME-2M stride-100 sample (17,649
+    edited rows): changed character pairs are homophones at 0.585 /
+    0.386 strict, 0.839 / 0.861 toneless and 0.896 / 0.908 fuzzy;
+    single-character candidate hit@10 toneless 0.714 / 0.770.
+  - Korean spacing rule tier (`Kotoshu::Grammar::KoreanSpacing`,
+    original `rules/ko/spacing.yml`): particle, ending, number-and-unit,
+    auxiliary-verb and `-(으)ㄹ 수 있다/없다` boundaries, wired into
+    `Kotoshu.grammar_check` for `ko`, with spacing-aware dictionary
+    lookups (`spacing_aware_lookup?`). Verified on a 122,073-character
+    Korean Wikipedia excerpt: 2 findings, both genuine spacing errors
+    in the source text, no false positives by inspection.
+  - CJK spelling task builder (`eval/cjk/build_cjk_spelling_task.rb`):
+    aligned edit spans from real learner/error edits with provenance;
+    2,303 records from CSCD-NS test and 17,649 from the LCSTS-IME-2M
+    sample (local output only for the private mirror).
+  - Docs in `docs/cjk-lane.md`, method and tables in
+    `eval/cjk/README.md`; homophone candidate rows in
+    `suggesters-benchmark`.
 - Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
   gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
   `.strings`/`.xcstrings` catalogs into segments preserving ids, line

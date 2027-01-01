@@ -16,6 +16,7 @@ module Kotoshu
   autoload :Baseline, "kotoshu/baseline"
   autoload :Cache, "kotoshu/cache"
   autoload :Checks, "kotoshu/checks"
+  autoload :Cjk, "kotoshu/cjk"
   autoload :Cli, "kotoshu/cli"
   autoload :Components, "kotoshu/components"
   autoload :Configuration, "kotoshu/configuration"

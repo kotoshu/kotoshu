@@ -14,6 +14,7 @@ module Kotoshu
     autoload :PosTagset, "kotoshu/grammar/pos_tagset"
     autoload :UrPosTagger, "kotoshu/grammar/pos_tagger_ur"
     autoload :Checker, "kotoshu/grammar/checker"
+    autoload :KoreanSpacing, "kotoshu/grammar/korean_spacing"
     autoload :ByteBpe, "kotoshu/grammar/byte_bpe"
     autoload :SpmBpe, "kotoshu/grammar/spm_bpe"
     autoload :ZhSegmenter, "kotoshu/grammar/zh_segmenter"

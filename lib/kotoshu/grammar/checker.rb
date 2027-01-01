@@ -28,6 +28,7 @@ module Kotoshu
                     mask_unknown: true, ur_model_dir: nil, ur_lexicon: {})
         @language = language
         @include_disabled = include_disabled
+        @custom_rules = !rules.nil?
         @rules = rules || load_rules
         @tagger = tagger
         @mask_unknown = mask_unknown
@@ -83,6 +84,7 @@ module Kotoshu
             }
           end
         end
+        errors.concat(spacing_errors(text)) if spacing_enabled?
         errors
       end
 
@@ -121,6 +123,27 @@ module Kotoshu
       end
 
       private
+
+      # Korean spacing rule tier (issue #531): applied for ko when the
+      # caller did not pass an explicit rule list.
+      def spacing_enabled?
+        @language.to_s.split("-").first == "ko" && !@custom_rules
+      end
+
+      def spacing_errors(text)
+        Grammar::KoreanSpacing.new(dictionary: spacing_dictionary).check(text)
+      end
+
+      # The Korean dictionary when the language is set up, nil otherwise
+      # (the tier skips its dictionary-gated auxiliary rule without it).
+      def spacing_dictionary
+        require "kotoshu"
+        Kotoshu::Dictionary::Repository.resolve(
+          language: @language, want: %i[spelling]
+        ).dictionary
+      rescue StandardError
+        nil
+      end
 
       def load_rules
         path = self.class.rules_path_for(@language)
