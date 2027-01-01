@@ -1,0 +1,17 @@
+de:
+  required:
+    - source: "log in"
+      target: "anmelden"
+  allowed:
+    - source: "sign in"
+      targets: ["anmelden", "einloggen"]
+  banned:
+    - term: "Login"
+      replacement: "Anmeldung"
+    - source: "log in"
+      term: "Einloggen"
+      replacement: "Anmelden"
+fr:
+  banned:
+    - term: "cliquer"
+      replacement: "sélectionner"

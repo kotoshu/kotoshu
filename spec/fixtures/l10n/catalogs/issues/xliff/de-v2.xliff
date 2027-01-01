@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+  <file id="f1" original="app">
+    <unit id="greeting">
+      <segment id="s1" state="translated">
+        <source>Hello {name}</source>
+        <target>Hallo {name}</target>
+      </segment>
+    </unit>
+    <group id="g1">
+      <unit id="multi">
+        <segment id="a" state="initial">
+          <source>Open</source>
+          <target>Öffnen</target>
+        </segment>
+        <segment id="b" state="translated">
+          <source>Save</source>
+          <target>Speichern</target>
+        </segment>
+      </unit>
+    </group>
+  </file>
+</xliff>

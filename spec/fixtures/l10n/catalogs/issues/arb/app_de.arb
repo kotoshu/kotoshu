@@ -1,0 +1,11 @@
+{
+  "@@locale": "de",
+  "greeting": "Hallo {name}",
+  "@greeting": {
+    "description": "Greeting on the home screen",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "retry": "Erneut versuchen"
+}

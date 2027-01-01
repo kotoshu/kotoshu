@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "greeting": "hello world",
+  "@greeting": {
+    "description": "Greeting shown on the home screen"
+  }
+}

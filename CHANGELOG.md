@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
+  gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
+  `.strings`/`.xcstrings` catalogs into segments preserving ids, line
+  numbers and states; checks target-language spelling through the
+  existing engine (cache-only, per locale), untranslated segments
+  (empty, identical to source, or language detection disagreeing with
+  the target locale), glossary terms from YAML or CSV (required,
+  allowed and banned per locale), placeholder integrity (printf, ICU
+  `{name}`, `%s`, `%1$s`, HTML tags), ICU MessageFormat syntax and
+  language-specific punctuation (CJK full-width marks, French no-break
+  spaces, German quotation marks). Reports as text, JSON keyed by file
+  and segment id, or SARIF 2.1.0; `kotoshu l10n check DIR --locale xx`
+  follows the CLI exit-code contract (0 clean, 1 findings, 2 usage, 3
+  dictionary not set up). Catalog files are never modified; fixture
+  catalogs cover every format and a clean catalog yields zero findings.
+  Docs in `docs/localization-qa.md`.
 - Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
   and `--staged` read `git diff -U0` hunks and report only errors on
   changed lines while the whole file still feeds the tokenizer;

@@ -13,6 +13,7 @@ module Kotoshu
     autoload :CacheCommand, "kotoshu/cli/cache_command"
     autoload :DictCommand, "kotoshu/cli/dict_command"
     autoload :GrammarCommand, "kotoshu/cli/grammar_command"
+    autoload :L10nCommand, "kotoshu/cli/l10n_command"
     autoload :CompletionsCommand, "kotoshu/cli/completions_command"
     autoload :Errors, "kotoshu/cli/errors"
     autoload :NavigationManager, "kotoshu/cli/navigation_manager"
@@ -433,6 +434,9 @@ module Kotoshu
       desc "grammar SUBCOMMAND", "Neural grammar correction (fetch models, correct text)"
       subcommand "grammar", GrammarCommand
 
+      desc "l10n SUBCOMMAND", "Localization catalog QA (spelling, placeholders, glossary, punctuation)"
+      subcommand "l10n", L10nCommand
+
       desc "cache SUBCOMMAND", "Cache management"
       subcommand "cache", CacheCommand
 
@@ -507,12 +511,15 @@ module Kotoshu
       # behavior.
       def self.start(given_args = ARGV, config = {})
         config[:shell] ||= Thor::Base.shell.new
-        # The grammar subcommand owns --language and --format: hand it
-        # the remaining args directly so the top-level class options of
-        # the same name do not consume them. Invoking the Thor
-        # subcommand method keeps the error path (CliError exit codes).
+        # The grammar and l10n subcommands own --language/--locale and
+        # --format: hand them the remaining args directly so the top-level
+        # class options of the same name do not consume them. Invoking the
+        # Thor subcommand method keeps the error path (CliError exit codes).
         if given_args.first == "grammar"
           return new.grammar(*given_args[1..])
+        end
+        if given_args.first == "l10n"
+          return new.l10n(*given_args[1..])
         end
 
         dispatch(nil, given_args.dup, nil, config)
