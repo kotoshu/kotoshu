@@ -97,11 +97,16 @@ model lands, these apply without re-litigating.
   `MIN_CONFIDENCE=0.3` F0.5 0.5884 -> 0.6029 (P 0.6641, R 0.4405);
   at `MIN_CONFIDENCE=0.0` 0.5835 -> 0.5987. Feature extraction plus
   scoring costs under 0.3 ms per sentence (<0.2% of decode time).
-  Ported unchanged to the v0.6.0 artifact on 2027-01-02 (issue #512):
-  at threshold 0.5 through the same serving path the gate row moves
-  0.6082 -> 0.6189 and the serving row 0.6172 -> 0.6238 (paired 95%
-  intervals exclude zero); the full sweep and ship status are in
-  `docs/calibration-sweep.md`.
+  Ported unchanged to the v0.6.0 artifact on 2027-01-02 (issue #512) and
+  shipped with it: `kotoshu/grammar-en` carries the same `accept_head.json`
+  (sha256 `7520003004db…f645`) and its `serving.json` enables the head at
+  threshold 0.5 beside `min_confidence` 0.8. The gate protocol decodes the
+  tagger alone (`accept_head: false`; the benchmark harness sets
+  `ACCEPT_HEAD=0` for a 0.0 floor), so the gate row stays 0.6082 and the
+  served row measures 0.6238 (P 0.7382, R 0.3852), +0.66 pt over the
+  head-off serving row 0.6172 (paired 95% CI [0.0002, 0.0130], p = 0.043).
+  With the head enabled at the gate the row reaches 0.6189. The full sweep
+  and ship status are in `docs/calibration-sweep.md`.
 - **N-best rescoring is a hook, not a bundled model** (issues #460,
   #477): `GectorDecoder#correct_nbest` emits candidates with
   `delta_channel`; `GectorDecoder#select_nbest` picks the maximum of
