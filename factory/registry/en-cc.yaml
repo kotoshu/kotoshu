@@ -31,6 +31,13 @@
 #
 # Eval: official CoNLL-14 M2, 4 decode rounds. The gate row is MIN_CONFIDENCE
 # 0.0; `factory/run.py calibrate en-cc` sweeps 0.0..0.9 for the serving point.
+#
+# Measured 2027-01-02 (kotoshu/kotoshu#515, candidate rung; not published):
+# official CoNLL-14 M2 gate at MIN_CONFIDENCE 0.0 = 0.3340 (P 0.3400,
+# R 0.3122); calibration sweep best 0.3636 at MIN_CONFIDENCE 0.8 (P 0.5314,
+# R 0.1607). Below the shipped v0.2.0 artifact (gate 0.0 0.3700, best
+# calibrated 0.3717 at 0.2, registry row 0.3621 at 0.5) and below the 0.50
+# milestone; the artifact stays at kotoshu/gec-artifacts/en-cc.
 lang: en-cc
 segmentation: whitespace
 prompt_lang: en
