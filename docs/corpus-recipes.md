@@ -341,7 +341,7 @@ and the recipes built from it. `factory/open_corpora.py --check` enforces:
 | `cscd-lcsts-ime-2m` (CSCD-NS + LCSTS-IME-2M, zh-Hans) | CC-BY-4.0, derived from LCSTS | yes (owner ruling 2026-11-11: train + ship weights with attribution) | yes (attribution) | rows not built yet; registry `verify: pending` home assignment |
 | `kotoshu-frequency-kelly` | per-source: CC-BY-SA-4.0 (UiO), CC-BY-NC-SA-2.0 (Sharoff), CC-BY-SA-3.0 / LGPL-3.0 (Swedish) | yes | restricted per source | the NC Sharoff list must not feed a public artifact |
 | `wiktionary-dictionaries` (`kotoshu-dictionaries`) | per-package (manifest); e.g. Urdu from Wiktionary CC BY-SA 4.0 | yes | yes (attribution, per-package licence) | `sbom/LICENSES-dictionaries.md` |
-| `teacher-corpus-cc-v3` | project work product; CoEdIT rows Apache-2.0 | yes | yes (attribution) | the `grammar-en-cc` line (Apache-2.0, gate 0.3621); deberta-v3-base rung measured 2027-01-02: gate 0.3340 at mc 0.0, best calibrated 0.3636 at mc 0.8 — not adopted (#515) |
+| `teacher-corpus-cc-v3` | project work product; CoEdIT rows Apache-2.0 | yes | yes (attribution) | the `grammar-en-cc` line (Apache-2.0, gate 0.3621); the registry rung measured 2027-01-02: gate 0.3340 at MIN_CONFIDENCE 0.0, best calibrated 0.3636 at MIN_CONFIDENCE 0.8 — not adopted (#515) |
 | `fce-public` | CLC FCE agreement (non-commercial research/education, no redistribution) | yes (owner #445) | no | 28,196 GECToR rows; candidate `deberta-en-fce-mix` measured, not adopted |
 | `bea-wi-locness` | Cambridge research licence | yes | no | 34,067 rows inside the en learner corpus; now pinned (section 4) |
 | `conll-2014` | NUS licence (research) | no (evaluation only) | no | excluded from every pack |
