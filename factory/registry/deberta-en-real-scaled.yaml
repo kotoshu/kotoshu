@@ -1,0 +1,34 @@
+# English scaled real-error mining candidate (#514): the learner mix
+# (deberta-en-real-wi: real-mix 2,754,934 + W&I+LOCNESS learner 34,067 =
+# 2,789,001 rows) plus the scaled strict mined corpus (53,662 rows from
+# 40 Wikipedia revision-diff windows + the GitHub Typo Corpus) = 2,842,663
+# rows (sha256 219c35c0890846a70440ea69d7ca609db00423a04bfa81e1ceb86e4e1fb2152d;
+# label-density gate PASS, 1.14 edits/sent, DELETE share 0.219). Mined rows
+# exclude CoNLL-14 sources and the frozen real-word eval
+# (eval/realword/en.json + en.clean.jsonl); the 30 recentchanges windows
+# include the 2026-12-26/28 R1 window, re-mined under the same rules, so
+# this mixture supersedes deberta-en-real-mined's 6,004 R1 rows. Built by
+# models-fasttext-onnx scripts/mine_real_errors.py assemble
+# (docs/real-error-mining.md). Recipe identical to deberta-en-real-mined;
+# the official CoNLL-14 M2 gate is decoded at MIN_CONFIDENCE 0.0.
+lang: deberta-en-real-scaled
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-deberta-real-scaled
+ckpt_vol: gec/deberta-en-real-scaled
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  min_confidence: 0.0
+  slices: []
