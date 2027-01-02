@@ -142,7 +142,7 @@ def teacher_corpora_corpus(lang, reg):
     clone = os.environ.get("KLF_TEACHER_CORPORA", os.path.expanduser(
         "~/.cache/kotoshu-gec/teacher-corpora"))
     if not os.path.isdir(os.path.join(clone, ".git")):
-        os.makedirs(os.path.dirname(clone), exist_ok=True)
+        os.makedirs(os.path.dirname(os.path.abspath(clone)), exist_ok=True)
         sh(["gh", "repo", "clone", src["repo"], clone])
     os.makedirs(CORP, exist_ok=True)
     out = f"{CORP}/{lang}_gector.jsonl"
