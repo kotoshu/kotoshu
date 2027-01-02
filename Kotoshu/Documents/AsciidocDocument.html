@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>
+  Class: Kotoshu::Documents::AsciidocDocument
+  
+    &mdash; Kotoshu API Reference
+  
+</title>
+
+  <link rel="stylesheet" href="../../css/style.css" type="text/css">
+
+  <link rel="stylesheet" href="../../css/common.css" type="text/css">
+
+<script type="text/javascript">
+  pathId = "Kotoshu::Documents::AsciidocDocument";
+  relpath = '../../';
+</script>
+
+
+  <script type="text/javascript" charset="utf-8" src="../../js/jquery.js"></script>
+
+  <script type="text/javascript" charset="utf-8" src="../../js/app.js"></script>
+
+
+  </head>
+  <body>
+    <div id="main_progress" aria-hidden="true"></div>
+
+    <div class="nav_wrap">
+      <iframe id="nav" src="../../class_list.html?1"></iframe>
+      <div id="resizer"></div>
+    </div>
+
+    <div id="main" tabindex="-1">
+      <div id="header">
+        <div id="menu">
+  
+    <a href="../../_index.html">Index (A)</a> &raquo;
+    <span class='title'><span class='object_link'><a href="../../Kotoshu.html" title="Kotoshu (module)">Kotoshu</a></span></span> &raquo; <span class='title'><span class='object_link'><a href="../Documents.html" title="Kotoshu::Documents (module)">Documents</a></span></span>
+     &raquo; 
+    <span class="title">AsciidocDocument</span>
+  
+</div>
+
+        <div id="search">
+  
+    <a class="full_list_link" id="class_list_link"
+        href="../../class_list.html">
+
+        <svg width="24" height="24">
+          <rect x="0" y="4" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="12" width="24" height="4" rx="1" ry="1"></rect>
+          <rect x="0" y="20" width="24" height="4" rx="1" ry="1"></rect>
+        </svg>
+    </a>
+  
+</div>
+        <div class="clear"></div>
+      </div>
+
+      <div id="content"><h1>Class: Kotoshu::Documents::AsciidocDocument
+  
+  
+  
+</h1>
+<div class="box_info">
+  
+  <dl>
+    <dt>Inherits:</dt>
+    <dd>
+      <span class="inheritName"><span class='object_link'><a href="Document.html" title="Kotoshu::Documents::Document (class)">Document</a></span></span>
+      
+        <ul class="fullTree">
+          <li>Object</li>
+          
+            <li class="next"><span class='object_link'><a href="Document.html" title="Kotoshu::Documents::Document (class)">Document</a></span></li>
+          
+            <li class="next">Kotoshu::Documents::AsciidocDocument</li>
+          
+        </ul>
+        <a href="#" class="inheritanceTree">show all</a>
+      
+    </dd>
+  </dl>
+  
+
+  
+  
+  
+  
+  
+
+  
+
+  
+  <dl>
+    <dt>Defined in:</dt>
+    <dd>lib/kotoshu/documents/asciidoc_document.rb
+</dd>
+  </dl>
+  
+</div>
+
+<h2>Overview</h2><div class="docstring">
+  <div class="discussion">
+    <p>Built-in <span class='object_link'><a href="Document.html" title="Kotoshu::Documents::Document (class)">Document</a></span> tokenizer for AsciiDoc and Metanorma sources.</p>
+<p>Extracts the prose the checkers should read — paragraphs, section
+titles, list items, admonition bodies and table cell text — into
+<span class='object_link'><a href="TextNode.html" title="Kotoshu::Documents::TextNode (class)">TextNode</a></span>s whose <code>text</code> is an exact slice of the source, so every
+finding maps back to a precise source offset and line/column. The
+markup that is not prose is skipped:</p>
+<ul>
+<li>source, listing, literal and passthrough blocks (----, ....,
+++++ and fenced blocks) and their delimiters</li>
+<li>comment blocks (////) and // line comments</li>
+<li>attribute entries (:name: value) and attribute references (name)</li>
+<li>block attribute and anchor lines ([source,...], [NOTE], [[id]])</li>
+<li>include/image/toc and conditional directives</li>
+<li>inline monospace, passthrough, math, HTML tags and link targets</li>
+</ul>
+<p>Inline formatting markers (bold, italic, heading markers, list
+markers) are dropped while their inner text is kept. Section
+titles are emitted as nodes with format :heading and metadata
+{ level: }, list items as :list_item with { list:, number: } for
+ordered items.</p>
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div><h2>Defined Under Namespace</h2>
+<p class="children">
+  
+    
+  
+    
+      <strong class="classes">Classes:</strong> <span class='object_link'><a href="AsciidocDocument/Scanner.html" title="Kotoshu::Documents::AsciidocDocument::Scanner (class)">Scanner</a></span>
+    
+  
+</p>
+
+  
+    <h2>
+      Constant Summary
+      <small><a href="#" class="constants_summary_toggle">collapse</a></small>
+    </h2>
+
+    <dl class="constants">
+      
+        <dt id="BLOCK_DELIMITERS-constant" class="">BLOCK_DELIMITERS =
+          
+        </dt>
+        <dd><pre class="code"><span class='lbracket'>[</span>
+  <span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A-{4,}[ \t]*\z</span><span class='regexp_end'>/</span></span><span class='comma'>,</span>  <span class='comment'># listing / source
+</span>  <span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\.{4,}[ \t]*\z</span><span class='regexp_end'>/</span></span><span class='comma'>,</span> <span class='comment'># literal
+</span>  <span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\+{4,}[ \t]*\z</span><span class='regexp_end'>/</span></span><span class='comma'>,</span> <span class='comment'># passthrough
+</span>  <span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\/{4,}[ \t]*\z</span><span class='regexp_end'>/</span></span><span class='comma'>,</span> <span class='comment'># comment block
+</span>  <span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A`{3,}[ \t]*\z</span><span class='regexp_end'>/</span></span>   <span class='comment'># fenced fallback
+</span><span class='rbracket'>]</span><span class='period'>.</span><span class='id identifier rubyid_freeze'>freeze</span></pre></dd>
+      
+        <dt id="TABLE_DELIMITER-constant" class="">TABLE_DELIMITER =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\|={3,}[ \t]*\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="STRUCTURAL_DELIMITER-constant" class="">STRUCTURAL_DELIMITER =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A(?:={4,}|\*{4,}|_{4,}|--)[ \t]*\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="ATTRIBUTE_ENTRY-constant" class="">ATTRIBUTE_ENTRY =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A:[A-Za-z0-9_][A-Za-z0-9_-]*!?:</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="BLOCK_ATTRIBUTE-constant" class="">BLOCK_ATTRIBUTE =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\[.*\]\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="ANCHOR-constant" class="">ANCHOR =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\[\[.*\]\]\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="DIRECTIVE-constant" class="">DIRECTIVE =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A(?:include|image|toc|video|audio|ifeval|ifdef|ifndef|endif)::</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="COMMENT_LINE-constant" class="">COMMENT_LINE =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>%r{</span><span class='tstring_content'>\A//(?!/)</span><span class='regexp_end'>}</span></span></pre></dd>
+      
+        <dt id="HEADING-constant" class="">HEADING =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A(=+)[ \t]+(.+?)[ \t]*\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="ADMONITION-constant" class="">ADMONITION =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A(NOTE|TIP|IMPORTANT|WARNING|CAUTION):[ \t]+</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="UNORDERED_ITEM-constant" class="">UNORDERED_ITEM =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A([ \t]*)(\*{1,5}|-|\u2022)[ \t]+</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="ORDERED_ITEM-constant" class="">ORDERED_ITEM =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A([ \t]*)(?:(\d+)\.|(\.{1,5}))[ \t]+</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="BLOCK_TITLE-constant" class="">BLOCK_TITLE =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\.([^\s.].*)\z</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="CELL_PREFIX-constant" class="">CELL_PREFIX =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>\A\d+\+\|?</span><span class='regexp_end'>/</span></span></pre></dd>
+      
+        <dt id="INLINE-constant" class="">INLINE =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>
+  (?&lt;link&gt;
+    (?:link|xref|mailto):[^\s\[\]]*\[(?&lt;ltext&gt;[^\]]*)\]
+    | https?:\/\/[^\s\[\]]+\[(?&lt;utext&gt;[^\]]*)\]
+    | &lt;&lt;[^,&gt;]+,\s*(?&lt;xtext&gt;[^&gt;]+)&gt;&gt;
+  )
+  |
+  (?&lt;skip&gt;
+    `[^`]+`
+    | \+\+\+.*?\+\+\+
+    | pass:[a-z]*\[[^\]]*\]
+    | (?:latexmath|stem):\[[^\]]*\]
+    | \+[^+\s][^+]*?\+
+    | https?:\/\/[^\s\[]+(?!\[)
+    | \{[A-Za-z0-9_-]+\}
+    | &lt;[^&gt;]+&gt;
+    | &lt;&lt;[^,&gt;]+&gt;&gt;
+  )
+  |
+  (?&lt;fmt&gt;
+    \*\*(?&lt;btext&gt;[^*]+)\*\*
+    | __(?&lt;itext&gt;[^_]+)__
+    | \*(?&lt;b1&gt;[^*\s][^*]*?)\*
+    | _(?&lt;i1&gt;[^_\s][^_]*?)_
+    | \#(?&lt;h1&gt;[^#\s][^#]*?)\#
+    | \^(?&lt;s1&gt;[^\^\s][^\^]*?)\^
+    | ~(?&lt;sub1&gt;[^~\s][^~]*?)~
+  )
+</span><span class='regexp_end'>/x</span></span></pre></dd>
+      
+    </dl>
+  
+
+
+
+
+
+
+  <h2>Instance Attribute Summary</h2>
+  
+  <h3 class="inherited">Attributes inherited from <span class='object_link'><a href="Document.html" title="Kotoshu::Documents::Document (class)">Document</a></span></h3>
+  <p class="inherited"><span class='object_link'><a href="Document.html#format-instance_method" title="Kotoshu::Documents::Document#format (method)">#format</a></span>, <span class='object_link'><a href="Document.html#language_code-instance_method" title="Kotoshu::Documents::Document#language_code (method)">#language_code</a></span>, <span class='object_link'><a href="Document.html#source-instance_method" title="Kotoshu::Documents::Document#source (method)">#source</a></span>, <span class='object_link'><a href="Document.html#suppressions-instance_method" title="Kotoshu::Documents::Document#suppressions (method)">#suppressions</a></span>, <span class='object_link'><a href="Document.html#text_nodes-instance_method" title="Kotoshu::Documents::Document#text_nodes (method)">#text_nodes</a></span></p>
+
+
+  
+    <h2>
+      Class Method Summary
+      <small><a href="#" class="summary_toggle">collapse</a></small>
+    </h2>
+
+    <ul class="summary">
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#empty_node-class_method" title="empty_node (class method)">.<strong>empty_node</strong>  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#from_file-class_method" title="from_file (class method)">.<strong>from_file</strong>(path, language_code: nil)  &#x21d2; AsciidocDocument </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Build a document from an AsciiDoc file.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#from_string-class_method" title="from_string (class method)">.<strong>from_string</strong>(source, language_code: nil, suppressions: nil)  &#x21d2; AsciidocDocument </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Build a document from an AsciiDoc source string.</p></div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
+      <a href="#new_scanner-class_method" title="new_scanner (class method)">.<strong>new_scanner</strong>(source)  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'></div></span>
+  
+</li>
+
+      
+    </ul>
+    
+  
+
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <h3 class="inherited">Methods inherited from <span class='object_link'><a href="Document.html" title="Kotoshu::Documents::Document (class)">Document</a></span></h3>
+  <p class="inherited"><span class='object_link'><a href="Document.html#each_node-instance_method" title="Kotoshu::Documents::Document#each_node (method)">#each_node</a></span>, <span class='object_link'><a href="Document.html#flattened_length-instance_method" title="Kotoshu::Documents::Document#flattened_length (method)">#flattened_length</a></span>, <span class='object_link'><a href="Document.html#flattened_offset%3F-instance_method" title="Kotoshu::Documents::Document#flattened_offset? (method)">#flattened_offset?</a></span>, <span class='object_link'><a href="Document.html#flattened_text-instance_method" title="Kotoshu::Documents::Document#flattened_text (method)">#flattened_text</a></span>, <span class='object_link'><a href="Document.html#initialize-instance_method" title="Kotoshu::Documents::Document#initialize (method)">#initialize</a></span>, <span class='object_link'><a href="Document.html#source_range_at-instance_method" title="Kotoshu::Documents::Document#source_range_at (method)">#source_range_at</a></span>, <span class='object_link'><a href="Document.html#source_range_for-instance_method" title="Kotoshu::Documents::Document#source_range_for (method)">#source_range_for</a></span>, <span class='object_link'><a href="Document.html#suppressed%3F-instance_method" title="Kotoshu::Documents::Document#suppressed? (method)">#suppressed?</a></span></p>
+<div id="constructor_details" class="method_details_list">
+  <h2>Constructor Details</h2>
+  
+    <p class="notice">This class inherits a constructor from <span class='object_link'><a href="Document.html#initialize-instance_method" title="Kotoshu::Documents::Document#initialize (method)">Kotoshu::Documents::Document</a></span></p>
+  
+</div>
+
+
+  <div id="class_method_details" class="method_details_list">
+    <h2>Class Method Details</h2>
+
+    
+      <div class="method_details first">
+  <h3 class="signature first" id="empty_node-class_method">
+  
+    .<strong>empty_node</strong>  &#x21d2; <tt>Object</tt> 
+  
+
+  
+
+  
+</h3><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+108
+109
+110
+111
+112
+113
+114</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/documents/asciidoc_document.rb', line 108</span>
+
+<span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_empty_node'>empty_node</span>
+  <span class='id identifier rubyid_position'>position</span> <span class='op'>=</span> <span class='const'><span class='object_link'><a href="SourcePosition.html" title="Kotoshu::Documents::SourcePosition (class)">SourcePosition</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="SourcePosition.html#initialize-instance_method" title="Kotoshu::Documents::SourcePosition#initialize (method)">new</a></span></span><span class='lparen'>(</span><span class='label'>offset:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>line:</span> <span class='int'>1</span><span class='comma'>,</span> <span class='label'>column:</span> <span class='int'>1</span><span class='rparen'>)</span>
+  <span class='const'><span class='object_link'><a href="TextNode.html" title="Kotoshu::Documents::TextNode (class)">TextNode</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="TextNode.html#initialize-instance_method" title="Kotoshu::Documents::TextNode#initialize (method)">new</a></span></span><span class='lparen'>(</span>
+    <span class='label'>text:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='label'>source_range:</span> <span class='const'><span class='object_link'><a href="SourceRange.html" title="Kotoshu::Documents::SourceRange (class)">SourceRange</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="SourceRange.html#initialize-instance_method" title="Kotoshu::Documents::SourceRange#initialize (method)">new</a></span></span><span class='lparen'>(</span><span class='label'>start_pos:</span> <span class='id identifier rubyid_position'>position</span><span class='comma'>,</span> <span class='label'>end_pos:</span> <span class='id identifier rubyid_position'>position</span><span class='rparen'>)</span><span class='comma'>,</span>
+    <span class='label'>flattened_offset:</span> <span class='int'>0</span><span class='comma'>,</span> <span class='label'>format:</span> <span class='symbol'>:prose</span><span class='comma'>,</span> <span class='label'>metadata:</span> <span class='lbrace'>{</span><span class='rbrace'>}</span>
+  <span class='rparen'>)</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="from_file-class_method">
+  
+    .<strong>from_file</strong>(path, language_code: nil)  &#x21d2; <tt><span class='object_link'><a href="" title="Kotoshu::Documents::AsciidocDocument (class)">AsciidocDocument</a></span></tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Build a document from an AsciiDoc file.</p>
+
+  </div>
+</div>
+<div class="tags">
+  <p class="tag_title">Parameters:</p>
+<ul class="param">
+  
+    <li>
+      
+        <span class='name'>path</span>
+      
+      
+        <span class='type'>(<tt>String</tt>)</span>
+      
+      
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>language_code</span>
+      
+      
+        <span class='type'>(<tt>String</tt>, <tt>nil</tt>)</span>
+      
+      
+        <em class="default">(defaults to: <tt>nil</tt>)</em>
+      
+      
+    </li>
+  
+</ul>
+
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt><span class='object_link'><a href="" title="Kotoshu::Documents::AsciidocDocument (class)">AsciidocDocument</a></span></tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+104
+105
+106</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/documents/asciidoc_document.rb', line 104</span>
+
+<span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_from_file'>from_file</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='comma'>,</span> <span class='label'>language_code:</span> <span class='kw'>nil</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_from_string'>from_string</span><span class='lparen'>(</span><span class='const'>File</span><span class='period'>.</span><span class='id identifier rubyid_read'>read</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span><span class='comma'>,</span> <span class='label'>language_code:</span> <span class='id identifier rubyid_language_code'>language_code</span><span class='rparen'>)</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="from_string-class_method">
+  
+    .<strong>from_string</strong>(source, language_code: nil, suppressions: nil)  &#x21d2; <tt><span class='object_link'><a href="" title="Kotoshu::Documents::AsciidocDocument (class)">AsciidocDocument</a></span></tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Build a document from an AsciiDoc source string.</p>
+
+  </div>
+</div>
+<div class="tags">
+  <p class="tag_title">Parameters:</p>
+<ul class="param">
+  
+    <li>
+      
+        <span class='name'>source</span>
+      
+      
+        <span class='type'>(<tt>String</tt>)</span>
+      
+      
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>language_code</span>
+      
+      
+        <span class='type'>(<tt>String</tt>, <tt>nil</tt>)</span>
+      
+      
+        <em class="default">(defaults to: <tt>nil</tt>)</em>
+      
+      
+    </li>
+  
+    <li>
+      
+        <span class='name'>suppressions</span>
+      
+      
+        <span class='type'>(<tt>Array</tt>, <tt>nil</tt>)</span>
+      
+      
+        <em class="default">(defaults to: <tt>nil</tt>)</em>
+      
+      
+        &mdash;
+        <div class='inline'><p>defaults to scanning the source</p></div>
+      
+    </li>
+  
+</ul>
+
+<p class="tag_title">Returns:</p>
+<ul class="return">
+  
+    <li>
+      
+      
+        <span class='type'>(<tt><span class='object_link'><a href="" title="Kotoshu::Documents::AsciidocDocument (class)">AsciidocDocument</a></span></tt>)</span>
+      
+      
+      
+    </li>
+  
+</ul>
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/documents/asciidoc_document.rb', line 86</span>
+
+<span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_from_string'>from_string</span><span class='lparen'>(</span><span class='id identifier rubyid_source'>source</span><span class='comma'>,</span> <span class='label'>language_code:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>suppressions:</span> <span class='kw'>nil</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_source'>source</span> <span class='op'>=</span> <span class='id identifier rubyid_source'>source</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span>
+  <span class='id identifier rubyid_nodes'>nodes</span> <span class='op'>=</span> <span class='id identifier rubyid_new_scanner'>new_scanner</span><span class='lparen'>(</span><span class='id identifier rubyid_source'>source</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_call'>call</span>
+  <span class='id identifier rubyid_nodes'>nodes</span> <span class='op'>=</span> <span class='lbracket'>[</span><span class='id identifier rubyid_empty_node'>empty_node</span><span class='rbracket'>]</span> <span class='kw'>if</span> <span class='id identifier rubyid_nodes'>nodes</span><span class='period'>.</span><span class='id identifier rubyid_empty?'>empty?</span>
+  <span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span>
+    <span class='label'>text_nodes:</span> <span class='id identifier rubyid_nodes'>nodes</span><span class='comma'>,</span>
+    <span class='label'>source:</span> <span class='id identifier rubyid_source'>source</span><span class='comma'>,</span>
+    <span class='label'>format:</span> <span class='symbol'>:asciidoc</span><span class='comma'>,</span>
+    <span class='label'>language_code:</span> <span class='id identifier rubyid_language_code'>language_code</span><span class='comma'>,</span>
+    <span class='label'>suppressions:</span> <span class='id identifier rubyid_suppressions'>suppressions</span>
+  <span class='rparen'>)</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="new_scanner-class_method">
+  
+    .<strong>new_scanner</strong>(source)  &#x21d2; <tt>Object</tt> 
+  
+
+  
+
+  
+</h3><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+116
+117
+118</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kotoshu/documents/asciidoc_document.rb', line 116</span>
+
+<span class='kw'>def</span> <span class='kw'>self</span><span class='period'>.</span><span class='id identifier rubyid_new_scanner'>new_scanner</span><span class='lparen'>(</span><span class='id identifier rubyid_source'>source</span><span class='rparen'>)</span>
+  <span class='const'><span class='object_link'><a href="AsciidocDocument/Scanner.html" title="Kotoshu::Documents::AsciidocDocument::Scanner (class)">Scanner</a></span></span><span class='period'>.</span><span class='id identifier rubyid_new'><span class='object_link'><a href="AsciidocDocument/Scanner.html#initialize-instance_method" title="Kotoshu::Documents::AsciidocDocument::Scanner#initialize (method)">new</a></span></span><span class='lparen'>(</span><span class='id identifier rubyid_source'>source</span><span class='rparen'>)</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+  </div>
+
+</div>
+
+      <div id="footer">
+  Generated on Sat Jan  2 13:20:12 2027 by
+  <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
+  0.9.49 (ruby-4.1.0).
+</div>
+
+    </div>
+  </body>
+</html>
