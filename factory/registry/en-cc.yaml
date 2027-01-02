@@ -1,0 +1,67 @@
+# English permissive line — grammar-en-cc (kotoshu/kotoshu#515).
+#
+# Licence-clean line: Apache-2.0 end to end. The corpus is
+# teacher-corpus-cc-v3 (asset home kotoshu/teacher-corpora, private):
+#
+#   372,832 GECToR rows =
+#     353,017 GLM-5.3-Flash exact-restore-verified typed corruptions over
+#             c4 base text (ODC-BY base + the project's corruption
+#             machinery and teacher outputs: project work product)
+#      19,815 CoEdIT GEC pairs (grammarly/coedit, Apache-2.0)
+#
+# The corpus is stored split as data/ccv3_gector.jsonl.part000 and .part001
+# and reassembled by `factory/run.py make-corpus en-cc` (route:
+# teacher_corpora), which verifies every pin below and runs the
+# label-density gate before anything trains on it. No CoNLL-14, W&I+LOCNESS,
+# FCE or cLang-8 rows are in it.
+#
+# Pins (sources/pins/teacher-corpus-cc-v3.json; SHA256SUMS.txt in the repo):
+#   data/ccv3_gector.jsonl.part000  99,614,720 B  sha256 50f0643619c2e877254c8ff767668d8f0790c5da0752664b7fe595955a6f2a2f
+#   data/ccv3_gector.jsonl.part001  65,845,368 B  sha256 76e452296fb548c94ffc4eb82718276923b5f65a553db695dd6d94bf3fd4498c
+#   reassembled data/ccv3_gector.jsonl 165,460,088 B sha256 2067bbd90921db8da07db74a1857c478f6a578bde1822a58063051be0622dfe2
+#   label density: 1.056 edits/sentence, $DELETE share 0.018 (gate PASS).
+#
+# Recipe identical to deberta-en-real-mix: deberta-v3-base, bf16, 1 round
+# (4 epochs vanilla + 2 epochs KEEP-weighted @ LR/10), keep 0.3, 5,000-label
+# GECToR vocabulary, enc LR 1e-5 / head LR 1e-4, h200. Packaging follows the
+# English deberta flow: fp16-cast export (quantize: false) with the
+# embedding keep-set pruned from base_en_xl.txt (vocabulary selection only;
+# no Wikipedia text is training data for this line) and charsmap_deberta.
+# Encoder: microsoft/deberta-v3-base (MIT).
+#
+# Eval: official CoNLL-14 M2, 4 decode rounds. The gate row is MIN_CONFIDENCE
+# 0.0; `factory/run.py calibrate en-cc` sweeps 0.0..0.9 for the serving point.
+lang: en-cc
+segmentation: whitespace
+prompt_lang: en
+encoder: microsoft/deberta-v3-base
+bf16: true
+keep: 0.3
+flavor: h200
+rounds: 1
+route: teacher_corpora
+teacher_corpora:
+  repo: kotoshu/teacher-corpora
+  pin: teacher-corpus-cc-v3
+  parts:
+    - path: data/ccv3_gector.jsonl.part000
+      bytes: 99614720
+      sha256: 50f0643619c2e877254c8ff767668d8f0790c5da0752664b7fe595955a6f2a2f
+    - path: data/ccv3_gector.jsonl.part001
+      bytes: 65845368
+      sha256: 76e452296fb548c94ffc4eb82718276923b5f65a553db695dd6d94bf3fd4498c
+  sha256: 2067bbd90921db8da07db74a1857c478f6a578bde1822a58063051be0622dfe2
+  rows: 372832
+base:
+  prune_corpus: base_en_xl.txt
+rate: 0.8
+ckpt_repo: kotoshu/gec-ckpt-en-cc
+ckpt_vol: gec/en-cc
+tokenizer: microsoft/deberta-v3-base
+quantize: false
+charsmap: charsmap_deberta.json
+
+eval:
+  official: true
+  slices: []
+  min_confidence: 0.0
