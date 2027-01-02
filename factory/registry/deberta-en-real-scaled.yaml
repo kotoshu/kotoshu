@@ -11,6 +11,15 @@
 # models-fasttext-onnx scripts/mine_real_errors.py assemble
 # (docs/real-error-mining.md). Recipe identical to deberta-en-real-mined;
 # the official CoNLL-14 M2 gate is decoded at MIN_CONFIDENCE 0.0.
+#
+# Measured 2027-01-02 (HF Jobs h200, 42,734 s; official CoNLL-14 M2,
+# ROUNDS=4): gate MIN_CONFIDENCE 0.0 P 0.6201 R 0.4700 F0.5 0.5828;
+# calibration sweep best 0.5892 at MIN_CONFIDENCE 0.7 (P 0.6659,
+# R 0.4035). Artifact in kotoshu/gec-artifacts/deberta-en-real-scaled
+# (parity PASS). NOT ADOPTED (measured null): 2.54 pt below the incumbent
+# grammar-en v0.6.0 gate 0.6082, 2.80 pt below its calibrated 0.6172, and
+# 0.41 pt below deberta-en-real-mined (0.5869); the published grammar-en
+# stays v0.6.0. Record: models-fasttext-onnx docs/real-error-mining.md.
 lang: deberta-en-real-scaled
 segmentation: whitespace
 prompt_lang: en

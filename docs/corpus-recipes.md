@@ -378,6 +378,10 @@ Registry side (`kotoshu/sources`, PR #74):
   `realmining-en-scaled` (pin `b3de778e0c94…`, 85 files,
   `kotoshu/kotoshu-code` rev `4414cab`); it is private and not yet in a
   T0 lineage, and its attribution enters the public NOTICE projection.
+  The candidate trained on it (`deberta-en-real-scaled`, 2,842,663 rows)
+  measured 2027-01-02: gate F0.5 0.5828 at MIN_CONFIDENCE 0.0, best
+  calibrated 0.5892 at MIN_CONFIDENCE 0.7 — not adopted (#514; below the
+  incumbent `grammar-en` v0.6.0 gate 0.6082 / calibrated 0.6172).
 - Measured: `provenance` PASS over 19 T0 models, 0 failures, 8 notes
   (historical pin drift on de/it/ko, historical runs omitting
   `mdeberta-base` on ru/ur and `bea-wi-locness` on en, `unbacked`
