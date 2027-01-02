@@ -28,12 +28,18 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CORP = os.environ.get("KLF_CORP", os.path.expanduser("~/.cache/kotoshu-gec/corpora"))
+# read-only /code mount: the private org dataset kotoshu/kotoshu-code
+# (charsmap, CoNLL-14 slices, m2scorer). KLF_CODE_MOUNT overrides it with a
+# staged local directory / bucket path for tokens without org access.
+CODE_MOUNT = os.environ.get("KLF_CODE_MOUNT",
+                            "hf://datasets/kotoshu/kotoshu-code:/code:ro")
 CKVOL = "hf://buckets/rhtse/jobs-artifacts"
 BUCKET = f"{CKVOL}/gec"
 JOB_BASE = ["hf", "jobs", "run", "--timeout", "24h", "-s", "HF_TOKEN",
@@ -122,10 +128,54 @@ def clang8_corpus(lang, reg):
     _hf_job(f"clang8-{lang}", bash, mounts=mounts)
 
 
+def teacher_corpora_corpus(lang, reg):
+    """Prebuilt GECToR corpus homed privately in kotoshu/teacher-corpora
+    (route: teacher_corpora; e.g. the permissive en-cc line, #515). The
+    registry's `teacher_corpora` block pins every part (sha256 + bytes), the
+    reassembled corpus sha256 and its row count. Parts are checked and
+    concatenated into {CORP}/{lang}_gector.jsonl, the reassembly is
+    re-verified, the label-density gate runs, and the corpus stays private
+    (never uploaded — the source repository is private and its terms are
+    declared in its README). KLF_TEACHER_CORPORA points at an existing
+    read-only clone; when absent, a clone is fetched with `gh repo clone`."""
+    src = reg["teacher_corpora"]
+    clone = os.environ.get("KLF_TEACHER_CORPORA", os.path.expanduser(
+        "~/.cache/kotoshu-gec/teacher-corpora"))
+    if not os.path.isdir(os.path.join(clone, ".git")):
+        os.makedirs(os.path.dirname(os.path.abspath(clone)), exist_ok=True)
+        sh(["gh", "repo", "clone", src["repo"], clone])
+    os.makedirs(CORP, exist_ok=True)
+    out = f"{CORP}/{lang}_gector.jsonl"
+    with open(out, "wb") as dst:
+        for part in src["parts"]:
+            p = os.path.join(clone, part["path"])
+            if not os.path.exists(p):
+                sys.exit(f"{p} missing — clone {src['repo']} first")
+            digest = sha256_file(p)
+            size = os.path.getsize(p)
+            if digest != part["sha256"] or size != part["bytes"]:
+                sys.exit(f"GATE FAIL: {part['path']} is {size} B sha256 {digest}; "
+                         f"pinned {part['bytes']} B sha256 {part['sha256']}")
+            with open(p, "rb") as fh:
+                shutil.copyfileobj(fh, dst)
+    digest = sha256_file(out)
+    rows = sum(1 for line in open(out, encoding="utf-8") if line.strip())
+    if src.get("sha256") and digest != src["sha256"]:
+        sys.exit(f"GATE FAIL: {out} sha256 {digest} != pinned {src['sha256']}")
+    if src.get("rows") and rows != src["rows"]:
+        sys.exit(f"GATE FAIL: {out} has {rows} rows; pinned {src['rows']}")
+    open(out + ".sha256", "w").write(f"{digest}  {os.path.basename(out)}\n")
+    _label_density_gate(out)
+    print(f"corpus: {out} ({rows} rows, sha256 {digest[:16]}…) — private, "
+          f"not uploaded")
+
+
 def make_corpus(lang):
     reg = registry(lang)
     if reg.get("route") == "clang8":
         return clang8_corpus(lang, reg)
+    if reg.get("route") == "teacher_corpora":
+        return teacher_corpora_corpus(lang, reg)
     tsv = seg_lang(lang, reg)
     base = tsv if reg.get("segmentation", "whitespace") != "whitespace" \
         else f"{CORP}/base_{lang}.txt"
@@ -325,7 +375,7 @@ def package(lang):
     hold = stage_hold(os.path.join(CORP, prune_corpus),
                       os.path.expanduser(f"~/.cache/kotoshu-gec/{lang}pkg"))
     mounts = [f"{hold}:/corpora:ro",
-              "hf://datasets/kotoshu/kotoshu-code:/code:ro",
+              CODE_MOUNT,
               f"{REPO}/scripts:/app/scripts:ro",
               f"{HERE}:/app/factory:ro"]
     vol = reg.get("ckpt_vol", "")
@@ -360,7 +410,7 @@ def eval_stage(lang):
     # measured through exactly that mistake).
     zh_seg = seg in ("zh_dag", "pre_segmented")
     mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
-              model_mount, "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
+              model_mount, CODE_MOUNT]
     if zh_seg:
         hold = stage_hold(os.path.expanduser(
             "~/.cache/kotoshu-gec/cjk/zh_dict.txt"),
@@ -440,8 +490,7 @@ def calibrate(lang, artifact=None, slice_name=None, gold=None, grid=None,
     else:
         model_mount = f"hf://datasets/{upload_repo}/{artifact}:/model:ro"
     mounts = [f"{REPO}/lib:/app/lib:ro", f"{REPO}/scripts:/app/scripts:ro",
-              f"{HERE}:/app/factory:ro", model_mount,
-              "hf://datasets/kotoshu/kotoshu-code:/code:ro"]
+              f"{HERE}:/app/factory:ro", model_mount, CODE_MOUNT]
     gem_install = ("gem install -q --no-document onnxruntime thor rubyzip "
                    "'lutaml:~> 0.12.48' 'moxml:~> 0.5' 'leptris:~> 1.9' "
                    "'yeptris:~> 0.6' && ")
