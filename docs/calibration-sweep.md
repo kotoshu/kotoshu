@@ -172,8 +172,8 @@ bucket `k27-sv2/nbest/`.
 Candidates are the gem's `GectorDecoder#correct_nbest` semantics (baseline,
 round_stop, flip_keep, flip_label, promote; `top_k=3`, `gray_floor=0.05`,
 `max_promote=2`) recorded with per-candidate applied-edit traces by
-`models-fasttext-onnx` `scripts/en_stack_decode.rb`: 8,987 candidates for
-then 1,312 sentences at MIN_CONFIDENCE 0.0 and 7,719 at 0.8. Every candidate
+`models-fasttext-onnx` `scripts/en_stack_decode.rb`: 8,987 candidates over
+the 1,312 sentences at MIN_CONFIDENCE 0.0 and 7,719 at 0.8. Every candidate
 is scored with distilroberta-base masked-PLL span margins (#460 `SpanPll`,
 `lm_total` into the same `delta_channel` units as the #460 pipeline); the
 policy is `delta_channel + alpha * lm_total` over filters
