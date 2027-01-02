@@ -170,4 +170,4 @@ recipes:
     public_artifact_allowed: true
     obligations: [attribution, per-dataset-licence]
     measured: {gate_f05: 0.3621}
-    note: "the permissive open line; teacher-corpus-cc-v3 itself is homed privately and licensed by its README"
+    note: "the permissive open line; teacher-corpus-cc-v3 itself is homed privately and licensed by its README; the deberta-v3-base rung on ccv3 (factory/registry/en-cc.yaml) measured gate 0.3340 at mc 0.0 and best calibrated 0.3636 at mc 0.8 on 2027-01-02 — not adopted, below the shipped v0.2.0 0.3700 gate / 0.3717 calibrated (#515)"
