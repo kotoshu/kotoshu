@@ -147,9 +147,11 @@ fix, plus run properties repeating `source`, `language`,
   those are mostly technical terms (`github`, `onnx`, `json`, `fasttext`)
   and dictionary-stem plurals. That probe measures the boundary of the
   contract, not accuracy.
-* **No public ASR error set was evaluated** in this slice. Evaluation
-  used synthetic ASR/OCR noise over public word lists; see
-  `eval/postcorrect/README.md` and `eval/postcorrect/results.json`.
+* **No real-word or structure edits.** The RED-ACE public ASR evaluation
+  below measures the non-word contract on real ASR output; the synthetic
+  fixtures cover the stated noise classes over public word lists. See
+  `eval/postcorrect/README.md`, `eval/postcorrect/results.json` and
+  `eval/postcorrect/red_ace_results.json`.
 
 ## Evaluation
 
@@ -182,6 +184,33 @@ numbers were measured in-process on a shared machine and vary run to
 run; the quality metrics are deterministic for the committed fixtures.
 
 The fixtures are synthetic, built from public word lists; no licensed
-or private corpus text is included, and no public ASR/OCR error corpus
-was evaluated. Method, scoring, provenance and the natural-text probe
-are in `eval/postcorrect/README.md`.
+or private corpus text is included. Method, scoring, provenance and the
+natural-text probe are in `eval/postcorrect/README.md`.
+
+### Public ASR corpus: RED-ACE
+
+`eval/postcorrect/public_asr_eval.rb` evaluates the ASR mode on RED-ACE
+(`google/red_ace_asr_error_detection_and_correction`, CC-BY-4.0), 22,172
+items across `dev` (11,073) and `test` (11,099), with the stock English
+dictionary (`kotoshu/dictionaries` `en/spelling`, dictionary-en 4.0.0,
+SCOWL en_US size 60, 48,262 stems, MIT AND BSD), `source: :asr`, defaults
+and no vocabulary:
+
+| split | items | in-scope gold | system edits | matched | P | R | F0.5 | in-scope R | exact | clean FP (edits/items) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dev | 11073 | 594 | 1244 | 73 | 0.0587 | 0.0028 | 0.0118 | 0.1229 | 0.2806 | 88/3179 (86 items) |
+| test | 11099 | 596 | 1310 | 70 | 0.0534 | 0.0026 | 0.0109 | 0.1174 | 0.2720 | 95/3104 (92 items) |
+| **overall** | 22172 | 1190 | 2554 | 143 | 0.0560 | 0.0027 | 0.0113 | 0.1202 | 0.2763 | 183/6283 (178 items) |
+
+Only 1,190 of 52,614 aligned gold edits (2.3%) fall in the corrector's
+non-word contract: 1,014 non-word substitutions, 173 splits and 3 merges.
+Recall is 0.1124 for non-word substitutions (P 0.0602, F0.5 0.0664),
+0.1676 for splits (P 0.0446, F0.5 0.0523) and 0 for merges (0/3, with 9
+false positives); in-scope F0.5 is 0.0627. The majority of RED-ACE errors
+are real-word substitutions (33,328), missing words (5,486) and extra
+words (3,350), which this version does not correct. False positives are
+dominated by proper names and words absent from the dictionary (for
+example `Bartley` -> `Barley`, 32) and splits of dictionary gaps
+(`amongst` -> `among st`, 29). Supplying a vocabulary for names and
+domain terms is the available mitigation. This measures the non-word
+contract on real ASR output, not general post-correction quality.
