@@ -314,7 +314,7 @@ module PostcorrectEval
         if core.include?("'") then "apostrophe_token"
         elsif valid_word?(core) then "split_realword"
         elsif core.length >= 5 &&
-              ref_idx.all? { |ri| refs[ri].length >= 2 && valid_word?(refs[ri]) }
+            ref_idx.all? { |ri| refs[ri].length >= 2 && valid_word?(refs[ri]) }
           "split"
         else "split_other"
         end
@@ -333,7 +333,7 @@ module PostcorrectEval
       cls =
         if core1.include?("'") || core2.include?("'") then "apostrophe_token"
         elsif gap == " " && joined.length >= 4 && valid_word?(joined) &&
-              !(valid_word?(core1) && valid_word?(core2))
+            !(valid_word?(core1) && valid_word?(core2))
           "merge"
         elsif valid_word?(core1) && valid_word?(core2) then "merge_realword"
         else "merge_other"
