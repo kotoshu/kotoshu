@@ -12447,7 +12447,7 @@
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 388,
+      "line": 392,
       "word": "cdx",
       "count": 2
     },
@@ -12503,7 +12503,7 @@
       "file": "docs/corpus-recipes.md",
       "line": 235,
       "word": "deberta",
-      "count": 16
+      "count": 17
     },
     {
       "file": "docs/corpus-recipes.md",
@@ -12579,7 +12579,7 @@
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 384,
+      "line": 388,
       "word": "fasttext",
       "count": 1
     },
@@ -12729,13 +12729,13 @@
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 383,
+      "line": 387,
       "word": "mdeberta",
       "count": 1
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 390,
+      "line": 394,
       "word": "modelCard",
       "count": 1
     },
@@ -12747,7 +12747,7 @@
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 384,
+      "line": 388,
       "word": "onnx",
       "count": 1
     },
@@ -12867,7 +12867,7 @@
     },
     {
       "file": "docs/corpus-recipes.md",
-      "line": 383,
+      "line": 387,
       "word": "ur",
       "count": 1
     },
