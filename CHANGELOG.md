@@ -69,6 +69,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.0-floor gate rows with `ACCEPT_HEAD=0` (tagger alone), so the gate row
   is unchanged at 0.6082 and the served row is re-measured at 0.6238
   (P 0.7382, R 0.3852, 95% CI [0.6040, 0.6431]).
+- N-best rescoring x accept head measurement on grammar-en v0.6.0
+  (issue #512): the gem's `correct_nbest` candidates (8,987 at mc 0.0 /
+  7,719 at mc 0.8) rescored with distilroberta-base masked-PLL span
+  margins and the shipped accept head. Dev-selected on W&I+LOCNESS,
+  CoNLL-14 F0.5 reaches 0.6232 on the gate row (+1.50 pt over the frozen
+  0.6082; 0.6189 with independent knobs) and 0.6408 on the serving row
+  (+1.70 pt over the shipped 0.6238; paired 95% CI [+0.0097, +0.0245]).
+  The channel-only `select_nbest` gains +0.18 pt on the gate and is a
+  no-op at the serving floor 0.8; the gate target >= 0.65 is not met.
+  Not enabled in `serving.json`; sweep, oracles and latency in
+  `docs/calibration-sweep.md`.
 - Localization QA (issue #525): `Kotoshu::L10n` reads XLIFF 1.2/2.x,
   gettext PO, JSON i18n (flat and nested), ARB, Android XML and Apple
   `.strings`/`.xcstrings` catalogs into segments preserving ids, line
@@ -93,6 +104,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/serving_lane_bench.rb` measures decode time, per-sentence
   p50/p95 and peak RSS through the serving path with `BATCH_SIZE` and
   `ORT_THREADS`; measured lanes are in `docs/calibration-sweep.md`.
+- English v0.6.0 checkpoint quantization and student measurements
+  (issue #517): the reachable v0.6.0 training checkpoint
+  (`gec/deberta-en-large-merged/r1s2/final`, which exports to the shipped
+  `pieces.json` and identical fp16 logits) gives a weight-only
+  outlier-protected int8 artifact of 428,821,955 B (1.970x) at F0.5
+  0.6062 gate / 0.6183 serving base, peak RSS 1,045 MB vs 3,256 MB and
+  632-656 vs 101-122 ms/sentence; static W8A8 collapses (edit recall
+  0.333). A deberta-v3-base student prefix on the v0.6.0 recipe corpus is
+  measured at 23.65 steps/s (1 epoch = 2.05 h; the full 6-epoch recipe
+  projects to ~12.3 h on one H200): at 160,000 steps (0.92 epoch) the full
+  artifact scores gate F0.5 0.5706 and the 32k-piece variant 0.5526 at
+  229.1 MB and 79 ms/sentence; neither reaches the 250 MB + 0.65 targets.
+  Numbers in `docs/calibration-sweep.md` and
+  `models-fasttext-onnx/docs/static-int8-lane.md`.
 - Developer workflow (issue #527): `kotoshu check --diff REV[:REV2]`
   and `--staged` read `git diff -U0` hunks and report only errors on
   changed lines while the whole file still feeds the tokenizer;

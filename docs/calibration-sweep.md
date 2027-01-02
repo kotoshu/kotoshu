@@ -158,6 +158,101 @@ gives a smaller, consistent gain (serving 0.6172 → 0.6200, p = 0.0008).
   the gate target >= 0.65 remains open and the n-best / contextual rerank
   stage (Q2 item 2) is the next rung.
 
+## n-best rescoring x accept head on grammar-en v0.6.0 — Q2 (#512)
+
+Measured 2027-01-02 on HF Jobs `cpu-performance` (decode/evals) and `l4x1`
+(masked-LM scoring of the 4,384-sentence W&I dev set), `ruby:3.4`, kotoshu
+1.0.24, onnxruntime 0.11.9, on the unchanged shipped `kotoshu/grammar-en`
+v0.6.0 artifact (sha256 `45c1b050…149c701`, 844,761,900 B) with the shipped
+#459 linear accept head (`accept_head.json`, sha256 `75200030…f645`, from
+the model-repo PR ref). Jobs `k27-sv2-nbest` (`6b3844ab…`),
+`k27-sv2-nbest-cont2` (`6b385e82…`); outputs in `rhtse/jobs-artifacts`
+bucket `k27-sv2/nbest/`.
+
+Candidates are the gem's `GectorDecoder#correct_nbest` semantics (baseline,
+round_stop, flip_keep, flip_label, promote; `top_k=3`, `gray_floor=0.05`,
+`max_promote=2`) recorded with per-candidate applied-edit traces by
+`models-fasttext-onnx` `scripts/en_stack_decode.rb`: 8,987 candidates over
+the 1,312 sentences at MIN_CONFIDENCE 0.0 and 7,719 at 0.8. Every candidate
+is scored with distilroberta-base masked-PLL span margins (#460 `SpanPll`,
+`lm_total` into the same `delta_channel` units as the #460 pipeline); the
+policy is `delta_channel + alpha * lm_total` over filters
+{all, no_promote, revert_only} x 12 alphas + `lm_only` (104 policies). The
+accept head is the shipped head unchanged and the features are the gem's
+59-feature trace (`scripts/en_stack_features.py`).
+
+Instrument checks: greedy 0.6082 / 0.6172 and head T=0.50 0.6238 reproduce
+the frozen rows exactly; baseline tokens equal the frozen traces on
+1,312/1,312 sentences at both floors; Python features+head match the gem
+`AcceptHead` p to 5e-7; the gem's own `correct_nbest` candidate list
+(kind, tokens, delta_channel) and channel-only `select_nbest` agree with
+the harness on the sample; all emitted systems match `m2scorer.py`.
+
+### CoNLL-14 (1,312 sentences, official M² scorer)
+
+| operating point | knobs | P | R | F0.5 [95% CI] | vs frozen |
+|---|---|---:|---:|---|---|
+| gate (mc 0.0) frozen | headless | 0.6630 | 0.4570 | 0.6082 [0.5899, 0.6264] | — |
+| gate + shipped head | T 0.50 | 0.7141 | 0.4036 | 0.6189 [0.5991, 0.6383] | +1.07 |
+| gate: channel-only `select_nbest` | no scorer | 0.6710 | 0.4472 | 0.6100 | +0.18 |
+| gate: channel-only + head | T 0.50 | 0.7157 | 0.4045 | 0.6203 | +0.14 over 0.6189 |
+| gate: n-best alone (dev) | total\|no_promote\|a0.75 | 0.6818 | 0.4514 | 0.6186 | +1.04 |
+| gate: n-best -> gate (dev, independent) | same, T 0.25 | 0.6876 | 0.4421 | 0.6189 | +1.07 |
+| **gate: n-best -> gate (dev, joint gate_filtered)** | revert_only\|a1.5, T 0.35 | 0.7027 | 0.4290 | **0.6232** [0.6043, 0.6418] | **+1.50** |
+| gate: CoNLL grid best (reference) | revert_only\|a5.0, T 0.50 | 0.7408 | 0.3925 | 0.6292 | +2.10 |
+| serving (mc 0.8) base frozen | head off | 0.7069 | 0.4093 | 0.6172 [0.5975, 0.6366] | — |
+| serving + shipped head | T 0.50 | 0.7382 | 0.3852 | 0.6238 [0.6040, 0.6431] | — |
+| serving: channel-only `select_nbest` | no scorer | 0.7069 | 0.4093 | 0.6172 | no-op (0 changed) |
+| serving: n-best alone (dev) | revert_only\|a3.0 | 0.7510 | 0.4000 | 0.6389 [0.6195, 0.6582] | +1.51 over 0.6238 |
+| **serving: n-best -> gate (dev, independent)** | revert_only\|a3.0, T 0.40 | 0.7623 | 0.3912 | **0.6408** [0.6208, 0.6602] | **+1.70** |
+| serving: n-best -> gate (dev, joint) | revert_only\|a3.0, T 0.35 | 0.7589 | 0.3940 | 0.6403 | +1.65 |
+| serving: gate_filtered (dev, joint) | revert_only\|a3.0, T 0.35 | 0.7570 | 0.3965 | 0.6405 | +1.67 |
+| serving: CoNLL grid best (reference) | revert_only\|a3.0, T 0.25 | 0.7555 | 0.3993 | 0.6411 | +1.73 |
+
+Dev knobs were selected on W&I+LOCNESS dev only (4,384 sentences, same
+policies/thresholds): widev greedy 0.5285 (mc 0.0) / 0.5354 (mc 0.8);
+dev-selected n-best policy `total|no_promote|a0.75` (mc 0.0; dev 0.5393,
+gate T 0.25) and `total|revert_only|a3.0` (mc 0.8; dev 0.5472, gate T 0.40);
+"independent" combines the n-best-alone dev policy with the gate-alone dev
+threshold, "joint" is the best dev combo. CoNLL 2-fold parity CV: gate
+n-best 0.6251, n-best -> gate independent 0.6292 (joint 0.6267); serving
+n-best 0.6389, n-best -> gate independent 0.6380 (joint 0.6392). Paired
+sentence bootstrap (10,000 replicates, seed 20260102, candidate minus
+incumbent): serving n-best+head dev minus shipped serving +0.0169
+[0.0097, 0.0245], p < 0.0001; serving n-best alone minus shipped serving
++0.0151 [0.0072, 0.0233]; serving base vs n-best+head +0.0236 [0.0162,
+0.0310]; gate dev joint minus frozen gate +0.0150 [0.0076, 0.0223],
+p = 0.0002.
+
+Oracles (upper bounds): candidate-set oracle (per sentence the best
+candidate by sentence M² F0.5) 0.7604 gate / 0.7693 serving; gold-knowledge
+sentence gate on the greedy decode (clean / net) 0.6466 / 0.6717 gate and
+0.6557 / 0.6705 serving; on the dev-selected n-best set 0.6563 / 0.6760
+(gate) and 0.6787 / 0.6998 (serving).
+
+### Verdict (#512)
+
+- The shipped surface improves without retraining: serving 0.6238 ->
+  0.6408 at the dev-selected operating point (+1.70 pt) and the gate row
+  0.6082 -> 0.6232 at the dev-selected joint point (+1.50 pt; 0.6189 with
+  independent knobs). The gate target >= 0.65 is **not met** (best gate
+  0.6232 dev-selected; 0.6296 CoNLL-tuned reference) — ~2.0-2.7 pt remain.
+- The win needs the masked-LM scorer hook. The gem's channel-only
+  `#select_nbest` gains +0.18 pt on the gate (0.6082 -> 0.6100; + head
+  T 0.50 0.6203) and is a no-op at the serving floor 0.8 (every fired edit
+  has confidence >= 0.8 and promote deltas are negative; 0 of 1,312
+  sentences change). The scorer is an external distilroberta-base model
+  (license not evaluated here), injected as the `select_nbest` callable.
+- Cost: n-best decode is 1.36-1.38x the greedy decode (24-sentence sample,
+  32 threads); masked-LM scoring adds 0.27-0.45 s/sentence wall for all
+  candidates on 32 vCPU (0.45 at mc 0.0, 0.27 at mc 0.8) or mean 20-30
+  ms/sentence on one NVIDIA L4 (bf16, batch 64); accept-head features +
+  head ~0.2-0.26 ms/sentence over all candidates. Not a latency win.
+- Not shipped: the rescoring stage is a measured candidate and is not
+  enabled in `grammar-en`'s `serving.json`. Report:
+  `models-fasttext-onnx` `eval/reports/en-nbest-v060.json` (full grids,
+  matrices, dev selection, CV, oracles, latency).
+
 ## Serving lanes — English ceiling, batching and link to quantization (#517)
 
 Measured 2027-01-02 on HF Jobs `cpu-performance` (x86-64), `ruby:3.4`,
@@ -220,26 +315,85 @@ artifact is not met (844.8 MB). The remaining gap is the encoder itself.
 |---|---|---:|---:|---:|---:|---|
 | shipped fp16 + pruned SpmBpe | shipped | 844,761,900 B | 0.6082 gate / 0.6172 serving | 169.2 / 157.6 frozen (160.4 baseline here) | 3255.9 / 3296.1 MB | `grammar-en` v0.6.0 |
 | dynamic `quantize_dynamic` | measured negative (not re-run) | — | 0 edits on the gate | — | — | `docs/serving.md` packaging law |
-| static W8A8 (QDQ / QOperator) | measured negative (not re-run) | 177.0–205.4 MB on v0.5.0 | edit recall 0.00–0.14 | 28–300 ms/forward | — | `models-fasttext-onnx/docs/static-int8-lane.md` |
+| static W8A8 (QDQ / QOperator) | measured negative | 177.0–205.4 MB on v0.5.0; 427,032,480 B on v0.6.0 | edit recall 0.00–0.14 (v0.5.0); 0.333 on v0.6.0 (7/100 collapse) | 28–300 ms/forward | — | `models-fasttext-onnx/docs/static-int8-lane.md` |
 | weight-only outlier-protected int8 | measured on v0.5.0, not adopted | 177,830,118 B (1.967x smaller than 349,733,531 B) | 0.5830 vs 0.5835 parity (P 0.6232 / R 0.4637) | forward 5.5x slower | 470.1 MB vs 1444.8 MB | `docs/static-int8-lane.md` |
-| weight-only outlier int8 on v0.6.0 | not run (projected) | ~429 MB at the measured 1.967x ratio | — | slower (same 5.5x forward) | — | arithmetic from the measured lane; still 1.7x over the 250 MB ceiling |
-| QAT int8 on v0.6.0 | not run — blocked | >= ~422 MB even lossless | — | — | — | no pinned v0.6.0 training checkpoint in the tree; see below |
+| **weight-only outlier int8 on v0.6.0** | **measured from the training checkpoint** | **428,821,955 B (1.970x smaller than 844,761,900 B)** | **0.6062 gate / 0.6183 serving base** (fp16 0.6082 / 0.6172; Δ −0.0020 / +0.0011) | **632–656 ms/sent perf slice (5.1–5.6x); full decode 1,157–1,286 s vs 206–250 s** | **1,045–1,047 MB vs 3,256 MB** | `docs/static-int8-lane.md` v0.6.0 section |
+| QAT int8 on v0.6.0 | not run — arithmetic blocker | >= ~422 MB even lossless | — | — | — | QAT does not change the parameter count; see below |
+
+v0.6.0 checkpoint: `rhtse/jobs-artifacts` bucket
+`gec/deberta-en-large-merged/r1s2/final/model.safetensors` (sha256
+`7e6f99f9…e9745`) is reachable. Re-running `prune_export_hf.py` on it gives
+`pieces.json` sha256 `e7033113…5b39e` (identical to the shipped file) and an
+fp16 export numerically identical to the shipped ONNX on 50 clean sentences
+(word agreement 1.0, max abs logit diff 0.0). Measured on CoNLL-14 through
+the shipped gem/decode path (kotoshu 1.0.24, 4 rounds): gate (mc 0.0) fp16
+0.6082 (P 0.6630 / R 0.4570, 250.1 s, 3,255.7 MB) vs int8 0.6062 (P 0.6614
+/ R 0.4545, 1,285.5 s, 1,046.8 MB), Δ F0.5 −0.0020, outputs differ on
+25/1,312 sentences; serving base (mc 0.8) fp16 0.6172 (P 0.7069 / R 0.4093,
+206.1 s, 3,256.5 MB) vs int8 0.6183 (P 0.7070 / R 0.4116, 1,157.2 s,
+1,045.2 MB), Δ +0.0011, 17/1,312 outputs differ. Static W8A8
+(`qdq_quint8_pct_pad_inonly`) collapses as on v0.5.0; the outlier-protected
+weight-only form holds parity at 2x size, 3.1x lower peak RSS (≈1.05 GB)
+but 5.1–5.6x slower decode. It still misses the 250 MB ceiling by 1.72x
+and the <=100 ms ceiling by ~6x. Details and the sweep JSON:
+`models-fasttext-onnx/docs/static-int8-lane.md`.
 
 Why QAT / int8 cannot reach the 250 MB ceiling on v0.6.0: the fp16 artifact
 is 844,761,900 B, about 422M parameters at 2 bytes each. At 1 byte/parameter
 a lossless int8 copy is ~422 MB, and the non-embedding weights alone
 (~309M parameters, after the 110,783 x 1024 embedding = 113.4M parameters)
 are ~309 MB — above 250 MB before any embedding, scales or quality loss.
-Reaching <=250 MB needs a smaller or distilled encoder (a training
-programme, e.g. deberta-v3-base-class <=250 MB) or <=4-bit-class
-training/compression; it is not a post-training quantization lane. QAT was
-not run: no pinned v0.6.0 training checkpoint is published in the model
-repos (only ONNX artifacts) and the public repos carry no checkpoint; the
-same-model weight-only PTQ measurements above define the link.
+QAT does not change the parameter count, so it cannot reach 250 MB on this
+encoder either; reaching it needs a smaller or distilled encoder or
+<=4-bit-class training/compression.
+
+### Smaller-encoder student — deberta-v3-base prefix (#517)
+
+The 250 MB / <=100 ms / ~1 GB targets require a smaller encoder. A
+`microsoft/deberta-v3-base` tagger (187.7M params) was started on the same
+2,795,005-row v0.6.0 recipe corpus with the v0.6.0 hyperparameters
+(rounds 1, 4+2 epochs, keep 0.3, enc-lr 1e-5, head-lr 1e-4, batch 16,
+max-len 96, top-labels 5000, bf16; `scripts/train_gector_hf.py` from the
+kotoshu-code snapshot) on one H200 (job `k27-sv2-student-base`
+`6b3844f5…`). Measured throughput: 23.65 steps/s (163,023 steps in
+6,893 s; 1 epoch = 174,688 steps = 2.05 h; the full 6-epoch recipe is
+1,048,128 steps = 12.3 h on one H200, not finished inside the timebox).
+Two stage-1 prefix snapshots (80,000 and 160,000 steps) were exported with
+`prune_export_hf.py` (corpus keep 110,783 pieces; `--max-pieces 48000` =
+48,258 and `--max-pieces 32000` = 32,258; the checkpoint id2label map
+equals the shipped v0.6.0 `labels.json`) and decoded on CoNLL-14 through
+the gem serving lane (kotoshu 1.0.25, `GectorDecoder#correct_batch`,
+BATCH_SIZE 8 length-sorted, 8 threads, 4 rounds; single-sentence lane
+BATCH_SIZE 1, 32 threads):
+
+| checkpoint | artifact | size | gate mc 0.0 F0.5 | best mc F0.5 | batch-8 ms/sent | single ms/sent | peak RSS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 80,000 steps (0.46 ep) | full | 349,748,974 B | 0.5373 (P 0.6181 / R 0.3528) | 0.5436 (mc 0.2) | 76.0 | 121.0 | 1,360–1,476 MB |
+| 80,000 | cap48k | 253,710,573 B | 0.5249 | 0.5249 (mc 0.0) | 77.9 | — | 1,182–1,278 MB |
+| 80,000 | cap32k | 229,134,573 B | 0.5102 | 0.5102 (mc 0.0) | 80.2 | — | 1,177–1,200 MB |
+| 160,000 steps (0.92 ep) | full | 349,748,974 B | 0.5706 (P 0.6544 / R 0.3774) | 0.5706 (mc 0.0) | 73.8 | 122.6 | 1,412–1,494 MB |
+| 160,000 | cap48k | 253,710,573 B | 0.5611 (P 0.6427 / R 0.3721) | 0.5611 (mc 0.0) | 76.0 | — | 1,182–1,307 MB |
+| 160,000 | cap32k | 229,134,573 B | 0.5526 (P 0.6314 / R 0.3685) | 0.5526 (mc 0.0) | 79.3 | — | 1,163–1,233 MB |
+
+Batch-8 column is the mc 0.0 lane (52.1–79.3 ms/sentence over the full
+10-point sweep; the calibrated sweep peaks at mc 0.0 for the prefixes).
+F0.5 rises 0.5373 -> 0.5706 (+3.33 pt) between 80k and 160k steps at the
+gate floor; the full artifact is below the frozen gate row 0.6082 by
+3.76 pt and the serving row 0.6172 by 4.66 pt, so the accuracy targets are
+not met by this prefix. The size and latency arms move: cap32k is 229.1 MB
+(<=250 MB met), all three meet <=100 ms/sentence at batch 8 (batch 1 is
+121–123 ms/sent), and peak RSS is 1.16–1.49 GB (the ~1 GB target is not
+met). The 160,000-step snapshot stays in the bucket
+(`k27-sv2/student-base/ckpt/r1s1/latest`); the remaining ~0.33 epoch of
+stage 1 plus stage 2 (KEEP-weighted, LR/10) are the follow-up, projected
+at ~10.4 h on one H200. Report:
+`models-fasttext-onnx` `eval/reports/en-student-base-v060.json`.
 
 Verdict for #517: the SPM pruned-vocab lane is shipped and measured; the
 batching lane is adopted (token-identical, 1.31x decode throughput gain);
-the quantization lanes are measured negatives or blocked by parameter-count
-arithmetic; none of the three targets (<=250 MB, <=100 ms/sentence, ~1 GB)
-is met by this artifact, and closing them requires a trained smaller
-encoder.
+the v0.6.0 checkpoint int8 lane is a measured 429 MB / 1.05 GB RSS parity
+point at 5-6x latency; the deberta-v3-base student prefix meets the size
+(cap32k, 229 MB) and batch-8 latency (49–80 ms) arms but not the accuracy
+(best gate 0.5706 at 160k steps) or ~1 GB RSS arms. None of the three
+targets is met together by any shipped or measured artifact; closing them
+requires finishing the smaller-encoder training run.

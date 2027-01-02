@@ -51,13 +51,23 @@ model lands, these apply without re-litigating.
   `e7033113…5b39e`) served through SpmBpe. Weight-only
   outlier-protected int8 was measured on the base v0.5.0 artifact at
   177.8 MB (1.97x smaller, F0.5 parity 0.5830 vs 0.5835, 3.07x lower
-  peak RSS, 5.5x slower forward); dynamic int8 and static W8A8 are
-  measured negatives (`models-fasttext-onnx/docs/static-int8-lane.md`).
-  On v0.6.0 the fp16 artifact is ~422M parameters, so a lossless int8
-  copy is ~422 MB (non-embedding weights alone ~309 MB) — above the
-  250 MB ceiling before any quality question; reaching it needs a
-  smaller/distilled encoder or 4-bit-class training, not PTQ. QAT was
-  not run: no pinned v0.6.0 training checkpoint is in the tree.
+  peak RSS, 5.5x slower forward), and re-measured on the v0.6.0 large
+  checkpoint reachable in the jobs bucket
+  (`gec/deberta-en-large-merged/r1s2/final`, which exports to the shipped
+  `pieces.json` and bit-identical fp16 logits): 428,821,955 B (1.970x),
+  gate F0.5 0.6062 vs 0.6082 and serving-base 0.6183 vs 0.6172, peak RSS
+  1,045 MB vs 3,256 MB, 632-656 vs 101-122 ms/sentence; static W8A8
+  collapses (edit recall 0.333) and dynamic int8 is a measured negative
+  (`models-fasttext-onnx/docs/static-int8-lane.md`). On v0.6.0 the fp16
+  artifact is ~422M parameters, so a lossless int8 copy is ~422 MB
+  (non-embedding weights alone ~309 MB) — above the 250 MB ceiling before
+  any quality question, and QAT does not change the parameter count;
+  reaching it needs a smaller/distilled encoder or 4-bit-class training.
+  A deberta-v3-base student prefix on the same v0.6.0 recipe corpus is
+  measured in `docs/calibration-sweep.md`: 23.65 steps/s, full recipe
+  ~12.3 h on one H200; at 160,000 steps (0.92 epoch) the full artifact
+  scores gate F0.5 0.5706 (below the frozen rows) and the 32k-piece
+  variant 0.5526 at 229.1 MB and 79 ms/sentence.
 
 ## Decoding
 
@@ -115,7 +125,16 @@ model lands, these apply without re-litigating.
   returns the selected candidate as `:corrected`/`:selected`. The
   masked-LM scorer of #460 stays outside the gem: the callable hook
   accepts any contextual margin, so no extra runtime dependency is
-  added and `#correct_nbest` keeps its defaults.
+  added and `#correct_nbest` keeps its defaults. Measured on the v0.6.0
+  artifact on 2027-01-02 (issue #512, `docs/calibration-sweep.md`): the
+  channel-only `#select_nbest` gains +0.18 pt on the gate (0.6082 ->
+  0.6100) and is a no-op at the serving floor 0.8; injecting the
+  distilroberta-base masked-PLL margin (`delta_channel + alpha * lm_total`)
+  lifts the dev-selected gate row to 0.6232 (+1.50 pt) and the serving
+  row to 0.6408 (+1.70 pt over the shipped 0.6238; paired 95% CI
+  [+0.0097, +0.0245]), with n-best decode at 1.36-1.38x and LM scoring
+  at 0.27-0.45 s/sentence on 32 vCPU. The stage is not enabled in
+  `grammar-en`'s `serving.json` and the gate target >= 0.65 is still open.
 - **Batched decode path (#517).** `GectorDecoder#correct_batch` takes a
   list of tokenized sentences, runs one padded forward pass per round
   over the still-active sentences (`attention_mask` 0 on padding, token
